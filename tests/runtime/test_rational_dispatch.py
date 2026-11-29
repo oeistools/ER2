@@ -210,3 +210,52 @@ def test_mod_takes_rational_functions():
     r = Mod(x**3, x**2 + 1)
     assert r == Mod(X**3, X**2 + 1) and r.lift() == -X
     assert Mod(x, x**2 + 1) * Mod(x, x**2 + 1) == Mod(-1, X**2 + 1)
+
+
+# -- solve: roots of degree <= 2 in PARI --------------------------------
+
+
+def _random_equation(rnd):
+    """Return a product of random factors of degree 1 to 3 in x."""
+    f = rnd.choice([1, 2, -3])
+    for _ in range(rnd.randint(1, 3)):
+        degree = rnd.choice([1, 1, 2, 2, 3])
+        lead = 1 if rnd.random() < 0.5 else rnd.randint(1, 3)
+        f = f * (
+            sum(rnd.randint(-4, 4) * x**k for k in range(degree))
+            + lead * x**degree
+        )
+    if rnd.random() < 0.3:
+        f = f / (x - rnd.randint(-3, 3))
+    return f
+
+
+@pytest.mark.parametrize("seed", range(60))
+def test_solve_matches_sympy(seed):
+    """Same list, same order and same ER2 number types as SymPy's route."""
+    from er2.backends import sympy_backend
+
+    f = _random_equation(random.Random(seed))
+    if not isinstance(f, RationalFunction):
+        return
+    result = dispatch.solve(f, x)
+    expected = sympy_backend.solve(f._sympy_(), X)
+    assert result == expected, f
+    assert [type(r) for r in result] == [type(r) for r in expected]
+
+
+def test_solve_cases():
+    from er2.backends import pari_rational
+
+    assert dispatch.solve(x**2 + 1) == [-sympy.I, sympy.I]
+    assert dispatch.solve(1 / x, x) == []
+    assert dispatch.solve((x**2 - 2) / (x - 1)) == [
+        -sympy.sqrt(2),
+        sympy.sqrt(2),
+    ]
+    assert dispatch.solve(3 * x - 1, X) == [Fraction(1, 3)]
+    # left to SymPy: a cubic factor, another symbol, options
+    assert pari_rational.solve(x**3 - 2, x) is NotImplemented
+    assert pari_rational.solve(x * y - 1, x) is NotImplemented
+    assert dispatch.solve(x * y - 1, x) == [1 / Y]
+    assert dispatch.solve(x**2 - 4, x, dict=True) == [{X: -2}, {X: 2}]

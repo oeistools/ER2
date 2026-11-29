@@ -10,118 +10,119 @@ Notes: `isprime` proves primality (PARI's APRCL); `sympy.isprime` and `ispseudop
 
 | Benchmark | ER2 | Reference | Reference time | ER2 / reference |
 |---|---|---|---|---|
-| `er2` startup, integers and rationals only | 89.8 ms | Python | 22.4 ms | ×4.02 |
-| `er2` startup, number theory only | 92.2 ms | Python | 22.4 ms | ×4.12 |
-| `er2` startup, with symbols (loads SymPy) | 487 ms | Python | 22.4 ms | ×21.79 |
+| `er2` startup, integers and rationals only | 91.9 ms | Python | 24.1 ms | ×3.81 |
+| `er2` startup, number theory only | 92.4 ms | Python | 24.1 ms | ×3.83 |
+| `er2` startup, with symbols (loads SymPy) | 513 ms | Python | 24.1 ms | ×21.25 |
 
 ## Dispatch overhead (§2.1)
 
 | Benchmark | ER2 | Reference | Reference time | ER2 / reference |
 |---|---|---|---|---|
-| choose a backend: phi(n), an integer | 343 ns | the whole call | 7.05 µs | ×0.05 |
-| choose a backend: det, 10x10 over Z | 1.56 µs | the whole call | 87.1 µs | ×0.02 |
-| choose a backend: det, 10x10 with a symbol | 619 µs | the whole call | 1.33 ms | ×0.47 |
-| choose a backend: factor, a polynomial over Q | 53.9 µs | the whole call | 441 µs | ×0.12 |
+| choose a backend: phi(n), an integer | 304 ns | the whole call | 6.5 µs | ×0.05 |
+| choose a backend: det, 10x10 over Z | 1.58 µs | the whole call | 83.7 µs | ×0.02 |
+| choose a backend: det, 10x10 with a symbol | 632 µs | the whole call | 1.32 ms | ×0.48 |
+| choose a backend: factor, a polynomial over Q | 55.7 µs | the whole call | 402 µs | ×0.14 |
 
 ## Integer arithmetic (D2)
 
 | Benchmark | ER2 | Reference | Reference time | ER2 / reference |
 |---|---|---|---|---|
-| numeric loop, 20000 iterations (ER2 literals) | 1.78 ms | Python `int` | 1.65 ms | ×1.08 |
-| `a + b` in an ER2 function | 89.4 ns | the same Python function | 81.4 ns | ×1.10 |
-| `Integer(a) + Integer(b)`, the explicit class | 325 ns | `int` `a + b` | 79.3 ns | ×4.10 |
+| numeric loop, 20000 iterations (ER2 literals) | 1.61 ms | Python `int` | 1.62 ms | ×0.99 |
+| `a + b` in an ER2 function | 87.1 ns | the same Python function | 80.2 ns | ×1.09 |
+| `Integer(a) + Integer(b)`, the explicit class | 308 ns | `int` `a + b` | 80.9 ns | ×3.80 |
 
 ## Exact rationals and large integers
 
 | Benchmark | ER2 | Reference | Reference time | ER2 / reference |
 |---|---|---|---|---|
-| `a + b`, rationals | 761 ns | `fractions.Fraction` | 627 ns | ×1.21 |
-| `a * b / (a - b)`, rationals | 2.34 µs | `fractions.Fraction` | 2.13 µs | ×1.10 |
-| `3^20000 * 3^20000`, large integers | 308 µs | `int` | 300 µs | ×1.03 |
+| `a + b`, rationals | 729 ns | `fractions.Fraction` | 616 ns | ×1.18 |
+| `a * b / (a - b)`, rationals | 2.35 µs | `fractions.Fraction` | 2.12 µs | ×1.11 |
+| `3^20000 * 3^20000`, large integers | 312 µs | `int` | 308 µs | ×1.01 |
 
 ## Number theory
 
 | Benchmark | ER2 | Reference | Reference time | ER2 / reference |
 |---|---|---|---|---|
-| phi(n), n ≈ 1.2e8 | 7.24 µs | cypari2 | 3.34 µs | ×2.16 |
-| phi(n), n ≈ 1.2e8 | 7.24 µs | SymPy | 96.8 µs | ×0.07 |
-| sigma(n), n ≈ 1.2e8 | 7.72 µs | cypari2 | 3.2 µs | ×2.41 |
-| sigma(n), n ≈ 1.2e8 | 7.72 µs | SymPy | 101 µs | ×0.08 |
-| isprime(2^127 - 1), proven | 396 µs | cypari2 | 401 µs | ×0.99 |
-| ispseudoprime (BPSW), Mersenne primes | 23.7 µs | cypari2 | 17.5 µs | ×1.36 |
-| ispseudoprime (BPSW), Mersenne primes | 23.7 µs | SymPy | 67.3 µs | ×0.35 |
-| factor(n), n ≈ 1e18 semiprime | 240 µs | cypari2 | 212 µs | ×1.13 |
-| factor(n), n ≈ 1e18 semiprime | 240 µs | SymPy | 13.1 ms | ×0.02 |
+| phi(n), n ≈ 1.2e8 | 6.94 µs | cypari2 | 3.25 µs | ×2.13 |
+| phi(n), n ≈ 1.2e8 | 6.94 µs | SymPy | 102 µs | ×0.07 |
+| sigma(n), n ≈ 1.2e8 | 7.03 µs | cypari2 | 3.31 µs | ×2.12 |
+| sigma(n), n ≈ 1.2e8 | 7.03 µs | SymPy | 104 µs | ×0.07 |
+| isprime(2^127 - 1), proven | 417 µs | cypari2 | 399 µs | ×1.05 |
+| ispseudoprime (BPSW), Mersenne primes | 23.3 µs | cypari2 | 18.9 µs | ×1.24 |
+| ispseudoprime (BPSW), Mersenne primes | 23.3 µs | SymPy | 71.8 µs | ×0.33 |
+| factor(n), n ≈ 1e18 semiprime | 240 µs | cypari2 | 224 µs | ×1.07 |
+| factor(n), n ≈ 1e18 semiprime | 240 µs | SymPy | 13.2 ms | ×0.02 |
 
 ## Polynomial factorization
 
 | Benchmark | ER2 | Reference | Reference time | ER2 / reference |
 |---|---|---|---|---|
-| factor, degree 4 | 278 µs | SymPy `factor` | 754 µs | ×0.37 |
-| factor, degree 9 | 628 µs | SymPy `factor` | 2.3 ms | ×0.27 |
-| factor, degree 22 | 1.44 ms | SymPy `factor` | 10.2 ms | ×0.14 |
-| factor, degree 60 | 10.8 ms | SymPy `factor` | 262 ms | ×0.04 |
+| factor, degree 4 | 301 µs | SymPy `factor` | 814 µs | ×0.37 |
+| factor, degree 9 | 673 µs | SymPy `factor` | 2.43 ms | ×0.28 |
+| factor, degree 22 | 1.52 ms | SymPy `factor` | 10.9 ms | ×0.14 |
+| factor, degree 60 | 11.1 ms | SymPy `factor` | 284 ms | ×0.04 |
 
 ## Polynomials over F_p (M5)
 
 | Benchmark | ER2 | Reference | Reference time | ER2 / reference |
 |---|---|---|---|---|
-| factor mod 7, degree 12 | 292 µs | cypari2 | 20.2 µs | ×14.45 |
-| factor mod 7, degree 12 | 292 µs | SymPy | 2.65 ms | ×0.11 |
-| factor mod 7, degree 48 | 1.51 ms | cypari2 | 671 µs | ×2.26 |
-| factor mod 7, degree 48 | 1.51 ms | SymPy | 19.8 ms | ×0.08 |
+| factor mod 7, degree 12 | 320 µs | cypari2 | 21.9 µs | ×14.63 |
+| factor mod 7, degree 12 | 320 µs | SymPy | 2.98 ms | ×0.11 |
+| factor mod 7, degree 48 | 1.55 ms | cypari2 | 651 µs | ×2.38 |
+| factor mod 7, degree 48 | 1.55 ms | SymPy | 20.6 ms | ×0.08 |
 
 ## Linear algebra (M5)
 
 | Benchmark | ER2 | Reference | Reference time | ER2 / reference |
 |---|---|---|---|---|
-| det, 10x10 over Z | 81.1 µs | cypari2 | 13.6 µs | ×5.98 |
-| det, 10x10 over Z | 81.1 µs | SymPy | 4.85 ms | ×0.02 |
-| kernel, 10x10 over Z | 210 µs | cypari2 | 21.4 µs | ×9.79 |
-| kernel, 10x10 over Z | 210 µs | SymPy | 861 µs | ×0.24 |
-| hermite_form, 10x10 over Z | 170 µs | cypari2 | 31.8 µs | ×5.35 |
-| hermite_form, 10x10 over Z | 170 µs | SymPy | 340 µs | ×0.50 |
-| smith_form, 10x10 over Z | 216 µs | cypari2 | 54.8 µs | ×3.95 |
-| smith_form, 10x10 over Z | 216 µs | SymPy | 753 µs | ×0.29 |
-| det, 20x20 over Z | 372 µs | cypari2 | 167 µs | ×2.23 |
-| det, 20x20 over Z | 372 µs | SymPy | 50.9 ms | ×0.01 |
-| kernel, 20x20 over Z | 837 µs | cypari2 | 301 µs | ×2.78 |
-| kernel, 20x20 over Z | 837 µs | SymPy | 4.19 ms | ×0.20 |
-| hermite_form, 20x20 over Z | 695 µs | cypari2 | 254 µs | ×2.73 |
-| hermite_form, 20x20 over Z | 695 µs | SymPy | 3.17 ms | ×0.22 |
-| smith_form, 20x20 over Z | 1.13 ms | cypari2 | 554 µs | ×2.03 |
-| smith_form, 20x20 over Z | 1.13 ms | SymPy | 4.09 ms | ×0.27 |
+| det, 10x10 over Z | 89.4 µs | cypari2 | 14.6 µs | ×6.13 |
+| det, 10x10 over Z | 89.4 µs | SymPy | 5.63 ms | ×0.02 |
+| kernel, 10x10 over Z | 245 µs | cypari2 | 24.1 µs | ×10.19 |
+| kernel, 10x10 over Z | 245 µs | SymPy | 987 µs | ×0.25 |
+| hermite_form, 10x10 over Z | 184 µs | cypari2 | 36.2 µs | ×5.10 |
+| hermite_form, 10x10 over Z | 184 µs | SymPy | 386 µs | ×0.48 |
+| smith_form, 10x10 over Z | 247 µs | cypari2 | 61.8 µs | ×3.99 |
+| smith_form, 10x10 over Z | 247 µs | SymPy | 838 µs | ×0.29 |
+| det, 20x20 over Z | 415 µs | cypari2 | 160 µs | ×2.59 |
+| det, 20x20 over Z | 415 µs | SymPy | 44.3 ms | ×0.01 |
+| kernel, 20x20 over Z | 811 µs | cypari2 | 296 µs | ×2.74 |
+| kernel, 20x20 over Z | 811 µs | SymPy | 3.57 ms | ×0.23 |
+| hermite_form, 20x20 over Z | 657 µs | cypari2 | 249 µs | ×2.64 |
+| hermite_form, 20x20 over Z | 657 µs | SymPy | 3.31 ms | ×0.20 |
+| smith_form, 20x20 over Z | 1.11 ms | cypari2 | 549 µs | ×2.02 |
+| smith_form, 20x20 over Z | 1.11 ms | SymPy | 4.18 ms | ×0.27 |
 
 ## Calculus and series
 
 | Benchmark | ER2 | Reference | Reference time | ER2 / reference |
 |---|---|---|---|---|
-| expand((x + k)^20) | 7.95 ms | SymPy `expand` | 7.23 ms | ×1.10 |
-| diff, 5th derivative of x^k e^x sin(x) | 36.8 ms | SymPy `diff` | 36.1 ms | ×1.02 |
-| integrate x^k e^x | 55.7 ms | SymPy `integrate` | 56.6 ms | ×0.99 |
-| series of sin(x) e^(kx), order 10 | 136 ms | SymPy `series` | 128 ms | ×1.06 |
-| limit of (sin(kx) - kx) / x^3 at 0 | 26.5 ms | SymPy `limit` | 26.8 ms | ×0.99 |
+| expand((x + k)^20) | 7.58 ms | SymPy `expand` | 7.34 ms | ×1.03 |
+| diff, 5th derivative of x^k e^x sin(x) | 37.1 ms | SymPy `diff` | 36.9 ms | ×1.00 |
+| integrate x^k e^x | 55.3 ms | SymPy `integrate` | 55.5 ms | ×1.00 |
+| series of sin(x) e^(kx), order 10 | 135 ms | SymPy `series` | 139 ms | ×0.97 |
+| limit of (sin(kx) - kx) / x^3 at 0 | 29 ms | SymPy `limit` | 28.8 ms | ×1.01 |
 
 ## Rational functions in PARI (D26, switch on)
 
 | Benchmark | ER2 | Reference | Reference time | ER2 / reference |
 |---|---|---|---|---|
-| f + g (rational functions in x, y) | 11.9 µs | SymPy `cancel(f + g)` | 24.4 ms | ×0.00 |
-| gcd of polynomials in x, y | 47.9 µs | SymPy `gcd` | 10 ms | ×0.00 |
-| factor of a polynomial in x, y | 420 µs | SymPy `factor` | 19.1 ms | ×0.02 |
-| resultant in x | 24.7 µs | SymPy `resultant` | 19.8 ms | ×0.00 |
-| diff of a rational function | 11.2 µs | SymPy `diff` + `cancel` | 43.6 ms | ×0.00 |
-| series of a rational function, order 20 | 246 µs | SymPy `series` | 136 ms | ×0.00 |
-| collect by x | 415 µs | SymPy `collect` | 11.2 ms | ×0.04 |
-| det, 4x4 polynomials in x, y | 8.32 ms | SymPy `det` | 658 ms | ×0.01 |
+| f + g (rational functions in x, y) | 12.4 µs | SymPy `cancel(f + g)` | 26.3 ms | ×0.00 |
+| gcd of polynomials in x, y | 49.6 µs | SymPy `gcd` | 11.2 ms | ×0.00 |
+| factor of a polynomial in x, y | 465 µs | SymPy `factor` | 20.1 ms | ×0.02 |
+| resultant in x | 26.5 µs | SymPy `resultant` | 21.3 ms | ×0.00 |
+| diff of a rational function | 12 µs | SymPy `diff` + `cancel` | 47.1 ms | ×0.00 |
+| series of a rational function, order 20 | 277 µs | SymPy `series` | 150 ms | ×0.00 |
+| solve, roots of degree <= 2 | 420 µs | SymPy `solve` | 35.9 ms | ×0.01 |
+| collect by x | 443 µs | SymPy `collect` | 12.1 ms | ×0.04 |
+| det, 4x4 polynomials in x, y | 9.02 ms | SymPy `det` | 725 ms | ×0.01 |
 
 ## Conversions SymPy <-> PARI (§2.1)
 
 | Benchmark | ER2 | Reference | Reference time | ER2 / reference |
 |---|---|---|---|---|
-| SymPy to PARI, 10x10 integer matrix | 68.4 µs | PARI `matdet` on it | 15.4 µs | ×4.43 |
-| PARI to SymPy, 10x10 integer matrix | 44.8 µs | PARI `mathnf` that made it | 35.5 µs | ×1.26 |
-| SymPy to PARI, 20x20 integer matrix | 235 µs | PARI `matdet` on it | 166 µs | ×1.42 |
-| PARI to SymPy, 20x20 integer matrix | 143 µs | PARI `mathnf` that made it | 257 µs | ×0.56 |
-| SymPy to PARI, polynomial of degree 12 | 88 µs | PARI `factormod` mod 7 on it | 22.3 µs | ×3.95 |
-| SymPy to PARI, polynomial of degree 48 | 287 µs | PARI `factormod` mod 7 on it | 697 µs | ×0.41 |
+| SymPy to PARI, 10x10 integer matrix | 66.1 µs | PARI `matdet` on it | 15.6 µs | ×4.25 |
+| PARI to SymPy, 10x10 integer matrix | 47.2 µs | PARI `mathnf` that made it | 36.5 µs | ×1.29 |
+| SymPy to PARI, 20x20 integer matrix | 270 µs | PARI `matdet` on it | 170 µs | ×1.58 |
+| PARI to SymPy, 20x20 integer matrix | 131 µs | PARI `mathnf` that made it | 266 µs | ×0.49 |
+| SymPy to PARI, polynomial of degree 12 | 96.8 µs | PARI `factormod` mod 7 on it | 24.2 µs | ×3.99 |
+| SymPy to PARI, polynomial of degree 48 | 319 µs | PARI `factormod` mod 7 on it | 796 µs | ×0.40 |

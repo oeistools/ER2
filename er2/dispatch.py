@@ -854,6 +854,7 @@ RATIONAL = {
     "cancel": "unchanged",
     "collect": "collect",
     "series": "series",
+    "solve": "solve",
     "diff": "diff",
     "gcd": "gcd",
     "lcm": "lcm",

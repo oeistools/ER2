@@ -250,3 +250,48 @@ def det(matrix: Any) -> Any:
     return rational._wrap(
         pari_backend.PARI.matdet(pari_backend.to_pari(matrix))
     )
+
+
+def solve(f: Any, x: Any = None) -> Any:
+    """Solve ``f = 0`` for one variable, when every root has degree <= 2.
+
+    PARI factors the numerator over Q; a linear factor gives a rational
+    root and a quadratic one the two roots of the formula, written in
+    SymPy (``5/6 - sqrt(13)/6``, ``-sqrt(3)*I/2 - 1/2``).  The list is
+    SymPy's: distinct roots sorted by ``default_sort_key``, rational
+    ones as ER2 numbers.  A factor of degree 3 or more, or another
+    symbol in ``f``, leaves the whole call to SymPy (``NotImplemented``).
+    """
+    variables = _variables(f)
+    if len(variables) != 1 or (
+        x is not None and str(_variable(x)) != str(variables[0])
+    ):
+        return NotImplemented
+    sympy = pari_backend.sympy
+    PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
+    numerator, _ = numerator_denominator(f)
+    if int(PARI.poldegree(numerator)) < 1:
+        return []
+    roots = []
+    for p, _ in pari_backend._factor_rows(PARI.factor(numerator)):
+        coefficients = [
+            sympy.Rational(int(c.numerator()), int(c.denominator()))
+            for c in reversed(list(PARI.Vec(p)))
+        ]  # constant term first
+        if len(coefficients) == 2:
+            c0, c1 = coefficients
+            roots.append(-c0 / c1)
+        elif len(coefficients) == 3:
+            c, b, a = coefficients
+            root = sympy.sqrt(b**2 - 4 * a * c)
+            roots += [(-b - root) / (2 * a), (-b + root) / (2 * a)]
+        else:
+            return NotImplemented
+    result = []
+    for root in sorted(set(roots), key=sympy.default_sort_key):
+        if root.is_Rational:
+            from er2.runtime.numbers import normalize
+
+            root = normalize(Fraction(int(root.p), int(root.q)))
+        result.append(root)
+    return result

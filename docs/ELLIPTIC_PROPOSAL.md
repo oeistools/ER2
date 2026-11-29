@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | **Proposed** (2026-11-29), for the maintainer to decide: D29a–D29e below |
+| Status | **Accepted** by the maintainer on 2026-11-29, all five as proposed: D29a (1) `EllipticCurve` in the prelude, D29b (1) plain data, D29c (1) `rank()` raises with the bounds when unproven, D29d same answer as SymPy where it answers, D29e (1) over Q and F_p first. Steps of §5 not started |
 | Follows | The survey of what PARI does better than SymPy (`tools/pari_candidates.py`, 2026-11-29) |
 | Measurements | `uv run python tools/elliptic_costs.py` (PARI 2.17.2, cypari2 2.2.4, SymPy 1.14.0) |
 

@@ -677,6 +677,107 @@ def rational_rows(quick):
         config.rational_core = saved
 
 
+def trig_rows(quick):
+    """Rows for D27: trigonometric values held by PARI against SymPy.
+
+    ER2's side uses ``TrigFunction`` values (``sin``, ``cos``, ``tan`` of
+    ER2 symbols with ``er2.config.trig_core`` on); SymPy's gets the same
+    expressions, with its cache cleared before every call.  "Decide an
+    identity" is building the difference, which ER2 reduces to ``0``;
+    SymPy needs ``trigsimp``.  "Linearize and print" includes the
+    conversion to SymPy that printing needs (``str``).
+    """
+    from er2 import config
+    from er2.runtime import trig
+    from er2.runtime.rational import symbol
+
+    saved = config.rational_core, config.trig_core
+    config.rational_core = config.trig_core = True
+    try:
+        ns = prelude.namespace()
+        x = symbol("x")
+        X = sympy.Symbol("x")  # noqa: N806 (SymPy's side)
+        s, c = sympy.sin(X), sympy.cos(X)
+        ks = range(1, 3) if quick else range(1, 9)
+        products = [trig.sin(x) ** (k + 2) * trig.cos(x) ** 2 for k in ks]
+        polys = [x**k * trig.sin(x) ** 2 * trig.cos(x) for k in ks]
+
+        def sy(values):
+            return [v._sympy_() for v in values]
+
+        return [
+            (
+                "decide (sin x + cos x)^8 - (1 + sin 2x)^4 = 0",
+                measure(
+                    lambda: (
+                        (trig.sin(x) + trig.cos(x)) ** 8
+                        - (1 + trig.sin(2 * x)) ** 4
+                    ),
+                    quick,
+                ),
+                "SymPy `trigsimp`",
+                measure(
+                    _uncached(
+                        lambda e: sympy.trigsimp(e),
+                        [(s + c) ** 8 - (1 + sympy.sin(2 * X)) ** 4],
+                    ),
+                    quick,
+                ),
+            ),
+            (
+                "linearize and print sin^(k+2) x cos^2 x",
+                measure(
+                    _cycling(
+                        lambda k: str(
+                            trig.sin(x) ** (k + 2) * trig.cos(x) ** 2
+                        ),
+                        ks,
+                    ),
+                    quick,
+                ),
+                "SymPy `fu` (does not linearize)",
+                measure(
+                    _uncached(
+                        lambda k: str(sympy.fu(s ** (k + 2) * c**2)), ks
+                    ),
+                    quick,
+                ),
+            ),
+            (
+                "diff of sin^(k+2) x cos^2 x",
+                measure(_cycling(lambda v: ns["diff"](v, x), products), quick),
+                "SymPy `diff`",
+                measure(
+                    _uncached(lambda v: sympy.diff(v, X), sy(products)), quick
+                ),
+            ),
+            (
+                "integrate x^k sin^2 x cos x",
+                measure(
+                    _cycling(lambda v: ns["integrate"](v, x), polys), quick
+                ),
+                "SymPy `integrate`",
+                measure(
+                    _uncached(lambda v: sympy.integrate(v, X), sy(polys)),
+                    quick,
+                ),
+            ),
+            (
+                "series of tan x, order 12",
+                measure(lambda: ns["series"](trig.tan(x), x, 0, 12), quick),
+                "SymPy `series`",
+                measure(
+                    _uncached(
+                        lambda e: sympy.series(e, X, 0, 12), [sympy.tan(X)]
+                    ),
+                    quick,
+                ),
+            ),
+        ]
+    finally:
+        config.rational_core, config.trig_core = saved
+
+
 def exact_rows(quick):
     """Rows for exact rationals and large integers against Python's."""
     rational = prelude.namespace()["Rational"]
@@ -764,6 +865,7 @@ SECTIONS = [
     ("Linear algebra (M5)", linear_algebra_rows),
     ("Calculus and series", calculus_rows),
     ("Rational functions in PARI (D26, switch on)", rational_rows),
+    ("Trigonometric expressions in PARI (D27, switch on)", trig_rows),
     ("Conversions SymPy <-> PARI (§2.1)", conversion_rows),
 ]
 

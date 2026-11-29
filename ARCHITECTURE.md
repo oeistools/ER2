@@ -1080,7 +1080,8 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   `integrate` returns the termwise antiderivative, with no constant added; it may differ from
   SymPy's by a constant (`∫ sin x cos x dx` is `-cos(2*x)/4`, SymPy's `sin(x)^2/2`). Tests check
   that its derivative is the integrand. It is the second exception to LANGUAGE.md §7 R3, after
-  D21.
+  D21. Step 3 (2026-11-29, the user): `trig_core` is on by default from the next release
+  (LANGUAGE.md §6.2 R6); `ER2_TRIG_CORE=0` brings SymPy's `sin`, `cos`, `tan` back.
 
 ## 6.1 Code style: PEP 8
 

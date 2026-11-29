@@ -130,6 +130,10 @@ def namespace(code: types.CodeType | None = None) -> dict[str, Any]:
         sympy = _lazy.sympy()
         for name in SYMPY_NAMES:
             ns[name] = getattr(sympy, name)
+        if config.trig_core and config.rational_core:
+            from er2.runtime import trig
+
+            ns.update(sin=trig.sin, cos=trig.cos, tan=trig.tan)
         if not config.rational_core:
             for name in PREDEFINED_SYMBOLS:
                 ns[f"_{name}"] = sympy.Symbol(name)

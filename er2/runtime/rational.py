@@ -312,7 +312,7 @@ class RationalFunction:
             and n >= 0
             and pari_rational.is_polynomial(self)
         ):
-            g = _backend().PARI.polcoef(self._pari(), int(n), x._pari())
+            g = _backend().PARI.polcoef(self._pari() + 0, int(n), x._pari())
             return _wrap(g)
         return self._fallback("coeff", x, n, right=right)
 

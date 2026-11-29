@@ -45,13 +45,23 @@ two things that changed meaning with D22 are deprecated instead of frozen.
 
 ### Added
 
+- **Experimental, off by default: trigonometric expressions in PARI** (D27,
+  [docs/TRIG_PROPOSAL.md](docs/TRIG_PROPOSAL.md), step 1). With `er2.config.trig_core = True` (or
+  `ER2_TRIG_CORE=1`), `sin`, `cos` and `tan` of an argument linear in the symbols, with rational
+  coefficients, give `TrigFunction` values: rational functions in `e^(ix)` over Q(i), held by PARI
+  through Euler's formula and always in canonical form. Identities are decided as the value is
+  built (`sin(x)^2 + cos(x)^2` is `1`, ×770 against `trigsimp` end to end), and values print
+  linearized (`sin(x)^2` is `1/2 - cos(2*x)/2`; `sin(x)^5*cos(x)^4` in sines of multiples of `x`,
+  which `fu` does not reach). `sin(x + 1)`, `sin(x^2)` and anything else stay SymPy.
+
 - **Experimental, off by default: rational functions computed by PARI** (D25, D26,
   [docs/EXPRESSIONS_PROPOSAL.md](docs/EXPRESSIONS_PROPOSAL.md), step 1). With
   `er2.config.rational_core = True` (or `ER2_RATIONAL_CORE=1`), `sym x` gives an ER2 `Symbol`, and
   values built with `+ - * /` and integer powers are `RationalFunction` objects held by PARI, in
   canonical form (`(x + 1)^2` prints `x^2 + 2*x + 1`). `sin(x)`, floats and non-integer powers turn
   them into SymPy expressions; SymPy methods fall back to the SymPy form with an
-  `ER2PerformanceWarning`. Step 2a: `expand`, `cancel`, `diff`, `gcd`, `lcm`, `resultant`,
+  `ER2PerformanceWarning`. Kept PARI objects are copied to PARI's stack before PARI takes them
+apart, so every route still works after `pari.set_stack` (found with D27). Step 2a: `expand`, `cancel`, `diff`, `gcd`, `lcm`, `resultant`,
   `discriminant` and `factor` of these values run on PARI, with SymPy's results (random
   comparison tests): from ×2.5 (`factor`) to ×80 (`resultant`) end to end; every other function
   gets their SymPy form. Step 2b: `collect` (×10), `series` around 0 (×240 at `n = 20`), the

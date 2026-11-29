@@ -1,0 +1,215 @@
+"""TrigFunction: trigonometric expressions in PARI through Euler's formula.
+
+D27 step 1: the type, its arithmetic, the zero test, the linearized
+printed form (D27c), LaTeX, pickling and the ``er2.config.trig_core``
+switch.  "Same answer" is equality of value with SymPy (D27d): random
+expressions are compared with the same expression built in SymPy, at
+random points with 30 digits.
+"""
+
+import copy
+import pickle
+import random
+from fractions import Fraction
+
+import pytest
+import sympy
+
+from er2 import config, prelude
+from er2.preparser import compile_er2, preparse
+from er2.printing import latex
+from er2.runtime.rational import RationalFunction, symbol
+from er2.runtime.trig import TrigFunction, cos, from_sympy, sin, tan
+
+x, y = symbol("x"), symbol("y")
+X, Y = sympy.symbols("x y")
+
+
+@pytest.fixture(autouse=True)
+def trig_on(monkeypatch):
+    """Every test here runs with the switch on, unless it says otherwise.
+
+    D27 needs D26: ``sym t`` must give an ER2 symbol.
+    """
+    monkeypatch.setattr(config, "rational_core", True)
+    monkeypatch.setattr(config, "trig_core", True)
+
+
+def same_value(value, expected, points=3):
+    """Whether ``value`` equals the SymPy ``expected`` at random points."""
+    form = value._sympy_() if hasattr(value, "_sympy_") else value
+    rnd = random.Random(0)
+    difference = sympy.sympify(form) - expected
+    for _ in range(points):
+        at = {X: sympy.Rational(rnd.randint(1, 97), 31)}
+        at[Y] = sympy.Rational(rnd.randint(1, 97), 37)
+        number = difference.subs(at).evalf(30)
+        if abs(number) > 1e-20:
+            return False
+    return True
+
+
+def test_values_and_their_printed_form():
+    assert isinstance(sin(x), TrigFunction)
+    assert str(sin(x)) == "sin(x)" and str(cos(x)) == "cos(x)"
+    assert str(sin(x) ** 2) == "1/2 - cos(2*x)/2"
+    assert str(tan(x)) == "sin(x)/cos(x)"
+    assert str(cos(x) * cos(y)) == "cos(x - y)/2 + cos(x + y)/2"
+    assert str(sin(x / 2) ** 2) == "1/2 - cos(x)/2"
+    assert str(x * sin(x)) == "x*sin(x)"
+    assert str(sin(x) ** 5 * cos(x) ** 4) == (
+        "3*sin(x)/128 + sin(3*x)/64 - sin(5*x)/64 - sin(7*x)/256"
+        " + sin(9*x)/256"
+    )
+
+
+def test_identities_are_decided_when_built():
+    assert (
+        sin(x) ** 2 + cos(x) ** 2 == 1
+        and type(sin(x) ** 2 + cos(x) ** 2) is int
+    )
+    assert sin(2 * x) - 2 * sin(x) * cos(x) == 0
+    assert (sin(x) + cos(x)) ** 8 - (1 + sin(2 * x)) ** 4 == 0
+    assert 1 / cos(x) ** 2 - tan(x) ** 2 == 1
+    assert sin(3 * x) == 3 * sin(x) - 4 * sin(x) ** 3
+    assert tan(x) * cos(x) == sin(x)
+    assert sin(x / 2) * 2 * cos(x / 2) == sin(x)  # different denominators
+    assert cos(x - y) == cos(x) * cos(y) + sin(x) * sin(y)
+
+
+def test_rational_results_are_rational_functions():
+    value = x * (sin(x) ** 2 + cos(x) ** 2) + y
+    assert isinstance(value, RationalFunction) and value == x + y
+
+
+def _random_value(rnd):
+    """Return a random value and the same expression built in SymPy."""
+    atoms = [
+        (sin(x), sympy.sin(X)),
+        (cos(x), sympy.cos(X)),
+        (sin(2 * x), sympy.sin(2 * X)),
+        (cos(3 * x), sympy.cos(3 * X)),
+        (sin(x / 2), sympy.sin(X / 2)),
+        (cos(x - y), sympy.cos(X - Y)),
+        (tan(y), sympy.tan(Y)),
+        (x, X),
+        (Fraction(1, 2), sympy.Rational(1, 2)),
+        (3, 3),
+    ]
+    value, expr = atoms[rnd.randrange(len(atoms))]
+    for _ in range(rnd.randint(1, 4)):
+        a, b = atoms[rnd.randrange(len(atoms))]
+        op = rnd.choice("+-*/^")
+        if op == "+":
+            value, expr = value + a, expr + b
+        elif op == "-":
+            value, expr = value - a, expr - b
+        elif op == "*":
+            value, expr = value * a, expr * b
+        elif op == "/" and a != 0:
+            value, expr = value / (a + 2), expr / (b + 2)
+        else:
+            k = rnd.randint(2, 3)
+            value, expr = value**k, expr**k
+    return value, expr
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_same_value_as_sympy(seed):
+    value, expr = _random_value(random.Random(seed))
+    assert same_value(value, expr), (value, expr)
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_round_trip_through_sympy(seed):
+    """``from_sympy`` of the printed form gives the same value back."""
+    value, _ = _random_value(random.Random(seed))
+    if isinstance(value, TrigFunction):
+        assert from_sympy(value._sympy_()) == value
+
+
+def test_canonical_form_does_not_depend_on_the_construction():
+    pairs = [
+        (sin(2 * x), 2 * sin(x) * cos(x)),
+        (cos(2 * x), cos(x) ** 2 - sin(x) ** 2),
+        (cos(x), 2 * cos(x / 2) ** 2 - 1),
+    ]
+    for a, b in pairs:
+        assert a == b and str(a) == str(b) and hash(a) == hash(b)
+
+
+def test_mixed_with_numbers_rational_functions_and_sympy():
+    assert str(1 + sin(x)) == str(sin(x) + 1) == "sin(x) + 1"
+    assert str((x**2 + 1) * cos(x)) == "(x^2 + 1)*cos(x)"
+    assert sin(x) * Fraction(2, 3) == Fraction(2, 3) * sin(x)
+    assert isinstance(sin(x) + sympy.exp(X), sympy.Basic)
+    assert isinstance(sin(x) + 0.5, sympy.Basic)
+    assert sin(x) != x and sin(x) != 1
+
+
+def test_outside_the_fragment_gives_sympy():
+    for value in (sin(x**2), sin(x + 1), cos(x * y), sin(2), tan(sympy.pi)):
+        assert not isinstance(value, TrigFunction)
+    assert sin(x**2) == sympy.sin(X**2)
+
+
+def test_division_by_zero():
+    with pytest.raises(ZeroDivisionError):
+        sin(x) / 0
+
+
+def test_latex_pickle_copy():
+    f = sin(x) ** 2
+    assert latex(f) == r"\frac{1}{2} - \frac{\cos{\left(2 x \right)}}{2}"
+    assert f._repr_latex_().startswith("$")
+    assert pickle.loads(pickle.dumps(f)) == f
+    assert copy.copy(f) is f and copy.deepcopy(f) is f
+
+
+@pytest.mark.filterwarnings("ignore::er2.config.ER2PerformanceWarning")
+def test_sympy_functions_accept_the_values():
+    """Through ``_sympy_()`` (``diff`` becomes native in step 2)."""
+    assert sympy.simplify(sympy.diff(sin(x), X) - sympy.cos(X)) == 0
+    assert sympy.integrate(cos(x), X) == sympy.sin(X)
+
+
+def run(source):
+    """Run ER2 source with the prelude; return its namespace."""
+    ns = prelude.namespace()
+    exec(compile_er2(preparse(source), "<test>"), ns)
+    return ns
+
+
+def test_switch_on_in_programs():
+    ns = run("sym t\nf = sin(t)^2 + cos(t)^2\ng = sin(t)^2\n")
+    assert ns["f"] == 1 and isinstance(ns["g"], TrigFunction)
+
+
+def test_switch_off_keeps_sympy(monkeypatch):
+    monkeypatch.setattr(config, "trig_core", False)
+    ns = run("sym t\ng = sin(t)^2\n")
+    assert ns["sin"] is sympy.sin
+    assert isinstance(ns["g"], sympy.Basic)
+    assert not isinstance(sin(x), TrigFunction)
+
+
+def test_made_inside_a_pari_callback():
+    ns = run(
+        "sym t\nkept = []\n"
+        "def f(n):\n"
+        "    kept.append(sin(n*t)^2)\n"
+        "    return n\n"
+        "s = pari.sum(f, 1, 3)\n"
+        "pari.set_stack(10^8)\n"
+        "last = kept[-1] + cos(3*t)^2\n"
+    )
+    assert ns["s"] == 6 and ns["last"] == 1
+
+
+def test_survives_set_stack():
+    from er2.backends import pari_backend
+
+    f = tan(x) ** 2 + sin(x / 2)
+    pari_backend.set_stack(10**8)
+    assert same_value(f, sympy.tan(X) ** 2 + sympy.sin(X / 2))
+    assert f - sin(x / 2) == tan(x) ** 2

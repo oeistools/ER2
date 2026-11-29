@@ -65,6 +65,11 @@ two things that changed meaning with D22 are deprecated instead of frozen.
 
 ### Added
 
+- **`factor(f, extension=alpha)` on PARI** (`nffactor`) for a univariate polynomial over Q and one
+  algebraic `alpha` (`sqrt(2)`, `I`, `cbrt(3)`, `sqrt(2) + sqrt(3)`…), written exactly as SymPy
+  writes it (random comparison tests): ×12–18 end to end from degree 7 to 27. Several
+  generators and other options stay with SymPy.
+
 - **`interpolate` and `summation`** in the prelude, as SymPy's. With rational points and with a
   polynomial summand they run on PARI (`polinterpolate`, `sumformal`) with SymPy's answer, which
   is unique: the polynomial through 20 points ×940, `summation(k^12, (k, 1, n))` ×550 end to end.

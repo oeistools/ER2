@@ -1,0 +1,64 @@
+"""``factor(f, extension=alpha)`` over Q(alpha) with PARI's ``nffactor``.
+
+The same answer as ``sympy.factor(f, extension=alpha)``, written the
+same way (LANGUAGE.md §7 R2): random polynomials over Q built from
+factors over Q(alpha) and their conjugates.
+"""
+
+import random
+
+import pytest
+import sympy
+
+from er2 import dispatch
+from er2.backends import pari_backend
+
+X = sympy.Symbol("x")
+ALPHAS = [
+    sympy.sqrt(2),
+    sympy.sqrt(-3),
+    sympy.I,
+    sympy.cbrt(3),
+    sympy.sqrt(2) + sympy.sqrt(3),
+]
+
+
+def random_polynomial(rnd, alpha):
+    """Return a polynomial over Q that factors further over Q(alpha)."""
+    f = rnd.choice([1, 2, -3])
+    for _ in range(rnd.randint(1, 3)):
+        a, b = rnd.randint(-3, 3), rnd.randint(1, 3)
+        f *= sympy.expand(sympy.minimal_polynomial(a + b * alpha, X))
+    if rnd.random() < 0.5:
+        f *= X ** rnd.randint(1, 3) + rnd.randint(-5, 5)
+    return sympy.expand(f)
+
+
+@pytest.mark.parametrize("seed", range(25))
+def test_same_form_as_sympy(seed):
+    rnd = random.Random(seed)
+    alpha = rnd.choice(ALPHAS)
+    f = random_polynomial(rnd, alpha)
+    assert (
+        dispatch.implementation("factor", (f,), {"extension": alpha})
+        is pari_backend.factor_extension
+    )
+    assert dispatch.factor(f, extension=alpha) == sympy.factor(
+        f, extension=alpha
+    ), (f, alpha)
+
+
+def test_cases():
+    assert str(dispatch.factor(X**2 - 2, extension=[sympy.sqrt(2)])) == (
+        "(x - sqrt(2))*(x + sqrt(2))"
+    )
+    # SymPy's: several generators, a rational "extension", other options
+    two = [sympy.sqrt(2), sympy.sqrt(3)]
+    for kwargs in ({"extension": two}, {"extension": 1}, {"gaussian": True}):
+        assert (
+            dispatch.implementation("factor", (X**2 - 2,), kwargs)
+            is not pari_backend.factor_extension
+        )
+    assert dispatch.factor(X**4 - 10 * X**2 + 1, extension=two) == (
+        sympy.factor(X**4 - 10 * X**2 + 1, extension=two)
+    )

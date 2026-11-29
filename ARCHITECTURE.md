@@ -1076,7 +1076,11 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   D26c). (c) Its normal form is linearized: `sum a_k cos(kx) + b_k sin(kx)` (`sin(x)^2` prints
   `1/2 - cos(2*x)/2`), numerator and denominator separately for quotients. (d) "Same answer" is
   equality of value with SymPy, a language rule beside LANGUAGE.md §6.2 R5. (e) Constants in the
-  argument (`sin(x + 1)`) stay in SymPy for now.
+  argument (`sin(x + 1)`) stay in SymPy for now. (f) Decided the same day for step 2:
+  `integrate` returns the termwise antiderivative, with no constant added; it may differ from
+  SymPy's by a constant (`∫ sin x cos x dx` is `-cos(2*x)/4`, SymPy's `sin(x)^2/2`). Tests check
+  that its derivative is the integrand. It is the second exception to LANGUAGE.md §7 R3, after
+  D21.
 
 ## 6.1 Code style: PEP 8
 

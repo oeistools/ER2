@@ -882,45 +882,78 @@ RATIONAL = {
     "discriminant": "discriminant",
     "factor": "factor",
 }
+# ER2 trigonometric values (D27, step 2): the same, with ``pari_trig``
+TRIG = {
+    "expand": "unchanged",
+    "cancel": "unchanged",
+    "simplify": "unchanged",
+    "diff": "diff",
+    "integrate": "integrate",
+    "series": "series",
+}
 # the routed functions whose options PARI's version handles itself
 _RATIONAL_OPTIONS = {"series"}
 _RATIONAL_MODULE = "er2.runtime.rational"
+_TRIG_MODULE = "er2.runtime.trig"
+
+
+def _er2_types():
+    """Return the ER2 symbolic types loaded so far (D26, D27)."""
+    kinds = (sys.modules[_RATIONAL_MODULE].RationalFunction,)
+    trig = sys.modules.get(_TRIG_MODULE)
+    return kinds if trig is None else (*kinds, trig.TrigFunction)
 
 
 def _to_sympy(value):
-    """Return RationalFunction values (also in lists) in SymPy form."""
-    kind = sys.modules[_RATIONAL_MODULE].RationalFunction
-    if isinstance(value, kind):
+    """Return ER2 symbolic values (also in lists) in SymPy form."""
+    if isinstance(value, _er2_types()):
         return value._sympy_()
     if isinstance(value, (list, tuple)):
         return type(value)(_to_sympy(v) for v in value)
     return value
 
 
-def _accepting_rational(name, function):
-    """Wrap a public function so it takes ER2 rational functions."""
+def _pari_route(name, args, kwargs):
+    """Return the PARI result for an ER2 call, or NotImplemented."""
+    if kwargs and name not in _RATIONAL_OPTIONS:
+        return NotImplemented
+    trig = sys.modules.get(_TRIG_MODULE)
+    if trig is not None and any(
+        isinstance(a, trig.TrigFunction) for a in args
+    ):
+        from er2.backends import pari_trig
+
+        target = TRIG.get(name)
+        if target is None or not all(map(pari_trig.accepts, args)):
+            return NotImplemented
+        return getattr(pari_trig, target)(*args, **kwargs)
     target = RATIONAL.get(name)
+    if target is None:
+        return NotImplemented
+    from er2.backends import pari_rational
+
+    kind = sys.modules[_RATIONAL_MODULE].RationalFunction
+    if any(isinstance(a, kind) for a in args) and all(
+        pari_rational.is_rational(a) or pari_rational.is_symbol(a)
+        for a in args
+    ):
+        return getattr(pari_rational, target)(*args, **kwargs)
+    return NotImplemented
+
+
+def _accepting_rational(name, function):
+    """Wrap a public function so it takes ER2 symbolic values."""
 
     def wrapper(*args, **kwargs):
-        module = sys.modules.get(_RATIONAL_MODULE)
-        if module is None or not any(
-            isinstance(a, (module.RationalFunction, list, tuple))
-            for a in (*args, *kwargs.values())
-        ):
+        if _RATIONAL_MODULE not in sys.modules:
             return function(*args, **kwargs)
-        if target is not None and (not kwargs or name in _RATIONAL_OPTIONS):
-            from er2.backends import pari_rational
-
-            if any(
-                isinstance(a, module.RationalFunction) for a in args
-            ) and all(
-                pari_rational.is_rational(a) or pari_rational.is_symbol(a)
-                for a in args
-            ):
-                # NotImplemented: a case PARI's version leaves to SymPy
-                result = getattr(pari_rational, target)(*args, **kwargs)
-                if result is not NotImplemented:
-                    return result
+        kinds = (*_er2_types(), list, tuple)
+        if not any(isinstance(a, kinds) for a in (*args, *kwargs.values())):
+            return function(*args, **kwargs)
+        # NotImplemented: a case PARI's version leaves to SymPy
+        result = _pari_route(name, args, kwargs)
+        if result is not NotImplemented:
+            return result
         return function(
             *(_to_sympy(a) for a in args),
             **{k: _to_sympy(v) for k, v in kwargs.items()},

@@ -526,6 +526,131 @@ def calculus_rows(quick):
     ]
 
 
+def rational_rows(quick):
+    """Rows for D26: rational functions held by PARI against SymPy.
+
+    ER2's side uses ``RationalFunction`` values, as ``sym x`` makes them
+    with ``er2.config.rational_core`` on; SymPy's gets the same values as
+    SymPy expressions, with its cache cleared before every call.  The
+    arithmetic row compares ``f + g`` (always in lowest terms in ER2)
+    with SymPy's ``cancel(f + g)``, which is what it takes to get there.
+    """
+    from er2 import config
+    from er2.runtime.rational import symbol
+
+    saved, config.rational_core = config.rational_core, True
+    try:
+        ns = prelude.namespace()
+        x, y = symbol("x"), symbol("y")
+        X, Y = sympy.symbols("x y")  # noqa: N806 (SymPy's side)
+        ks = range(1, 3) if quick else range(1, 9)
+        f = [(x + y + k) ** 4 / (x - k * y + 1) for k in ks]
+        g = [(x - y) ** 3 / (x * y + k) for k in ks]
+        polys = [(x + y + k) ** 5 * (x - y + 2 * k) ** 2 for k in ks]
+        others = [(x + y + k) ** 3 * (x - y - k) for k in ks]
+        uni = [(1 + k * x) / (1 - x - k * x**2 + x**5) for k in ks]
+
+        def s(values):
+            return [v._sympy_() for v in values]
+
+        n = 3 if quick else 4
+        rnd = random.Random(1)
+        matrices = [
+            sympy.Matrix(
+                n,
+                n,
+                lambda i, j: sum(
+                    rnd.randint(-3, 3)
+                    * X ** rnd.randint(0, 2)
+                    * Y ** rnd.randint(0, 1)
+                    for _ in range(3)
+                ),
+            )
+            for _ in range(2)
+        ]
+        pairs = list(zip(f, g, strict=True))
+        sympy_pairs = list(zip(s(f), s(g), strict=True))
+        poly_pairs = list(zip(polys, others, strict=True))
+        sympy_poly_pairs = list(zip(s(polys), s(others), strict=True))
+        return [
+            (
+                "f + g (rational functions in x, y)",
+                measure(_cycling(lambda p: p[0] + p[1], pairs), quick),
+                "SymPy `cancel(f + g)`",
+                measure(
+                    _uncached(
+                        lambda p: sympy.cancel(p[0] + p[1]), sympy_pairs
+                    ),
+                    quick,
+                ),
+            ),
+            (
+                "gcd of polynomials in x, y",
+                measure(_cycling(lambda p: ns["gcd"](*p), poly_pairs), quick),
+                "SymPy `gcd`",
+                measure(
+                    _uncached(lambda p: sympy.gcd(*p), sympy_poly_pairs), quick
+                ),
+            ),
+            (
+                "factor of a polynomial in x, y",
+                measure(_cycling(ns["factor"], polys), quick),
+                "SymPy `factor`",
+                measure(_uncached(sympy.factor, s(polys)), quick),
+            ),
+            (
+                "resultant in x",
+                measure(
+                    _cycling(lambda p: ns["resultant"](*p, x), poly_pairs),
+                    quick,
+                ),
+                "SymPy `resultant`",
+                measure(
+                    _uncached(
+                        lambda p: sympy.resultant(*p, X), sympy_poly_pairs
+                    ),
+                    quick,
+                ),
+            ),
+            (
+                "diff of a rational function",
+                measure(_cycling(lambda v: ns["diff"](v, x), f), quick),
+                "SymPy `diff` + `cancel`",
+                measure(
+                    _uncached(lambda v: sympy.cancel(sympy.diff(v, X)), s(f)),
+                    quick,
+                ),
+            ),
+            (
+                "series of a rational function, order 20",
+                measure(
+                    _cycling(lambda v: ns["series"](v, x, 0, 20), uni), quick
+                ),
+                "SymPy `series`",
+                measure(
+                    _uncached(lambda v: sympy.series(v, X, 0, 20), s(uni)),
+                    quick,
+                ),
+            ),
+            (
+                "collect by x",
+                measure(_cycling(lambda v: ns["collect"](v, x), polys), quick),
+                "SymPy `collect`",
+                measure(
+                    _uncached(lambda v: sympy.collect(v, X), s(polys)), quick
+                ),
+            ),
+            (
+                f"det, {n}x{n} polynomials in x, y",
+                measure(_cycling(ns["det"], matrices), quick),
+                "SymPy `det`",
+                measure(_uncached(lambda m: m.det(), matrices), quick),
+            ),
+        ]
+    finally:
+        config.rational_core = saved
+
+
 def exact_rows(quick):
     """Rows for exact rationals and large integers against Python's."""
     rational = prelude.namespace()["Rational"]
@@ -612,6 +737,7 @@ SECTIONS = [
     ("Polynomials over F_p (M5)", modular_polynomial_rows),
     ("Linear algebra (M5)", linear_algebra_rows),
     ("Calculus and series", calculus_rows),
+    ("Rational functions in PARI (D26, switch on)", rational_rows),
     ("Conversions SymPy <-> PARI (§2.1)", conversion_rows),
 ]
 

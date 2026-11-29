@@ -30,6 +30,19 @@ What is stable already, and what is not:
 Prepares 1.0 (decided 2026-11-27, PLAN.md M8 task 3): what 1.0 would freeze was reviewed, and
 two things that changed meaning with D22 are deprecated instead of frozen.
 
+### Changed
+
+- **`sym x` gives an ER2 `Symbol`, and rational expressions are computed by PARI in canonical
+  form** (D26 step 3, decided 2026-11-29). `(t + u)^2` now *is* `t^2 + 2*t*u + u^2` and prints
+  so; `factor` gives `(t + u)^2` (LANGUAGE.md §6.2 R5). What programs may notice:
+  `isinstance(v, sympy.Symbol)` and `isinstance(v, sympy.Expr)` are False for these values (they
+  compare equal to SymPy's and every SymPy function accepts them); SymPy methods that
+  `RationalFunction` does not define still work, on the SymPy form, with a one-time
+  `ER2PerformanceWarning`; and a printed value is its expanded form. `ER2_RATIONAL_CORE=0` (or
+  `er2.config.rational_core = False`) restores SymPy symbols. Speed, end to end against SymPy:
+  `f + g` of rational functions ×2000, `gcd` ×200, `factor` ×40, `det` of a 4×4 polynomial
+  matrix ×80 (docs/BENCHMARKS.md).
+
 ### Added
 
 - **Experimental, off by default: rational functions computed by PARI** (D25, D26,

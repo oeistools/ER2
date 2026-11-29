@@ -11,9 +11,10 @@ them only if the program uses them (``er2._lazy``).
 
 from __future__ import annotations
 
+import functools
 import types
 
-from er2 import _lazy, dispatch, oeis, preparser
+from er2 import _lazy, config, dispatch, oeis, preparser
 from er2.backends.pari_backend import pari
 from er2.printing import latex, show
 from er2.runtime.dirichlet import DirichletSeries
@@ -63,9 +64,43 @@ _DYNAMIC_NAMES = {"eval", "exec", "globals", "vars", "locals", "__import__"}
 
 
 def symbols(names: str) -> tuple[Any, ...]:
-    """Return a tuple of SymPy symbols for the comma-separated ``names``."""
+    """Return a tuple of symbols for the comma-separated ``names``.
+
+    SymPy symbols, or ER2 ``Symbol`` objects when ``er2.config``'s
+    ``rational_core`` is on (D26).
+    """
+    if config.rational_core:
+        from er2.runtime import rational
+
+        parts = [p.strip() for p in names.replace(" ", ",").split(",")]
+        return tuple(rational.symbol(p) for p in parts if p)
     result = _lazy.sympy().symbols(names, seq=True)
     return tuple(result)
+
+
+def _with_sympy_arguments(function):
+    """Wrap a dispatch function so ER2 rational values reach it as SymPy.
+
+    Step 1 of D26: the dispatcher still works on SymPy expressions; step
+    2 routes the rational fragment to PARI without converting.
+    """
+    from er2.runtime.rational import RationalFunction
+
+    def convert(value):
+        if isinstance(value, RationalFunction):
+            return value._sympy_()
+        if isinstance(value, (list, tuple)):
+            return type(value)(convert(v) for v in value)
+        return value
+
+    @functools.wraps(function)
+    def wrapper(*args, **kwargs):
+        return function(
+            *(convert(a) for a in args),
+            **{k: convert(v) for k, v in kwargs.items()},
+        )
+
+    return wrapper
 
 
 def sympy_names() -> set[str]:
@@ -112,12 +147,20 @@ def namespace(code: types.CodeType | None = None) -> dict[str, Any]:
         "show": show,
     }
     ns.update(dispatch.FUNCTIONS)
+    if config.rational_core:
+        from er2.runtime import rational
+
+        for name, function in dispatch.FUNCTIONS.items():
+            ns[name] = _with_sympy_arguments(function)
+        for name in PREDEFINED_SYMBOLS:
+            ns[f"_{name}"] = rational.symbol(name)
     if code is None or needs_sympy(code):
         sympy = _lazy.sympy()
         for name in SYMPY_NAMES:
             ns[name] = getattr(sympy, name)
-        for name in PREDEFINED_SYMBOLS:
-            ns[f"_{name}"] = sympy.Symbol(name)
+        if not config.rational_core:
+            for name in PREDEFINED_SYMBOLS:
+                ns[f"_{name}"] = sympy.Symbol(name)
     return ns
 
 

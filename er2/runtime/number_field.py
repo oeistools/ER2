@@ -281,6 +281,10 @@ def _validate(polynomial):
     """Return ``polynomial`` if it defines a number field, else raise."""
     sympy = _sympy()
     backend = _backend()
+    if hasattr(polynomial, "_sympy_") and not isinstance(
+        polynomial, sympy.Basic
+    ):  # an ER2 RationalFunction (D26)
+        polynomial = polynomial._sympy_()
     if not isinstance(polynomial, sympy.Expr):
         raise TypeError("NumberField() needs a polynomial over Q")
     symbols = polynomial.free_symbols

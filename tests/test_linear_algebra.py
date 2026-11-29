@@ -14,7 +14,7 @@ from sympy.matrices.exceptions import (
 )
 from sympy.matrices.normalforms import hermite_normal_form, smith_normal_form
 
-from er2 import dispatch
+from er2 import config, dispatch
 from er2.backends import pari_backend, sympy_backend
 from er2.runtime.modular import Mod
 from er2.runtime.numbers import Rational
@@ -40,7 +40,11 @@ def test_backend_choice():
     # Not square: SymPy, which raises its own error.
     assert impl("det", (Matrix([[1, 2, 3]]),)) is sympy_backend.det
     assert impl("solve", (A, Matrix([1, 2, 3]))) is pari_backend.solve_linear
-    assert impl("solve", (S, Matrix([1, 2]))) is sympy_backend.solve_linear
+    symbolic = impl("solve", (S, Matrix([1, 2])))
+    if config.rational_core:  # D26: Q(x) systems go to PARI from 2x2
+        assert symbolic is dispatch.TABLE["solve"][1][1]
+    else:
+        assert symbolic is sympy_backend.solve_linear
     # A list keeps SymPy's meaning: solve equations for symbols.
     assert impl("solve", ([x - 1], [x])) is sympy_backend.solve
 

@@ -37,7 +37,16 @@ TYPE_CHECKING = False
 if TYPE_CHECKING:
     from typing import Any
 
-__all__ = ["TrigFunction", "cos", "from_sympy", "sin", "tan"]
+__all__ = [
+    "TrigFunction",
+    "cos",
+    "cot",
+    "csc",
+    "from_sympy",
+    "sec",
+    "sin",
+    "tan",
+]
 
 _PREFIX = "e^(i*"  # PARI name of e^(i*x): "e^(i*x)"
 _WARNED: set[str] = set()
@@ -383,6 +392,21 @@ def cos(arg: Any) -> Any:
 def tan(arg: Any) -> Any:
     """Return ``tan(arg)``: a TrigFunction for a linear argument (D27)."""
     return _head("tan", arg)
+
+
+def cot(arg: Any) -> Any:
+    """Return ``cot(arg) = cos/sin``: a TrigFunction when linear (D27)."""
+    return _head("cot", arg)
+
+
+def sec(arg: Any) -> Any:
+    """Return ``sec(arg) = 1/cos``: a TrigFunction when linear (D27)."""
+    return _head("sec", arg)
+
+
+def csc(arg: Any) -> Any:
+    """Return ``csc(arg) = 1/sin``: a TrigFunction when linear (D27)."""
+    return _head("csc", arg)
 
 
 def from_sympy(expr: Any) -> Any:

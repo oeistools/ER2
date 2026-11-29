@@ -43,7 +43,8 @@ four groups:
   1.0 removes it from there, and it stays importable (`from er2 import Integer`);
 - output (`latex`, `show`);
 - the SymPy constants and elementary functions re-exported as they are (`pi`, `E`, `I`, `oo`,
-  `sqrt`, `exp`, `log`, `sin`, `cos`, `tan`, `Eq`), and `symbols`.
+  `sqrt`, `exp`, `log`, `sin`, `cos`, `tan`, `cot`, `sec`, `csc`, the inverse functions `asin`, `acos`, `atan`, `acot`, `asec`,
+  `acsc`, and `Eq`), and `symbols`.
 
 **S4. The predefined symbols** `_x`, `_y`, `_z`, `_n`, `_k`, `_p` (LANGUAGE.md §6.2 R3). They are
 ordinary bindings and may be shadowed.

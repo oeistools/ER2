@@ -66,6 +66,9 @@ two things that changed meaning with D22 are deprecated instead of frozen.
   antiderivative may differ from SymPy's by a constant, D27f), `series` around 0 (×27), `.subs`
   by 0 or by linear combinations of symbols (×20) run on PARI; `expand`, `simplify`, `cancel` and
   `.trigsimp` return the value, already in normal form.
+- **`cot`, `sec`, `csc` in the prelude**, computed by PARI like `sin`, `cos`, `tan` (D27):
+  `1 + cot(x)^2 - csc(x)^2` is `0` when built. **`asin`, `acos`, `atan`, `acot`, `asec`, `acsc`**
+  too, as SymPy gives them: they are not rational in `e^(ix)`, so PARI has nothing to add.
 
 - **Experimental, off by default: rational functions computed by PARI** (D25, D26,
   [docs/EXPRESSIONS_PROPOSAL.md](docs/EXPRESSIONS_PROPOSAL.md), step 1). With

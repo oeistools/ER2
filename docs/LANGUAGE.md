@@ -497,7 +497,7 @@ expanded, over one denominator, in lowest terms. `(x + 1)^2` *is* `x^2 + 2*x + 1
 other operand (`sqrt(2)`, a float, a non-integer power, and the functions of R6 outside their
 fragment) makes the value a SymPy expression, which is not put in canonical form (D25, D26).
 
-**R6.** `sin`, `cos` and `tan` of an argument *linear* in the symbols with rational coefficients
+**R6.** `sin`, `cos`, `tan`, `cot`, `sec` and `csc` of an argument *linear* in the symbols with rational coefficients
 (`sin(x)`, `cos(3*x/2)`, `tan(x - 2*y)`), combined with rational functions by `+ - * /` and
 integer powers, give a *trigonometric value* (a `TrigFunction`), always in normal form:
 linearized as `sum a_k cos(k x) + b_k sin(k x)`, numerator and denominator separately for a

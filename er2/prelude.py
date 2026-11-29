@@ -50,6 +50,15 @@ SYMPY_NAMES = (
     "sin",
     "cos",
     "tan",
+    "cot",
+    "sec",
+    "csc",
+    "asin",
+    "acos",
+    "atan",
+    "acot",
+    "asec",
+    "acsc",
     "Eq",
     "Matrix",
 )
@@ -133,7 +142,14 @@ def namespace(code: types.CodeType | None = None) -> dict[str, Any]:
         if config.trig_core and config.rational_core:
             from er2.runtime import trig
 
-            ns.update(sin=trig.sin, cos=trig.cos, tan=trig.tan)
+            ns.update(
+                sin=trig.sin,
+                cos=trig.cos,
+                tan=trig.tan,
+                cot=trig.cot,
+                sec=trig.sec,
+                csc=trig.csc,
+            )
         if not config.rational_core:
             for name in PREDEFINED_SYMBOLS:
                 ns[f"_{name}"] = sympy.Symbol(name)

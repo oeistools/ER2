@@ -300,3 +300,27 @@ def test_simplify_and_expand_return_the_value():
     assert dispatch.simplify(f) is f and dispatch.expand(f) is f
     assert f.trigsimp() is f and f.simplify() is f and f.expand() is f
     assert str(dispatch.diff(tan(x), x)) == "2/(cos(2*x) + 1)"
+
+
+def test_cot_sec_csc():
+    from er2.runtime.trig import cot, csc, sec
+
+    assert cot(x) == cos(x) / sin(x) and str(cot(x)) == "cos(x)/sin(x)"
+    assert sec(x) * cos(x) == 1 and csc(x) * sin(x) == 1
+    assert 1 + cot(x) ** 2 == csc(x) ** 2  # an identity, decided
+    assert sec(x) ** 2 - tan(x) ** 2 == 1
+    assert same_value(
+        cot(2 * x) + sec(x / 2), sympy.cot(2 * X) + sympy.sec(X / 2)
+    )
+    ns = run("sym t\nf = 1 + cot(t)^2 - csc(t)^2\n")
+    assert ns["f"] == 0 and ns["cot"] is cot
+
+
+def test_inverse_functions_are_sympys():
+    """asin, acos... are not rational in e^(ix): SymPy's, as they are."""
+    ns = run("sym t\na = acos(t)\nb = diff(atan(t), t)\nc = sin(asin(t))\n")
+    assert ns["acos"] is sympy.acos and ns["a"] == sympy.acos(
+        sympy.Symbol("t")
+    )
+    assert ns["b"] == 1 / (sympy.Symbol("t") ** 2 + 1)
+    assert ns["c"] == sympy.Symbol("t")

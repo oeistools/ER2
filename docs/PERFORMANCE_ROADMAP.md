@@ -16,6 +16,7 @@ to keep that price small and measured, not to pretend it is zero.
 | Number theory on integers | under 2 | cypari2 on the same input | Number theory |
 | Polynomials and matrices through PARI | under 3 at degree 20 / size 20 | cypari2 on PARI objects | Polynomials over F_p, Linear algebra |
 | Symbolic calculus | about 1.0 | SymPy | Calculus and series |
+| Rational and elementary functions in PARI (D26–D28) | well under 1 | SymPy | Rational functions, Elementary functions |
 | Startup without symbols | under 3 | `python -c pass` | Startup |
 
 The reference for PARI rows is handed objects already in PARI, so it times the backend alone;
@@ -45,10 +46,24 @@ change that. The end-to-end figure is the one to quote, never the backend's.
 | D23: integer matrices to PARI as GP text; matrices back from text | `det` 10x10 from 8.4 to 6.4 times cypari2 |
 | Polynomials to PARI read from their terms | degree-12 conversion from 221 to 84 us |
 
+## Done (2026-11-29, 0.9.0)
+
+| Change | Effect |
+| --- | --- |
+| D26: rational functions of symbols held by PARI | `f + g` in x, y 21.6 us against 40.3 ms for SymPy's `cancel`; 3x3 `solve(A, b)` 75.7 ms against 6.24 s |
+| D27, D28: `sin`, `cos`, `exp`, `sinh`... of linear arguments in PARI | `integrate` of x^k e^(-x) sin x 528 us against 6.45 s |
+| D29: elliptic curves through PARI | points over F_1009 41.9 us against 776 ms (SymPy enumerates) |
+| A program with symbols that does not print | starts without SymPy: 0.11 s |
+
 ## Open, in order
 
-1. **Startup with symbols.** About 400 ms is importing SymPy itself; ER2 already loads it only
-   when a program uses symbols.
+1. **Printing a symbolic value loads SymPy** (measured 2026-11-29). `RationalFunction` and
+   `ElementaryFunction` print and give their LaTeX through their SymPy form, so `sym x` and
+   `print(x^2 + 1)` take 0.62 s instead of 0.11 s, almost all of it importing SymPy. Writing
+   the text and the LaTeX from PARI's object would keep such programs without SymPy; it must
+   print exactly what ER2 prints now (term order with several symbols), which the tests check.
+2. **Startup with SymPy.** About 400 ms is importing SymPy itself; ER2 loads it only when a
+   program needs it.
 
 ## Measured and left as they are
 

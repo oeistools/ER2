@@ -32,6 +32,7 @@ from pathlib import Path
 
 import cypari2
 import sympy
+from history import format_ratio  # benchmarks/, the script's directory
 
 from er2 import prelude
 from er2.preparser import compile_er2, preparse
@@ -446,7 +447,7 @@ def table(title, rows):
         ratio = er2_time / reference_time
         lines.append(
             f"| {label} | {format_time(er2_time)} | {reference} "
-            f"| {format_time(reference_time)} | ×{ratio:.2f} |"
+            f"| {format_time(reference_time)} | {format_ratio(ratio)} |"
         )
     return "\n".join(lines)
 

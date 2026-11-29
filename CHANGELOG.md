@@ -35,6 +35,12 @@ What is stable already, and what is not:
   polynomial looks as it did before 0.9, when it was a SymPy expression. `latex(f)` is not
   affected.
 
+### Changed
+
+- Benchmark tables print a ratio under 0.1 with two significant figures (`×0.00054`), not
+  `×0.00`, so the rows where PARI is thousands of times faster than SymPy keep their value
+  (`docs/BENCHMARKS.md` from the next run, `docs/PERFORMANCE.md` now).
+
 ### Fixed
 
 - The warning "'^' is a power in ER2; use '^^' for XOR" (LANGUAGE.md §2.4 R4) looked for `&`, `|`,
@@ -49,6 +55,9 @@ What is stable already, and what is not:
 - [ER2-ENGINE](https://github.com/oeistools/ER2-ENGINE), the Quarto engine extension that runs
   `` ```{er2} `` cells, is cited in the README, on the site and in LANGUAGE.md §10 R2 as the one
   exception to `` ```{python} `` cells (D31).
+- `docs/PERFORMANCE_ROADMAP.md` records what 0.9 gained and the open item it showed: printing a
+  symbolic value still loads SymPy (0.62 s instead of 0.11 s for `print(x^2 + 1)`). The README
+  says 0.9.0 is on PyPI.
 
 ## [0.9.0] — 2026-11-29
 

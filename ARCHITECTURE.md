@@ -1117,6 +1117,12 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   `e^(-x) sin x` is one value. (c) The `w` part prints as exponentials, `sum c_k exp(kx)`
   (`cosh(x)^2` is `exp(2*x)/4 + 1/2 + exp(-2*x)/4`). (d) "Same answer" and `integrate` as D27d and
   D27f. (e) `exp(x + 1)` stays in SymPy for now.
+- **D29 — Elliptic curves. ⏳ Proposed (2026-11-29), for the user to decide;
+  [docs/ELLIPTIC_PROPOSAL.md](docs/ELLIPTIC_PROPOSAL.md).** A prelude type `EllipticCurve` over Q
+  and F_p on PARI's `ellinit` (torsion ×1 600, points over F_10007 ×520 000 against SymPy's small
+  `EllipticCurve`; rank, conductor and L-series only in PARI). Open: whether to add it (D29a),
+  plain data or a live PARI object (D29b), unproven ranks (D29c), "same answer" (D29d), scope
+  (D29e).
 
 ## 6.1 Code style: PEP 8
 

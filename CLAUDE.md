@@ -20,10 +20,9 @@ The name honors the Hungarian mathematician **Paul Erdős**: in Spanish, "Erdős
   maintainer does that; it is irreversible. **Never push a `v*` tag** either: it starts
   `.github/workflows/release.yml`, which uploads once the `pypi` environment is approved.
 - PARI → ER2 function names: [docs/PARI_FUNCTIONS.md](docs/PARI_FUNCTIONS.md)
-- Technical design and decisions (D1–D28): [ARCHITECTURE.md](ARCHITECTURE.md) — **read before implementing**.
+- Technical design and decisions (D1–D31): [ARCHITECTURE.md](ARCHITECTURE.md) — **read before implementing**.
 - Releases and versioning policy: [CHANGELOG.md](CHANGELOG.md). Contributor rules: [CONTRIBUTING.md](CONTRIBUTING.md).
-- Status: **0.9.0** is prepared (2026-11-29: version, changelog section, `make dist`; **not
-  tagged**, the maintainer decides when): the symbolic core on PARI (D25–D30). **0.8.0** is tagged and a GitHub release (2026-11-27, with the wheel and sdist), not on PyPI (the user decided not to upload for now; the tag's Release run waits at the `pypi` approval; it is under **[0.8.0]** in the changelog). **0.7.0** is on PyPI (published 2026-09-26 by the trusted-publisher workflow); M1–M7 done (M3 was the MVP), plus `er2.oeis`. **M5 (0.5, algebra) is
+- Status: **0.9.0** is on PyPI (2026-11-29, tagged by the maintainer, with a GitHub release): the symbolic core on PARI (D25–D30). **0.8.0** is tagged, a GitHub release (2026-11-27) and on PyPI. **0.7.0** is on PyPI (published 2026-09-26 by the trusted-publisher workflow); M1–M7 done (M3 was the MVP), plus `er2.oeis`. **M5 (0.5, algebra) is
   complete**, acceptance included: linear algebra with `Matrix`, finite fields with `GF`,
   polynomials over `F_p`, `resultant`/`discriminant`, `groebner`/`reduce` and `NumberField`.
   **0.5.1 (scientific articles, ARCHITECTURE §1.3) is done** too: `examples/article.qmd`, and
@@ -101,7 +100,7 @@ In practice:
   store plain Python data, as
   `FiniteFieldElement` does with its coefficients.
 - **LaTeX is a hard requirement** (ARCHITECTURE §3.6): every new mathematical type must support `latex()` and define `_repr_latex_` by calling it, and must have a golden LaTeX test. Never use PARI's `Strtex`.
-- When a task touches an open decision (D1–D28, all resolved so far) or needs a new convention, propose a resolution to the user and record it in ARCHITECTURE.md §6 — do not decide silently.
+- When a task touches an open decision (D1–D31, all resolved so far) or needs a new convention, propose a resolution to the user and record it in ARCHITECTURE.md §6 — do not decide silently.
 - Useful precedent for design questions: the SageMath preparser (`^`, `Integer`, `^^` for XOR).
 
 ## Environment

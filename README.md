@@ -281,7 +281,7 @@ ER2 does not introduce a new interpreter. It has three parts:
 Dirichlet, Euler products) and the language specification are all in.
 [docs/LANGUAGE.md](https://github.com/oeistools/ER2/blob/main/docs/LANGUAGE.md) now defines the language normatively, and
 [CHANGELOG.md](https://github.com/oeistools/ER2/blob/main/CHANGELOG.md) says what is stable, what is still experimental, and what has
-changed. 0.7.0 is [on PyPI](https://pypi.org/project/er2/) (0.8.0, the speed release, is a [GitHub release](https://github.com/oeistools/ER2/releases/tag/v0.8.0), not on PyPI yet), the
+changed. 0.9.0, the symbolic core on PARI, is [on PyPI](https://pypi.org/project/er2/), the
 [documentation site](https://oeistools.github.io/ER2/) is live, and
 [docs/STABILITY.md](https://github.com/oeistools/ER2/blob/main/docs/STABILITY.md) sets the
 stability policy. What remains is 1.0 itself, which freezes the syntax and the public API.
@@ -296,7 +296,7 @@ stability policy. What remains is 1.0 itself, which freezes the syntax and the p
 | 0.6 | Series: power, Dirichlet, Euler products | ✅ |
 | 0.7 | The language specification, `docs/LANGUAGE.md`; first PyPI release | ✅ |
 | 0.8 | Speed: integers are plain `int`, PARI loads on demand, faster rationals and matrices; better REPL and errors | ✅ |
-| 0.9 | Symbolic core on PARI: rational functions, `sin`/`cos`/`exp`… of linear arguments in canonical form, `solve` and linear systems (D25–D28); elliptic curves; arithmetic functions and the user's GP functions (D29, D30) | prepared, not released |
+| 0.9 | Symbolic core on PARI: rational functions, `sin`/`cos`/`exp`… of linear arguments in canonical form, `solve` and linear systems (D25–D28); elliptic curves; arithmetic functions and the user's GP functions (D29, D30) | ✅ |
 | 1.0 | Frozen syntax and public API (documentation site and stability policy done) | in progress |
 
 Beyond the table, every PARI function is available as `pari.<name>`, and PARI's sums and integrals

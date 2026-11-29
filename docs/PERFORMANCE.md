@@ -22,9 +22,9 @@ Runs: 2026-11-25 b44083f (main, baseline, before the improvements); 2026-11-25 d
 
 | Benchmark | 2026-11-25 b44083f | 2026-11-28 699f0d3 | Change |
 |---|---|---|---|
-| choose a backend: phi(n), an integer · vs the whole call | ×0.06 | ×0.06 | ×1.04 |
-| choose a backend: det, 10x10 over Z · vs the whole call | ×0.01 | ×0.02 | ×1.41 |
-| choose a backend: det, 10x10 with a symbol · vs the whole call | ×0.00 | ×0.00 | ×1.00 |
+| choose a backend: phi(n), an integer · vs the whole call | ×0.055 | ×0.057 | ×1.04 |
+| choose a backend: det, 10x10 over Z · vs the whole call | ×0.013 | ×0.019 | ×1.41 |
+| choose a backend: det, 10x10 with a symbol · vs the whole call | ×0.000040 | ×0.000040 | ×1.00 |
 | choose a backend: factor, a polynomial over Q · vs the whole call | ×0.11 | ×0.13 | ×1.13 |
 
 ## Integer arithmetic (D2)
@@ -33,7 +33,7 @@ Runs: 2026-11-25 b44083f (main, baseline, before the improvements); 2026-11-25 d
 
 | Benchmark | 2026-11-25 b44083f | 2026-11-28 699f0d3 | Change |
 |---|---|---|---|
-| numeric loop, 20000 iterations (ER2 literals) · vs Python `int` | ×13.93 | ×1.00 | ×0.07 |
+| numeric loop, 20000 iterations (ER2 literals) · vs Python `int` | ×13.93 | ×1.00 | ×0.072 |
 | `a + b` · vs `int` `a + b` | ×8.25 | — | — |
 | `a + b` in an ER2 function · vs the same Python function | — | ×1.51 | — |
 | `Integer(a) + Integer(b)`, the explicit class · vs `int` `a + b` | — | ×4.10 | — |
@@ -55,14 +55,14 @@ Runs: 2026-11-25 b44083f (main, baseline, before the improvements); 2026-11-25 d
 | Benchmark | 2026-11-25 b44083f | 2026-11-28 699f0d3 | Change |
 |---|---|---|---|
 | phi(n), n ≈ 1.2e8 · vs cypari2 | ×1.78 | ×1.81 | ×1.02 |
-| phi(n), n ≈ 1.2e8 · vs SymPy | ×0.06 | ×0.06 | ×0.94 |
+| phi(n), n ≈ 1.2e8 · vs SymPy | ×0.061 | ×0.057 | ×0.94 |
 | sigma(n), n ≈ 1.2e8 · vs cypari2 | ×1.77 | ×1.75 | ×0.99 |
-| sigma(n), n ≈ 1.2e8 · vs SymPy | ×0.06 | ×0.06 | ×0.97 |
+| sigma(n), n ≈ 1.2e8 · vs SymPy | ×0.061 | ×0.059 | ×0.97 |
 | isprime(2^127 - 1), proven · vs cypari2 | ×1.02 | ×0.98 | ×0.97 |
 | ispseudoprime (BPSW), Mersenne primes · vs cypari2 | ×1.15 | ×1.07 | ×0.93 |
 | ispseudoprime (BPSW), Mersenne primes · vs SymPy | ×0.32 | ×0.30 | ×0.92 |
 | factor(n), n ≈ 1e18 semiprime · vs cypari2 | ×1.08 | ×0.94 | ×0.87 |
-| factor(n), n ≈ 1e18 semiprime · vs SymPy | ×0.02 | ×0.02 | ×0.81 |
+| factor(n), n ≈ 1e18 semiprime · vs SymPy | ×0.019 | ×0.015 | ×0.81 |
 
 ## Polynomial factorization
 
@@ -73,7 +73,7 @@ Runs: 2026-11-25 b44083f (main, baseline, before the improvements); 2026-11-25 d
 | factor, degree 4 · vs SymPy `factor` | ×0.47 | ×0.35 | ×0.73 |
 | factor, degree 9 · vs SymPy `factor` | ×0.33 | ×0.25 | ×0.76 |
 | factor, degree 22 · vs SymPy `factor` | ×0.16 | ×0.17 | ×1.11 |
-| factor, degree 60 · vs SymPy `factor` | ×0.04 | ×0.04 | ×0.88 |
+| factor, degree 60 · vs SymPy `factor` | ×0.040 | ×0.035 | ×0.88 |
 
 ## Polynomials over F_p (M5)
 
@@ -84,7 +84,7 @@ Runs: 2026-11-25 b44083f (main, baseline, before the improvements); 2026-11-25 d
 | factor mod 7, degree 12 · vs cypari2 | ×48.88 | ×14.30 | ×0.29 |
 | factor mod 7, degree 12 · vs SymPy | ×0.37 | ×0.10 | ×0.28 |
 | factor mod 7, degree 48 · vs cypari2 | ×4.95 | ×2.43 | ×0.49 |
-| factor mod 7, degree 48 · vs SymPy | ×0.16 | ×0.07 | ×0.46 |
+| factor mod 7, degree 48 · vs SymPy | ×0.16 | ×0.074 | ×0.46 |
 
 ## Linear algebra (M5)
 
@@ -93,7 +93,7 @@ Runs: 2026-11-25 b44083f (main, baseline, before the improvements); 2026-11-25 d
 | Benchmark | 2026-11-25 b44083f | 2026-11-28 699f0d3 | Change |
 |---|---|---|---|
 | det, 10x10 over Z · vs cypari2 | ×8.36 | ×7.05 | ×0.84 |
-| det, 10x10 over Z · vs SymPy | ×0.02 | ×0.02 | ×0.74 |
+| det, 10x10 over Z · vs SymPy | ×0.022 | ×0.016 | ×0.74 |
 | kernel, 10x10 over Z · vs cypari2 | ×16.33 | ×7.26 | ×0.44 |
 | kernel, 10x10 over Z · vs SymPy | ×0.41 | ×0.25 | ×0.62 |
 | hermite_form, 10x10 over Z · vs cypari2 | ×7.97 | ×4.81 | ×0.60 |
@@ -101,7 +101,7 @@ Runs: 2026-11-25 b44083f (main, baseline, before the improvements); 2026-11-25 d
 | smith_form, 10x10 over Z · vs cypari2 | ×4.70 | ×3.77 | ×0.80 |
 | smith_form, 10x10 over Z · vs SymPy | ×0.34 | ×0.25 | ×0.74 |
 | det, 20x20 over Z · vs cypari2 | ×3.52 | ×2.86 | ×0.81 |
-| det, 20x20 over Z · vs SymPy | ×0.01 | ×0.01 | ×0.65 |
+| det, 20x20 over Z · vs SymPy | ×0.013 | ×0.0087 | ×0.65 |
 | kernel, 20x20 over Z · vs cypari2 | ×3.64 | ×2.88 | ×0.79 |
 | kernel, 20x20 over Z · vs SymPy | ×0.30 | ×0.21 | ×0.68 |
 | hermite_form, 20x20 over Z · vs cypari2 | ×4.23 | ×2.66 | ×0.63 |

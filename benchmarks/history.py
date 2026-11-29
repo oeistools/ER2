@@ -54,6 +54,18 @@ def slug(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
+def format_ratio(ratio):
+    """Return ``ratio`` as ``×0.92``, with two significant figures below 0.1.
+
+    PARI is thousands of times faster than SymPy on some rows, and two
+    decimals would print all of them as ``×0.00``.
+    """
+    if round(ratio, 2) >= 0.1:
+        return f"×{ratio:.2f}"
+    decimals = 1 - math.floor(math.log10(ratio))
+    return f"×{ratio:.{decimals}f}"
+
+
 def series(runs):
     """Return ``{section: {label: [ratio or None per run]}}``."""
     out = {}
@@ -177,9 +189,9 @@ def markdown(runs, sections):
         ]
         for label, vs in data.items():
             a, b = vs[0], vs[-1]
-            change = f"×{b / a:.2f}" if a and b else "—"
-            fa = f"×{a:.2f}" if a else "—"
-            fb = f"×{b:.2f}" if b else "—"
+            change = format_ratio(b / a) if a and b else "—"
+            fa = format_ratio(a) if a else "—"
+            fb = format_ratio(b) if b else "—"
             lines.append(f"| {label} | {fa} | {fb} | {change} |")
     return "\n".join(lines) + "\n"
 

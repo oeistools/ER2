@@ -32,13 +32,24 @@ two things that changed meaning with D22 are deprecated instead of frozen.
 
 ### Changed
 
+- **`exp` and the hyperbolic functions of linear arguments are computed by PARI too** (D28,
+  [docs/EXP_PROPOSAL.md](docs/EXP_PROPOSAL.md), decided 2026-11-29), in one type with the
+  trigonometric values: `ElementaryFunction`, the new name of `TrigFunction` (unreleased), so
+  `exp(-x)*sin(x)` is one value. `cosh(x)^2 - sinh(x)^2` is `1` when built, values print in
+  exponentials (`cosh(x)` is `exp(x)/2 + exp(-x)/2`), and `diff`, `integrate` (polynomials times
+  exponentials times sines, up to a constant), `series` and `.subs` run on PARI. `sinh`, `cosh`,
+  `tanh`, `coth`, `sech`, `csch` join the prelude. The switch is now `er2.config.elementary_core`
+  (`ER2_ELEMENTARY_CORE=0`); `exp(x + 1)` and `exp(x^2)` stay SymPy (LANGUAGE.md §6.2 R6). End to
+  end against SymPy: deciding `cosh^2 - sinh^2 = 1` ×250 (`simplify`), integrating
+  `x^k e^(-x) sin x` ×16 000 (docs/BENCHMARKS.md).
+
 - **`sin`, `cos` and `tan` of linear arguments are computed by PARI, in normal form** (D27 step 3,
   decided 2026-11-29). `sin(x)^2` now *is* `1/2 - cos(2*x)/2` and prints so, and identities are
   decided when built (`sin(x)^2 + cos(x)^2` is `1`); LANGUAGE.md §6.2 R6. What programs may
-  notice: these values are `TrigFunction` objects, not `sympy.Expr` (they compare equal in value
+  notice: these values are `ElementaryFunction` objects, not `sympy.Expr` (they compare equal in value
   and every SymPy function accepts them); they print linearized; and `integrate` may give an
-  antiderivative that differs from SymPy's by a constant (D27f, §7 R3). `ER2_TRIG_CORE=0` (or
-  `er2.config.trig_core = False`) restores SymPy's `sin`, `cos`, `tan`. Speed, end to end against
+  antiderivative that differs from SymPy's by a constant (D27f, §7 R3). `ER2_ELEMENTARY_CORE=0` (or
+  `er2.config.elementary_core = False`) restores SymPy's `sin`, `cos`, `tan`. Speed, end to end against
   SymPy: deciding an identity ×900 against `trigsimp`, `integrate` ×2800, `diff` ×180, `series`
   ×27 (docs/BENCHMARKS.md).
 - **`sym x` gives an ER2 `Symbol`, and rational expressions are computed by PARI in canonical
@@ -55,9 +66,9 @@ two things that changed meaning with D22 are deprecated instead of frozen.
 ### Added
 
 - **Trigonometric expressions in PARI** (D27,
-  [docs/TRIG_PROPOSAL.md](docs/TRIG_PROPOSAL.md), step 1). With `er2.config.trig_core = True` (or
-  `ER2_TRIG_CORE=1`), `sin`, `cos` and `tan` of an argument linear in the symbols, with rational
-  coefficients, give `TrigFunction` values: rational functions in `e^(ix)` over Q(i), held by PARI
+  [docs/TRIG_PROPOSAL.md](docs/TRIG_PROPOSAL.md), step 1). With `er2.config.elementary_core = True` (or
+  `ER2_ELEMENTARY_CORE=1`), `sin`, `cos` and `tan` of an argument linear in the symbols, with rational
+  coefficients, give `ElementaryFunction` values: rational functions in `e^(ix)` over Q(i), held by PARI
   through Euler's formula and always in canonical form. Identities are decided as the value is
   built (`sin(x)^2 + cos(x)^2` is `1`, ×770 against `trigsimp` end to end), and values print
   linearized (`sin(x)^2` is `1/2 - cos(2*x)/2`; `sin(x)^5*cos(x)^4` in sines of multiples of `x`,

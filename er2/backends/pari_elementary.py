@@ -1,41 +1,42 @@
-"""PARI for ER2 trigonometric values (D27, step 2).
+"""PARI for ER2 elementary values: trigonometric and exponential (D27, D28).
 
-The dispatcher sends here the calls whose arguments are ``TrigFunction``
-values (with symbols and exact numbers), so they run on the PARI object
-in the ``z = e^(i x/d)`` form instead of SymPy's ``trigsimp`` and
-friends.  A function returns ``NotImplemented`` for a case it leaves to
-SymPy.  "Same answer" is equality of value (D27d), except ``integrate``,
-whose antiderivative may differ from SymPy's by a constant (D27f).
+The dispatcher sends here the calls whose arguments are
+``ElementaryFunction`` values (with symbols and exact numbers), so they
+run on the PARI object in the ``z = e^(i x/d)``, ``w = e^(x/d)`` form
+instead of SymPy's ``trigsimp`` and friends.  A function returns
+``NotImplemented`` for a case it leaves to SymPy.  "Same answer" is
+equality of value (D27d, D28d), except ``integrate``, whose
+antiderivative may differ from SymPy's by a constant (D27f).
 """
 
 from __future__ import annotations
 
-from fractions import Fraction
+from math import lcm
 
 from er2.backends import pari_backend, pari_rational
-from er2.runtime import rational, trig
+from er2.runtime import elementary, rational
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
     from typing import Any
 
 
-def is_trig(value: Any) -> bool:
-    """Whether ``value`` is a TrigFunction."""
-    return isinstance(value, trig.TrigFunction)
+def is_elementary(value: Any) -> bool:
+    """Whether ``value`` is an ElementaryFunction."""
+    return isinstance(value, elementary.ElementaryFunction)
 
 
 def accepts(value: Any) -> bool:
     """Whether ``value`` may be an argument of the functions here."""
     return (
-        is_trig(value)
+        is_elementary(value)
         or pari_rational.is_rational(value)
         or pari_rational.is_symbol(value)
     )
 
 
 def unchanged(f: Any, *args: Any, **kwargs: Any) -> Any:
-    """Return ``f``: it is already in its normal form (D27c).
+    """Return ``f``: it is already in its normal form (D27c, D28c).
 
     For ``expand``, ``cancel`` and ``simplify``; with options, SymPy.
     """
@@ -44,17 +45,19 @@ def unchanged(f: Any, *args: Any, **kwargs: Any) -> Any:
 
 def _gen(f):
     """Return ``(gen, scales)``: the PARI object, copied to the stack."""
-    if is_trig(f):
+    if is_elementary(f):
         return f._pari() + 0, dict(f._scales)
     return pari_rational._pari(f), {}
 
 
 def _symbols(f):
-    """Return the names of the symbols of ``f`` (also inside sin, cos)."""
-    names = set(trig._z_names(_gen(f)[0]))
+    """Return the names of the symbols of ``f`` (also inside functions)."""
+    names = set()
     for v in pari_backend.PARI.variables(_gen(f)[0]):
-        if not str(v).startswith(trig._PREFIX):
-            names.add(str(v))
+        text = str(v)
+        if text.startswith(elementary._EXP):
+            text = elementary._split(text)[1]
+        names.add(text)
     return names
 
 
@@ -65,13 +68,21 @@ def _name(symbol):
     return symbol.name
 
 
+def _rate(trig, d):
+    """Return the rate of ``e^(i x/d)`` or ``e^(x/d)``: ``i/d``, ``1/d``."""
+    one = pari_backend.PARI("I") if trig else pari_backend.PARI(1)
+    return one / d
+
+
 def _derivative(g, name, scales):
-    """Return ``d g / d name``: ``∂g/∂x + ∂g/∂z * (i/d) z``."""
+    """Return ``d g / d name``: ``∂g/∂x + sum ∂g/∂v * rate * v``."""
     PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
     result = PARI.deriv(g, pari_backend.variable(name))
-    if name in scales:
-        z = trig._z(name)
-        result = result + PARI.deriv(g, z) * z * PARI("I") / scales[name]
+    for trig in (True, False):
+        key = elementary._key(trig, name)
+        if key in scales:
+            v = elementary._var(key)
+            result = result + PARI.deriv(g, v) * v * _rate(trig, scales[key])
     return result
 
 
@@ -97,17 +108,18 @@ def diff(f: Any, *symbols: Any) -> Any:
     for name, times in order:
         for _ in range(times):
             g = _derivative(g, name, scales)
-    return trig._make(g, scales)
+    return elementary._make(g, scales)
 
 
 def integrate(f: Any, x: Any = None) -> Any:
-    """Antiderivative in ``x`` of a trigonometric polynomial (D27f).
+    """Antiderivative in ``x`` of an exponential polynomial (D27f).
 
-    ``f`` must be ``sum p_k(x) e^(i a_k x)`` divided by something that
+    ``f`` must be ``sum p_k(x) e^(a_k x)`` (``a_k`` complex: the
+    ``e^(ix)`` and ``e^x`` of ``x`` together) divided by something that
     does not depend on ``x``: each term integrates in closed form,
-    ``∫ p e^(iax) = e^(iax) sum_j (-1)^j p^(j) / (ia)^(j+1)`` and ``∫ p``
+    ``∫ p e^(ax) = e^(ax) sum_j (-1)^j p^(j) / a^(j+1)`` and ``∫ p``
     termwise, with no constant added.  The result may differ from
-    SymPy's by a constant (D27f).  Anything else goes to SymPy.
+    SymPy's by a constant (D27f, D28d).  Anything else goes to SymPy.
     """
     if x is None:
         names = _symbols(f)
@@ -124,31 +136,37 @@ def integrate(f: Any, x: Any = None) -> Any:
     numerator, denominator = pari_rational.numerator_denominator(g)
     if PARI.poldegree(denominator, xv) > 0:
         return NotImplemented
-    if name not in scales:
-        return trig._make(PARI.intformal(numerator, xv) / denominator, scales)
-    z, d = trig._z(name), scales[name]
-    terms = trig._terms(denominator, [z])
+    keys = [
+        elementary._key(t, name)
+        for t in (True, False)
+        if elementary._key(t, name) in scales
+    ]
+    variables = [elementary._var(k) for k in keys]
+    terms = elementary._terms(denominator, variables)
     if len(terms) != 1:
-        return NotImplemented  # a denominator in e^(ix): not a polynomial
-    ((shift,),) = terms.keys()
-    denominator = denominator / z**shift
-    i = PARI("I")
+        return NotImplemented  # a denominator in e^(x): not a polynomial
+    ((shift, monomial),) = terms.items()
     result = PARI(0)
-    for k in range(int(PARI.poldegree(numerator, z)) + 1):
-        p = PARI.polcoef(numerator, k, z)
-        if p == 0:
-            continue
-        a = Fraction(k - shift, d)
-        if a == 0:
+    for powers, p in elementary._terms(numerator, variables).items():
+        exponents = [k - s for k, s in zip(powers, shift, strict=True)]
+        rate = sum(
+            (
+                e * _rate(elementary._split(k)[0], scales[k])
+                for e, k in zip(exponents, keys, strict=True)
+            ),
+            PARI(0),
+        )
+        if rate == 0:
             result = result + PARI.intformal(p, xv)
             continue
-        ia = i * PARI(a.numerator) / a.denominator
-        term, sign, power = PARI(0), 1, ia
+        term, sign, power = PARI(0), 1, rate
         while p != 0:
             term = term + sign * p / power
-            p, sign, power = PARI.deriv(p, xv), -sign, power * ia
-        result = result + term * z ** (k - shift)
-    return trig._make(result / denominator, scales)
+            p, sign, power = PARI.deriv(p, xv), -sign, power * rate
+        for e, v in zip(exponents, variables, strict=True):
+            term = term * v**e
+        result = result + term
+    return elementary._make(result / monomial, scales)
 
 
 def series(
@@ -160,9 +178,10 @@ def series(
 ) -> Any:
     """Power series around 0 in one variable, as ``sympy.series`` gives it.
 
-    ``e^(i x/d)`` becomes PARI's series of the exponential, computed with
-    extra precision so that a pole (``cot``) loses no terms.  Another
-    point, a direction or several symbols go to SymPy.
+    ``e^(i x/d)`` and ``e^(x/d)`` become PARI's series of the
+    exponential, computed with extra precision so that a pole (``cot``)
+    loses no terms.  Another point, a direction or several symbols go to
+    SymPy.
     """
     names = _symbols(f)
     if (
@@ -180,11 +199,10 @@ def series(
     g, scales = _gen(f)
     xv = pari_backend.variable(name)
     precision = 2 * n + 10
-    if name in scales:
-        angle = pari_backend._GP_SERIES(
-            PARI("I") * xv / scales[name], xv, precision
-        )
-        g = PARI.subst(g, trig._z(name), PARI.exp(angle))
+    for key, d in scales.items():
+        trig = elementary._split(key)[0]
+        angle = pari_backend._GP_SERIES(_rate(trig, d) * xv, xv, precision)
+        g = PARI.subst(g, elementary._var(key), PARI.exp(angle))
     s = pari_backend._GP_SERIES(g, xv, n)
     if PARI.imag(s) != 0:
         return NotImplemented  # not real: cannot happen for these values
@@ -207,27 +225,24 @@ def subs(f: Any, *args: Any) -> Any:
         g = PARI.subst(
             g, pari_backend.variable(name), rational._operand(value)
         )
-        if name not in scales:
-            continue
-        d = scales.pop(name)
-        replacement = PARI(1)
-        for other, c in (trig._linear(value) or {}).items():
-            step = c / d  # e^(i x/d) -> prod e^(i c y/d)
-            new = _lcm(scales.get(other, 1), step.denominator)
-            if other in scales and scales[other] != new:
-                zo = trig._z(other)
-                g = PARI.subst(g, zo, zo ** (new // scales[other]))
-            scales[other] = new
-            replacement = replacement * trig._z(other) ** int(step * new)
-        g = PARI.subst(g, trig._z(name), replacement)
-    return trig._make(g, scales)
-
-
-def _lcm(a, b):
-    """Return the lcm of two positive integers."""
-    from math import lcm
-
-    return lcm(a, b)
+        for trig in (True, False):
+            key = elementary._key(trig, name)
+            if key not in scales:
+                continue
+            d = scales.pop(key)
+            replacement = PARI(1)
+            for other, c in (elementary._linear(value) or {}).items():
+                step = c / d  # e^(x/d) -> prod e^(c y/d)
+                okey = elementary._key(trig, other)
+                new = lcm(scales.get(okey, 1), step.denominator)
+                if okey in scales:
+                    g = elementary._rescale(g, okey, scales[okey], new)
+                scales[okey] = new
+                replacement = replacement * elementary._var(okey) ** int(
+                    step * new
+                )
+            g = PARI.subst(g, elementary._var(key), replacement)
+    return elementary._make(g, scales)
 
 
 def _substitution_pairs(args):
@@ -250,11 +265,11 @@ def _substitution_pairs(args):
             return None
         if value == 0 and not isinstance(value, bool):
             value = 0
-        elif trig._linear(value) is None:
+        elif elementary._linear(value) is None:
             return None
         pairs.append((var.name, value))
         old.add(var.name)
     for _, value in pairs:
-        if value != 0 and old & set(trig._linear(value)):
+        if value != 0 and old & set(elementary._linear(value)):
             return None
     return pairs

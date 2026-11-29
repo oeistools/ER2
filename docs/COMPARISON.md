@@ -53,10 +53,16 @@ roughly three times `python -c pass`.
 
 ## SymPy
 
-SymPy does all of ER2's symbolic work: algebra, calculus, simplification, Gröbner bases and
-symbolic matrices. ER2 adds the syntax (`x^2`, `sym x`), prints results as mathematics
-(`x^2 + 1`, not `x**2 + 1`) and sends to PARI the cases PARI does faster, with the same answer
-SymPy would give (a test compares the two on random input).
+Since 0.9, ER2 keeps the values built from symbols in PARI, in canonical form: rational functions
+(D26) and `sin`, `cos`, `tan`, `exp`, `sinh`, `cosh`… of linear arguments (D27, D28), with their
+`expand`, `factor`, `gcd`, `diff`, `integrate`, `series`, `solve` and linear systems. Identities are
+decided as values are built (`sin(x)^2 + cos(x)^2` is `1`), which SymPy needs `simplify` or
+`trigsimp` for. SymPy does the rest: general calculus and simplification, Gröbner bases, anything
+outside that fragment (`sin(x^2)`, `log`, `sqrt`). ER2 adds the syntax (`x^2`, `sym x`), prints
+results as mathematics (`x^2 + 1`, not `x**2 + 1`) and gives the same answer as SymPy (a test
+compares the two on random input; for elementary functions, the same value, and `integrate` up to
+a constant). Within the fragment it is 10 to 2 000 times faster than SymPy end to end
+([BENCHMARKS.md](BENCHMARKS.md)).
 
 Speed: where ER2 only calls SymPy it costs what SymPy costs (calculus rows ×0.8–1.0). Where it
 routes to PARI it is faster: factoring a polynomial of degree 60 over Q takes about a twenty-fifth

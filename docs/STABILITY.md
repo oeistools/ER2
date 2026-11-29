@@ -43,7 +43,7 @@ four groups:
   1.0 removes it from there, and it stays importable (`from er2 import Integer`);
 - output (`latex`, `show`);
 - the SymPy constants and elementary functions re-exported as they are (`pi`, `E`, `I`, `oo`,
-  `sqrt`, `exp`, `log`, `sin`, `cos`, `tan`, `cot`, `sec`, `csc`, the inverse functions `asin`, `acos`, `atan`, `acot`, `asec`,
+  `sqrt`, `exp`, `log`, `sin`, `cos`, `tan`, `cot`, `sec`, `csc`, `sinh`, `cosh`, `tanh`, `coth`, `sech`, `csch`, the inverse functions `asin`, `acos`, `atan`, `acot`, `asec`,
   `acsc`, and `Eq`), and `symbols`.
 
 **S4. The predefined symbols** `_x`, `_y`, `_z`, `_n`, `_k`, `_p` (LANGUAGE.md §6.2 R3). They are
@@ -63,8 +63,8 @@ wins (LANGUAGE.md §11.1 R2).
 top-level `er2` package (`er2.__all__`: `preparse`, `latex`, `show`, `Integer`, `Rational`, and
 `%load_ext er2`) and the classes of `er2.runtime` (`Mod`, `Factorization`, `GF` and its
 elements, `NumberField`, `PrimeIdeal`, `Qfb`, `DirichletSeries`, and the `RationalFunction` and
-`Symbol` of `er2.runtime.rational`, which `sym x` returns, and the `TrigFunction` of
-`er2.runtime.trig`, LANGUAGE.md §6.2). Their type hints
+`Symbol` of `er2.runtime.rational`, which `sym x` returns, and the `ElementaryFunction` of
+`er2.runtime.elementary`, LANGUAGE.md §6.2). Their type hints
 (`py.typed`) are part of it. Everything else that is importable is N5.
 
 ## 3. What is not stable
@@ -93,7 +93,7 @@ export into a program's namespace (S3) are what is stable, not the modules thems
 not a promise.
 
 **N7. `er2.config.rational_core`** and `ER2_RATIONAL_CORE=0`, the switch back to SymPy symbols
-(D26), and `er2.config.trig_core` with `ER2_TRIG_CORE=0`, the switch back to SymPy's `sin`,
+(D26), and `er2.config.elementary_core` with `ER2_ELEMENTARY_CORE=0`, the switch back to SymPy's `sin`,
 `cos` and `tan` (D27). They exist for the transition and may go at 1.0.
 
 ## 4. Deprecation

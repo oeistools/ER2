@@ -680,19 +680,19 @@ def rational_rows(quick):
 def trig_rows(quick):
     """Rows for D27: trigonometric values held by PARI against SymPy.
 
-    ER2's side uses ``TrigFunction`` values (``sin``, ``cos``, ``tan`` of
-    ER2 symbols with ``er2.config.trig_core`` on); SymPy's gets the same
+    ER2's side uses ``ElementaryFunction`` values (``sin``, ``cos``, ``tan`` of
+    ER2 symbols with ``er2.config.elementary_core`` on); SymPy's gets the same
     expressions, with its cache cleared before every call.  "Decide an
     identity" is building the difference, which ER2 reduces to ``0``;
     SymPy needs ``trigsimp``.  "Linearize and print" includes the
     conversion to SymPy that printing needs (``str``).
     """
     from er2 import config
-    from er2.runtime import trig
+    from er2.runtime import elementary as trig
     from er2.runtime.rational import symbol
 
-    saved = config.rational_core, config.trig_core
-    config.rational_core = config.trig_core = True
+    saved = config.rational_core, config.elementary_core
+    config.rational_core = config.elementary_core = True
     try:
         ns = prelude.namespace()
         x = symbol("x")
@@ -701,6 +701,7 @@ def trig_rows(quick):
         ks = range(1, 3) if quick else range(1, 9)
         products = [trig.sin(x) ** (k + 2) * trig.cos(x) ** 2 for k in ks]
         polys = [x**k * trig.sin(x) ** 2 * trig.cos(x) for k in ks]
+        damped = [x**k * trig.exp(-x) * trig.sin(x) for k in ks]
 
         def sy(values):
             return [v._sympy_() for v in values]
@@ -763,6 +764,29 @@ def trig_rows(quick):
                 ),
             ),
             (
+                "decide cosh^2 x - sinh^2 x = 1",
+                measure(lambda: trig.cosh(x) ** 2 - trig.sinh(x) ** 2, quick),
+                "SymPy `simplify`",
+                measure(
+                    _uncached(
+                        lambda e: sympy.simplify(e),
+                        [sympy.cosh(X) ** 2 - sympy.sinh(X) ** 2],
+                    ),
+                    quick,
+                ),
+            ),
+            (
+                "integrate x^k e^(-x) sin x",
+                measure(
+                    _cycling(lambda v: ns["integrate"](v, x), damped), quick
+                ),
+                "SymPy `integrate`",
+                measure(
+                    _uncached(lambda v: sympy.integrate(v, X), sy(damped)),
+                    quick,
+                ),
+            ),
+            (
                 "series of tan x, order 12",
                 measure(lambda: ns["series"](trig.tan(x), x, 0, 12), quick),
                 "SymPy `series`",
@@ -775,7 +799,7 @@ def trig_rows(quick):
             ),
         ]
     finally:
-        config.rational_core, config.trig_core = saved
+        config.rational_core, config.elementary_core = saved
 
 
 def exact_rows(quick):
@@ -865,7 +889,7 @@ SECTIONS = [
     ("Linear algebra (M5)", linear_algebra_rows),
     ("Calculus and series", calculus_rows),
     ("Rational functions in PARI (D26, switch on)", rational_rows),
-    ("Trigonometric expressions in PARI (D27, switch on)", trig_rows),
+    ("Elementary functions in PARI (D27, D28, switch on)", trig_rows),
     ("Conversions SymPy <-> PARI (§2.1)", conversion_rows),
 ]
 

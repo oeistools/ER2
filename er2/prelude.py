@@ -53,6 +53,12 @@ SYMPY_NAMES = (
     "cot",
     "sec",
     "csc",
+    "sinh",
+    "cosh",
+    "tanh",
+    "coth",
+    "sech",
+    "csch",
     "asin",
     "acos",
     "atan",
@@ -139,8 +145,8 @@ def namespace(code: types.CodeType | None = None) -> dict[str, Any]:
         sympy = _lazy.sympy()
         for name in SYMPY_NAMES:
             ns[name] = getattr(sympy, name)
-        if config.trig_core and config.rational_core:
-            from er2.runtime import trig
+        if config.elementary_core and config.rational_core:
+            from er2.runtime import elementary as trig
 
             ns.update(
                 sin=trig.sin,
@@ -149,6 +155,13 @@ def namespace(code: types.CodeType | None = None) -> dict[str, Any]:
                 cot=trig.cot,
                 sec=trig.sec,
                 csc=trig.csc,
+                exp=trig.exp,
+                sinh=trig.sinh,
+                cosh=trig.cosh,
+                tanh=trig.tanh,
+                coth=trig.coth,
+                sech=trig.sech,
+                csch=trig.csch,
             )
         if not config.rational_core:
             for name in PREDEFINED_SYMBOLS:

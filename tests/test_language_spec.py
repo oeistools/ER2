@@ -326,7 +326,7 @@ COVERAGE = {
     "§6.2 R3": HERE,
     "§6.2 R4": HERE,
     "§6.2 R5": "tests/runtime/test_rational.py",
-    "§6.2 R6": "tests/runtime/test_trig.py",
+    "§6.2 R6": "tests/runtime/test_elementary.py",
     "§7 R1": "tests/test_dispatch.py",
     "§7 R2": "tests/test_linear_algebra.py",
     "§7 R3": "tests/test_series.py",

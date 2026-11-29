@@ -494,8 +494,17 @@ them.
 *rational function* (a `RationalFunction`; polynomials included) and is always in canonical form:
 expanded, over one denominator, in lowest terms. `(x + 1)^2` *is* `x^2 + 2*x + 1`, and prints so;
 `factor` gives the factored form. A value with no symbol left is a number (`x - x` is `0`). Any
-other operand (`sin(x)`, `sqrt(2)`, a float, a non-integer power) makes the value a SymPy
-expression, which is not put in canonical form (D25, D26).
+other operand (`sqrt(2)`, a float, a non-integer power, and the functions of R6 outside their
+fragment) makes the value a SymPy expression, which is not put in canonical form (D25, D26).
+
+**R6.** `sin`, `cos` and `tan` of an argument *linear* in the symbols with rational coefficients
+(`sin(x)`, `cos(3*x/2)`, `tan(x - 2*y)`), combined with rational functions by `+ - * /` and
+integer powers, give a *trigonometric value* (a `TrigFunction`), always in normal form:
+linearized as `sum a_k cos(k x) + b_k sin(k x)`, numerator and denominator separately for a
+quotient. `sin(x)^2` *is* `1/2 - cos(2*x)/2`, and an identity is decided when it is built:
+`sin(x)^2 + cos(x)^2` is the number `1`. Its operations agree with SymPy in value (D27d), with
+`integrate` up to a constant (§7 R3). A constant in the argument (`sin(x + 1)`) or a non-linear
+one (`sin(x^2)`) gives a SymPy expression (D27e).
 
 ```er2
 _x^2 + 1            # x^2 + 1, no declaration needed
@@ -503,6 +512,8 @@ sym x
 x^2 + 1             # the same expression
 (x + 1)^2           # x^2 + 2*x + 1 (R5)
 factor(x^2 - 1)     # (x - 1)*(x + 1)
+sin(x)^2            # 1/2 - cos(2*x)/2 (R6)
+sin(x)^2 + cos(x)^2 # 1
 ```
 
 ---
@@ -520,15 +531,19 @@ shape, and a program cannot tell which. An implementation is free to change the 
 speed; it is not free to change an answer.
 
 **R3.** A documented exception to R2 requires a recorded decision and a test that pins it. There
-is exactly one (D21): `expand` of a *quotient* of truncated power series returns the series
-expansion, where `sympy.expand` returns nested fractions and does not answer at all.
+are exactly two. D21: `expand` of a *quotient* of truncated power series returns the series
+expansion, where `sympy.expand` returns nested fractions and does not answer at all. D27f:
+`integrate` of a trigonometric value (§6.2 R6) returns the termwise antiderivative, with no
+constant added, which may differ from SymPy's by a constant (`∫ sin x cos x dx` is
+`-cos(2*x)/4`; SymPy gives `sin(x)^2/2`); the test checks that its derivative is the integrand.
 
 **R4.** Conversion between representations MUST happen only at the backend boundary. A user MUST
 NOT receive a raw `cypari2.gen`, and MUST NOT need to know that PARI was involved.
 
 **R5.** No backend object may outlive the call that produced it. ER2 types store plain Python
-data. There is exactly one exception (D26c): a `RationalFunction` (§6.2 R5) holds a PARI object
-that cypari2 has moved off PARI's stack, and a test pins that it survives `pari.set_stack`.
+data. There is exactly one exception (D26c, extended by D27b): a `RationalFunction` (§6.2 R5) or a
+`TrigFunction` (§6.2 R6) holds a PARI object that cypari2 has moved off PARI's stack, and tests
+pin that it survives `pari.set_stack`.
 
 R5 is what makes `pari.set_stack` — which discards PARI's stack — safe to call at any time.
 
@@ -550,7 +565,8 @@ R5 is what makes `pari.set_stack` — which discards PARI's stack — safe to ca
 **R1.** A SymPy integer or rational returned through an ER2 function MUST be converted to
 `Integer` or `Rational`, including inside lists, tuples, sets and dicts (as `solve` returns).
 
-**R2.** A symbolic result is a `RationalFunction` (§6.2 R5) or a SymPy expression, both printed
+**R2.** A symbolic result is a `RationalFunction` (§6.2 R5), a `TrigFunction` (§6.2 R6) or a
+SymPy expression, all printed
 in ER2 notation (§9). A `RationalFunction` passed to SymPy becomes its SymPy form
 (`_sympy_()`); SymPy methods it does not define run on that form, with an
 `ER2PerformanceWarning`.

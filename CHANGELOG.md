@@ -32,6 +32,15 @@ two things that changed meaning with D22 are deprecated instead of frozen.
 
 ### Changed
 
+- **`sin`, `cos` and `tan` of linear arguments are computed by PARI, in normal form** (D27 step 3,
+  decided 2026-11-29). `sin(x)^2` now *is* `1/2 - cos(2*x)/2` and prints so, and identities are
+  decided when built (`sin(x)^2 + cos(x)^2` is `1`); LANGUAGE.md §6.2 R6. What programs may
+  notice: these values are `TrigFunction` objects, not `sympy.Expr` (they compare equal in value
+  and every SymPy function accepts them); they print linearized; and `integrate` may give an
+  antiderivative that differs from SymPy's by a constant (D27f, §7 R3). `ER2_TRIG_CORE=0` (or
+  `er2.config.trig_core = False`) restores SymPy's `sin`, `cos`, `tan`. Speed, end to end against
+  SymPy: deciding an identity ×900 against `trigsimp`, `integrate` ×2800, `diff` ×180, `series`
+  ×27 (docs/BENCHMARKS.md).
 - **`sym x` gives an ER2 `Symbol`, and rational expressions are computed by PARI in canonical
   form** (D26 step 3, decided 2026-11-29). `(t + u)^2` now *is* `t^2 + 2*t*u + u^2` and prints
   so; `factor` gives `(t + u)^2` (LANGUAGE.md §6.2 R5). What programs may notice:
@@ -45,7 +54,7 @@ two things that changed meaning with D22 are deprecated instead of frozen.
 
 ### Added
 
-- **Experimental, off by default: trigonometric expressions in PARI** (D27,
+- **Trigonometric expressions in PARI** (D27,
   [docs/TRIG_PROPOSAL.md](docs/TRIG_PROPOSAL.md), step 1). With `er2.config.trig_core = True` (or
   `ER2_TRIG_CORE=1`), `sin`, `cos` and `tan` of an argument linear in the symbols, with rational
   coefficients, give `TrigFunction` values: rational functions in `e^(ix)` over Q(i), held by PARI

@@ -39,7 +39,7 @@ four groups:
 
 - the mathematical functions (`factor`, `isprime`, `phi`, `det`, `expand`, …);
 - the mathematical types (`Rational`, `Mod`, `GF`, `NumberField`, `Factorization`, `Qfb`,
-  `DirichletSeries`, `Matrix`). `Integer` is deprecated in the prelude (LANGUAGE.md §5.1 R5):
+  `DirichletSeries`, `EllipticCurve`, `Matrix`). `Integer` is deprecated in the prelude (LANGUAGE.md §5.1 R5):
   1.0 removes it from there, and it stays importable (`from er2 import Integer`);
 - output (`latex`, `show`);
 - the SymPy constants and elementary functions re-exported as they are (`pi`, `E`, `I`, `oo`,
@@ -64,7 +64,8 @@ top-level `er2` package (`er2.__all__`: `preparse`, `latex`, `show`, `Integer`, 
 `%load_ext er2`) and the classes of `er2.runtime` (`Mod`, `Factorization`, `GF` and its
 elements, `NumberField`, `PrimeIdeal`, `Qfb`, `DirichletSeries`, and the `RationalFunction` and
 `Symbol` of `er2.runtime.rational`, which `sym x` returns, and the `ElementaryFunction` of
-`er2.runtime.elementary`, LANGUAGE.md §6.2). Their type hints
+`er2.runtime.elementary`, LANGUAGE.md §6.2, and `EllipticCurve` and `EllipticCurvePoint` of
+`er2.runtime.elliptic`, D29). Their type hints
 (`py.typed`) are part of it. Everything else that is importable is N5.
 
 ## 3. What is not stable

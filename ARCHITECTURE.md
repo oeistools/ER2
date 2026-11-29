@@ -1126,7 +1126,13 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   `ellrank`'s bounds agree, and raises `ValueError` with them otherwise; `rank_bounds()` and
   `analytic_rank()` (numerical) are separate. (d) Where SymPy answers (discriminant, j-invariant,
   torsion points, points over F_p), the same answer; tests compare. (e) Over Q and F_p first;
-  number fields and isogenies later.
+  number fields and isogenies later. **Found in step 1 (2026-11-29, decided by the user):
+  SymPy's `torsion_points` is wrong for curves in general Weierstrass form** (`a1`, `a2` or `a3`
+  nonzero): it lists points of infinite order (`[-2, -1, 0, -5, -3]`: `(-1, 0)`, `(3, 0)`) and
+  misses true ones (`[-2, 0, 2, 4, 0]`: `(0, -2)`, of order 3), apparently taking `y = 0` as the
+  2-torsion. ER2 gives the correct answer; the comparison with SymPy is kept on short Weierstrass
+  curves, where SymPy is right, and a test pins the bug
+  ([ELLIPTIC_PROPOSAL.md](docs/ELLIPTIC_PROPOSAL.md) §5; SymPy issues #31160, #31296, PR #31176).
 
 ## 6.1 Code style: PEP 8
 

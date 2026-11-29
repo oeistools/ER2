@@ -64,6 +64,11 @@ compares the two on random input; for elementary functions, the same value, and 
 a constant). Within the fragment it is 10 to 2 000 times faster than SymPy end to end
 ([BENCHMARKS.md](BENCHMARKS.md)).
 
+Where SymPy is wrong, ER2 does not copy it. Known case: SymPy's elliptic-curve
+`torsion_points` lists points of infinite order, and misses torsion points, on curves in general
+Weierstrass form (`a1`, `a2` or `a3` nonzero); ER2's `EllipticCurve.torsion_points` uses PARI's
+`elltors` and is right in both forms (ARCHITECTURE.md, D29).
+
 Speed: where ER2 only calls SymPy it costs what SymPy costs (calculus rows ×0.8–1.0). Where it
 routes to PARI it is faster: factoring a polynomial of degree 60 over Q takes about a twenty-fifth
 of SymPy's time (×0.04), and a 10x10 integer determinant about a hundredth (×0.01). A program

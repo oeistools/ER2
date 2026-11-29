@@ -17,6 +17,7 @@ from er2 import _lazy, config, dispatch, oeis, preparser
 from er2.backends.pari_backend import pari
 from er2.printing import latex, show
 from er2.runtime.dirichlet import DirichletSeries
+from er2.runtime.elliptic import EllipticCurve
 from er2.runtime.factorization import Factorization
 from er2.runtime.finite_field import GF
 from er2.runtime.modular import Mod
@@ -125,6 +126,7 @@ def namespace(code: types.CodeType | None = None) -> dict[str, Any]:
         "Rational": Rational,
         "GF": GF,
         "NumberField": NumberField,
+        "EllipticCurve": EllipticCurve,
         "DirichletSeries": DirichletSeries,
         "Mod": Mod,
         "Factorization": Factorization,

@@ -58,7 +58,33 @@ E.change_ring(GF(10007)).order()          # over a finite field
 What programs would notice: a new prelude name `EllipticCurve` (ER2's, not SymPy's; SymPy's
 stays importable from `sympy.ntheory.elliptic_curve`).
 
-## 5. Steps, if accepted
+## 5. SymPy's torsion points are wrong for the general form (found in step 1)
+
+SymPy's `torsion_points` (`sympy.ntheory.elliptic_curve`, SymPy 1.14.0) is **wrong for curves in
+general Weierstrass form** (`a1`, `a2` or `a3` nonzero): it lists points of infinite order as
+torsion points and misses true ones. It seems to take the points with `y = 0` as the points of
+order 2, which holds only when `a1 = a3 = 0`. Examples, checked with PARI's `ellorder`:
+
+| Curve `[a1, a2, a3, a4, a6]` | SymPy's `torsion_points` | Correct (ER2, PARI's `elltors`) |
+| --- | --- | --- |
+| `[-2, -1, 0, -5, -3]` | `O, (-1, 0), (3, 0)` (both of infinite order) | `O` |
+| `[-2, 0, 2, 4, 0]` | `O, (0, 0)` (misses `(0, -2)`, of order 3) | `O, (0, 0), (0, -2)` |
+| `[2, 0, 2, -1, 0]` | `O, (-1, 0), (0, 0), (1, 0)` (`(0, 0)`, `(1, 0)` of infinite order) | `O, (-1, 0)` |
+
+On short Weierstrass curves `y^2 = x^3 + a x + b` it is right, and there ER2 gives the same list in
+the same order. SymPy's discriminant and j-invariant are right in both forms. The user decided
+(2026-11-29) that ER2 gives the correct answer: a wrong answer is a bug, not something to copy
+(STABILITY.md). `tests/runtime/test_elliptic.py::test_sympy_torsion_bug_is_pinned` pins the
+premise, so the test fails, and this note must be revised, when SymPy fixes it.
+
+SymPy tracks it: [#31160](https://github.com/sympy/sympy/issues/31160) (`EllipticCurvePoint.order()`
+assumes the short-form negation, which corrupts `torsion_points()`; fix proposed in
+[#31176](https://github.com/sympy/sympy/pull/31176), open on 2026-11-29) and
+[#31296](https://github.com/sympy/sympy/issues/31296), which notes that the torsion candidates
+come from the short-form Nagell–Lutz theorem and are incomplete. SymPy's group law is wrong in
+the general form too (`(-1, 0)` above has "order 2"); ER2 uses PARI's (`elladd`, `ellorder`).
+
+## 6. Steps, if accepted
 
 1. The type over Q: construction, printing, LaTeX, invariants, torsion, rank, points and the
    group law; tests against SymPy where it answers and against PARI values elsewhere.

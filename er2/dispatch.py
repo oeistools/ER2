@@ -317,6 +317,8 @@ TABLE = {
     "diff": [(anything, sympy_backend("diff"))],
     "integrate": [(anything, sympy_backend("integrate"))],
     "limit": [(anything, sympy_backend("limit"))],
+    "interpolate": [(anything, sympy_backend("interpolate"))],
+    "summation": [(anything, sympy_backend("summation"))],
     "solve": [
         (rational_linear_system, pari_backend.solve_linear),
         (rational_function_system, _pari_rational("solve_linear")),
@@ -502,6 +504,25 @@ def diff(expr, *symbols, **kwargs):
 def integrate(expr, *limits, **kwargs):
     """Integrate: ``integrate(f, x)`` or ``integrate(f, (x, a, b))``."""
     return _call("integrate", expr, *limits, **kwargs)
+
+
+def interpolate(data, x):
+    """Return the polynomial in ``x`` through ``data``.
+
+    ``data`` is a list of points ``(x_k, y_k)``, or of values ``y_k`` at
+    ``x = 1, 2, ...``, as SymPy's ``interpolate``.  Rational points go to
+    PARI's ``polinterpolate``.
+    """
+    return _call("interpolate", data, x)
+
+
+def summation(f, *limits):
+    """Return ``sum(f, k = a..b)``: ``summation(f, (k, a, b))``.
+
+    A polynomial in ``k`` is summed in closed form by PARI's
+    ``sumformal``; anything else by SymPy.
+    """
+    return _call("summation", f, *limits)
 
 
 def limit(expr, var, point, dir="+"):  # noqa: A002 (SymPy's name)
@@ -831,6 +852,8 @@ FUNCTIONS = {
         diff,
         integrate,
         limit,
+        interpolate,
+        summation,
         solve,
         generating_function,
         series,
@@ -875,6 +898,8 @@ RATIONAL = {
     "collect": "collect",
     "series": "series",
     "solve": "solve",
+    "interpolate": "interpolate",
+    "summation": "summation",
     "diff": "diff",
     "gcd": "gcd",
     "lcm": "lcm",
@@ -913,6 +938,15 @@ def _to_sympy(value):
     return value
 
 
+def _rational_argument(value):
+    """Whether ``value`` may go to ``pari_rational``: also limits, points."""
+    from er2.backends import pari_rational
+
+    if isinstance(value, (list, tuple)):
+        return all(map(_rational_argument, value))
+    return pari_rational.is_rational(value) or pari_rational.is_symbol(value)
+
+
 def _pari_route(name, args, kwargs):
     """Return the PARI result for an ER2 call, or NotImplemented."""
     if kwargs and name not in _RATIONAL_OPTIONS:
@@ -934,8 +968,7 @@ def _pari_route(name, args, kwargs):
 
     kind = sys.modules[_RATIONAL_MODULE].RationalFunction
     if any(isinstance(a, kind) for a in args) and all(
-        pari_rational.is_rational(a) or pari_rational.is_symbol(a)
-        for a in args
+        map(_rational_argument, args)
     ):
         return getattr(pari_rational, target)(*args, **kwargs)
     return NotImplemented

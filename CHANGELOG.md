@@ -65,6 +65,11 @@ two things that changed meaning with D22 are deprecated instead of frozen.
 
 ### Added
 
+- **`interpolate` and `summation`** in the prelude, as SymPy's. With rational points and with a
+  polynomial summand they run on PARI (`polinterpolate`, `sumformal`) with SymPy's answer, which
+  is unique: the polynomial through 20 points ×940, `summation(k^12, (k, 1, n))` ×550 end to end.
+  Anything else (symbolic points, `1/k`) goes to SymPy.
+
 - **Trigonometric expressions in PARI** (D27,
   [docs/TRIG_PROPOSAL.md](docs/TRIG_PROPOSAL.md), step 1). With `er2.config.elementary_core = True` (or
   `ER2_ELEMENTARY_CORE=1`), `sin`, `cos` and `tan` of an argument linear in the symbols, with rational

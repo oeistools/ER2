@@ -27,8 +27,18 @@ What is stable already, and what is not:
 
 ## [Unreleased]
 
-Prepares 1.0 (decided 2026-11-27, PLAN.md M8 task 3): what 1.0 would freeze was reviewed, and
-two things that changed meaning with D22 are deprecated instead of frozen.
+Nothing yet.
+
+## [0.9.0] — 2026-11-29
+
+**The symbolic core on PARI** (D25–D30). Values built from symbols — rational functions, and
+`sin`, `cos`, `exp`… of linear arguments — live in PARI in canonical form, so identities are
+decided as they are built and their algebra and calculus run 10 to 16 000 times faster than
+SymPy end to end, with SymPy's answers (or, for elementary functions, the same values). New:
+`interpolate`, `summation`, `nroots`, `factor(f, extension=…)` on PARI; elliptic curves over Q
+and F_p; arithmetic functions PARI lacks and the user's own GP functions. Prepares 1.0 too
+(decided 2026-11-27, PLAN.md M8 task 3): what 1.0 would freeze was reviewed, and two things that
+changed meaning with D22 are deprecated instead of frozen.
 
 ### Changed
 

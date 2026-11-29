@@ -7,11 +7,13 @@ must be the same rational function.
 """
 
 import random
+from fractions import Fraction
 
 import pytest
 import sympy
 
 from er2 import dispatch
+from er2.config import ER2PerformanceWarning
 from er2.runtime.rational import RationalFunction, symbol
 
 x, y = symbol("x"), symbol("y")
@@ -110,3 +112,101 @@ def test_options_go_to_the_sympy_route():
     assert dispatch.factor(x**2 + 1, extension=sympy.I) == sympy.factor(
         X**2 + 1, extension=sympy.I
     )
+
+
+# -- step 2b: SymPy's methods, collect, series, matrices, Mod ----------
+
+
+def _sympy_form(value):
+    """Return ER2 values (also inside dicts and pairs) in SymPy form."""
+    if isinstance(value, RationalFunction):
+        return value._sympy_()
+    if isinstance(value, dict):
+        return {_sympy_form(k): _sympy_form(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [tuple(map(_sympy_form, pair)) for pair in value]
+    return value
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_methods_match_sympy(seed):
+    rnd = random.Random(seed)
+    f = polynomial(rnd) / polynomial(rnd, 2, 2)
+    if not isinstance(f, RationalFunction):
+        return
+    form = f._sympy_()
+    assert tuple(map(_sympy_form, f.as_numer_denom())) == (
+        form.as_numer_denom()
+    )
+    assert f.free_symbols == form.free_symbols
+    for args in (
+        (x, 2),
+        (x, 0),
+        ({x: y + 1},),
+        ([(y, 3), (x, Fraction(1, 2))],),
+    ):
+        result = _sympy_form(f.subs(*args))
+        expected = form.subs(*map(_sympy_form, args))
+        assert same_value(result, expected), (f, args)
+    p = polynomial(rnd)
+    if isinstance(p, RationalFunction):
+        for k in range(4):
+            assert same_value(p.coeff(x, k), p._sympy_().coeff(X, k))
+        assert dispatch.collect(p, x) == sympy.collect(p._sympy_(), X)
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_series_matches_sympy(seed):
+    rnd = random.Random(seed)
+    num = rnd.randint(1, 3) + rnd.randint(-3, 3) * x
+    den = rnd.choice([1, -1, 2]) + rnd.randint(-3, 3) * x + x**3
+    f = num / den * x ** rnd.randint(-2, 1)
+    if not isinstance(f, RationalFunction):
+        return
+    for n in (1, 4, 6):
+        assert dispatch.series(f, x, 0, n) == sympy.series(
+            f._sympy_(), X, 0, n
+        )
+    assert dispatch.series(f, n=5) == sympy.series(f._sympy_(), X, n=5)
+
+
+def test_cases_pari_leaves_to_sympy():
+    f = 1 / (1 - x)
+    assert dispatch.series(f, x, 1, 3) == sympy.series(1 / (1 - X), X, 1, 3)
+    assert dispatch.series(x**2 + 1, x) == X**2 + 1  # no O term, as SymPy
+    assert dispatch.collect((x + 1) / y, x) == sympy.collect((X + 1) / Y, X)
+    from er2.runtime import rational
+
+    rational._WARNED.discard("subs")
+    with pytest.warns(ER2PerformanceWarning):
+        assert (1 / x).subs(x, 0) == sympy.zoo  # SymPy's answer, no error
+
+
+def test_det_of_rational_functions(monkeypatch):
+    from er2 import config
+
+    m = sympy.Matrix(
+        [
+            [x, 1, y, 0],
+            [y, x + 1, 2, x],
+            [1, x * y, 1 / x, 3],
+            [y**2, 0, x - y, 1],
+        ]
+    )
+    monkeypatch.setattr(config, "rational_core", True)
+    result = dispatch.det(m)
+    assert isinstance(result, RationalFunction)
+    assert same_value(result, m.det())
+    small = m[:3, :3]  # below the crossover: SymPy is faster
+    assert not isinstance(dispatch.det(small), RationalFunction)
+    monkeypatch.setattr(config, "rational_core", False)
+    assert not isinstance(dispatch.det(m), RationalFunction)
+    assert dispatch.det(sympy.Matrix([[sympy.sin(X)]])) == sympy.sin(X)
+
+
+def test_mod_takes_rational_functions():
+    from er2.runtime.modular import Mod
+
+    r = Mod(x**3, x**2 + 1)
+    assert r == Mod(X**3, X**2 + 1) and r.lift() == -X
+    assert Mod(x, x**2 + 1) * Mod(x, x**2 + 1) == Mod(-1, X**2 + 1)

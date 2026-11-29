@@ -171,6 +171,48 @@ def square_rational_matrix(args, kwargs):
     )
 
 
+def _rational_function_entry(entry):
+    """Whether a SymPy entry is a rational function over Q."""
+    return all(a.is_Symbol or a.is_Rational for a in entry.atoms()) and (
+        entry.is_rational_function()
+    )
+
+
+_RATIONAL_DET_SIZE = 4  # measured crossover (rational_function_matrix)
+
+
+def rational_function_matrix(args, kwargs):
+    """Whether ``args[0]`` is a square matrix of rational functions over Q.
+
+    Only with ``er2.config.rational_core`` (D26), and from 4x4: the
+    time is in converting the SymPy entries (0.5 ms each), so SymPy wins
+    at 3x3 (0.4 ms against 5 ms), PARI from 4x4 (9 ms against 0.5 s for
+    polynomials in two variables; 22 ms against 9 s at 6x6).
+    """
+    from er2 import config
+
+    matrix = args[0] if args else None
+    return (
+        config.rational_core
+        and not kwargs
+        and getattr(matrix, "is_square", False)
+        and matrix.rows >= _RATIONAL_DET_SIZE
+        and _matrix_of(args, _rational_function_entry)
+    )
+
+
+def _pari_rational(name):
+    """Return ``pari_rational.<name>``, imported when first called."""
+
+    def call(*args, **kwargs):
+        from er2.backends import pari_rational
+
+        return getattr(pari_rational, name)(*args, **kwargs)
+
+    call.__name__ = name
+    return call
+
+
 def integer_matrix(args, kwargs):
     """Whether the first argument is a matrix over Z."""
     return _matrix_of(args, lambda e: e.is_Integer, ("is_ZZ",))
@@ -274,6 +316,7 @@ TABLE = {
     # Linear algebra (M5, D12): PARI over Q, SymPy for other entries.
     "det": [
         (square_rational_matrix, pari_backend.det),
+        (rational_function_matrix, _pari_rational("det")),
         (matrix, sympy_backend("det")),
     ],
     "inverse": [
@@ -809,6 +852,8 @@ for _name in TABLE:
 RATIONAL = {
     "expand": "unchanged",
     "cancel": "unchanged",
+    "collect": "collect",
+    "series": "series",
     "diff": "diff",
     "gcd": "gcd",
     "lcm": "lcm",
@@ -816,6 +861,8 @@ RATIONAL = {
     "discriminant": "discriminant",
     "factor": "factor",
 }
+# the routed functions whose options PARI's version handles itself
+_RATIONAL_OPTIONS = {"series"}
 _RATIONAL_MODULE = "er2.runtime.rational"
 
 
@@ -840,7 +887,7 @@ def _accepting_rational(name, function):
             for a in (*args, *kwargs.values())
         ):
             return function(*args, **kwargs)
-        if target is not None and not kwargs:
+        if target is not None and (not kwargs or name in _RATIONAL_OPTIONS):
             from er2.backends import pari_rational
 
             if any(
@@ -849,7 +896,10 @@ def _accepting_rational(name, function):
                 pari_rational.is_rational(a) or pari_rational.is_symbol(a)
                 for a in args
             ):
-                return getattr(pari_rational, target)(*args)
+                # NotImplemented: a case PARI's version leaves to SymPy
+                result = getattr(pari_rational, target)(*args, **kwargs)
+                if result is not NotImplemented:
+                    return result
         return function(
             *(_to_sympy(a) for a in args),
             **{k: _to_sympy(v) for k, v in kwargs.items()},

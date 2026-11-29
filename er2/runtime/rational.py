@@ -48,6 +48,18 @@ _DIVISION_ERRORS = ("division by", "impossible inverse", "zero denominator")
 _WARNED: set[str] = set()
 
 
+def _warn_slow(name, stacklevel=3):
+    """Warn once per method name that it runs on the SymPy form."""
+    if name not in _WARNED:
+        _WARNED.add(name)
+        warnings.warn(
+            f"RationalFunction.{name} runs on the SymPy form, which is "
+            "slower; it may become native in a later version",
+            ER2PerformanceWarning,
+            stacklevel=stacklevel,
+        )
+
+
 _STARTED = []  # the PARI backend once started: every operation needs it
 
 
@@ -227,20 +239,90 @@ class RationalFunction:
             self._sympy = expr
         return self._sympy
 
+    # -- SymPy's methods, native (D26 step 2b) -------------------------
+
+    def _fallback(self, name, *args, **kwargs):
+        """Call the SymPy method ``name`` on the SymPy form (slow path)."""
+        _warn_slow(name, stacklevel=4)  # the caller of the method
+        return getattr(self._sympy_(), name)(*args, **kwargs)
+
+    def subs(self, *args: Any, **kwargs: Any) -> Any:
+        """Substitute, as SymPy's ``subs``: ``f.subs(x, 2)``, ``{x: y}``.
+
+        In PARI when every old value is a symbol, every new one is a
+        rational function or an exact number, and no new value contains
+        an old symbol (so the order of the substitutions cannot matter).
+        A substitution that divides by zero gives SymPy's answer
+        (``zoo`` or ``nan``), not an error.
+        """
+        pairs = _substitutions(args) if not kwargs else None
+        if pairs is not None:
+            subst = _backend().PARI.subst
+
+            def substitute(g):
+                for var, value in pairs:
+                    g = subst(g, var, value)
+                return g
+
+            try:
+                return _pari_call(substitute, self._pari())
+            except ZeroDivisionError:
+                pass
+        return self._fallback("subs", *args, **kwargs)
+
+    def diff(self, *symbols: Any, **kwargs: Any) -> Any:
+        """Differentiate: ``f.diff(x)``, ``f.diff(x, 2)``, ``f.diff(x, y)``."""
+        if kwargs:
+            return self._fallback("diff", *symbols, **kwargs)
+        from er2.backends import pari_rational
+
+        return pari_rational.diff(self, *symbols)
+
+    def expand(self, *args: Any, **kwargs: Any) -> Any:
+        """Return ``self``: it is always expanded (options go to SymPy)."""
+        if args or kwargs:
+            return self._fallback("expand", *args, **kwargs)
+        return self
+
+    @property
+    def free_symbols(self) -> set[Any]:
+        """The SymPy symbols that occur in ``self``, as SymPy gives them."""
+        sympy = _lazy.sympy()
+        return {
+            sympy.Symbol(str(v))
+            for v in _backend().PARI.variables(self._pari())
+        }
+
+    def as_numer_denom(self) -> tuple[Any, Any]:
+        """Return ``(p, q)`` with ``self = p/q``, as SymPy writes them."""
+        from er2.backends import pari_rational
+
+        p, q = pari_rational.numerator_denominator(self)
+        return _wrap(p), _wrap(q)
+
+    def coeff(self, x: Any, n: Any = 1, right: bool = False) -> Any:
+        """Return the coefficient of ``x^n``, as SymPy's ``coeff``."""
+        from er2.backends import pari_rational
+
+        if (
+            not right
+            and isinstance(x, Symbol)
+            and isinstance(n, int)
+            and not isinstance(n, bool)
+            and n >= 0
+            and pari_rational.is_polynomial(self)
+        ):
+            g = _backend().PARI.polcoef(self._pari(), int(n), x._pari())
+            return _wrap(g)
+        return self._fallback("coeff", x, n, right=right)
+
     def __getattr__(self, name: str) -> Any:
         """Fall back to the SymPy form for the methods not defined here."""
         if name.startswith("_") or name == "name":
             # protocol probes (IPython's _repr_*_, copy, pickle...) and our
             # own slots: never the SymPy fallback
             raise AttributeError(name)
-        if name not in _WARNED:
-            _WARNED.add(name)
-            warnings.warn(
-                f"RationalFunction.{name} runs on the SymPy form, which is "
-                "slower; it may become native in a later version",
-                ER2PerformanceWarning,
-                stacklevel=2,
-            )
+        _warn_slow(name)
         return getattr(self._sympy_(), name)
 
     # -- output ---------------------------------------------------------
@@ -291,6 +373,40 @@ def symbol(name: str) -> Symbol:
     value = _new(Symbol, _backend().variable(name))
     value.name = name
     return value
+
+
+def _substitutions(args):
+    """Return ``subs`` arguments as PARI pairs, or None for SymPy's route.
+
+    None unless every old value is an ER2 symbol, every new one is in
+    the rational fragment, and no new value contains an old symbol.
+    """
+    if len(args) == 2:
+        items = [tuple(args)]
+    elif len(args) == 1 and isinstance(args[0], dict):
+        items = list(args[0].items())
+    elif len(args) == 1 and isinstance(args[0], (list, tuple)):
+        items = list(args[0])
+        if not all(
+            isinstance(i, (list, tuple)) and len(i) == 2 for i in items
+        ):
+            return None
+    else:
+        return None
+    pairs, old = [], set()
+    for var, value in items:
+        if not isinstance(var, Symbol):
+            return None
+        g = _operand(value)
+        if g is None:
+            return None
+        pairs.append((var._pari(), g))
+        old.add(var.name)
+    PARI = _backend().PARI  # noqa: N806 (PARI's name)
+    for _, g in pairs:
+        if old & {str(v) for v in PARI.variables(g)}:
+            return None
+    return pairs
 
 
 def _from_sympy(expr: Any) -> Any:

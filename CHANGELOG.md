@@ -41,7 +41,11 @@ two things that changed meaning with D22 are deprecated instead of frozen.
   `ER2PerformanceWarning`. Step 2a: `expand`, `cancel`, `diff`, `gcd`, `lcm`, `resultant`,
   `discriminant` and `factor` of these values run on PARI, with SymPy's results (random
   comparison tests): from ×2.5 (`factor`) to ×80 (`resultant`) end to end; every other function
-  gets their SymPy form.
+  gets their SymPy form. Step 2b: `collect` (×10), `series` around 0 (×240 at `n = 20`), the
+  methods `.subs`, `.diff`, `.expand`, `.coeff` (×5), `.as_numer_denom` (×5) and
+  `.free_symbols`, and `det` of square matrices of rational functions from 4×4 up (×50 at 4×4,
+  ×400 at 6×6; below that SymPy is faster) run on PARI with SymPy's results. `Mod` and every
+  PARI-backed function take these values without converting them to SymPy.
 
 ### Deprecated
 

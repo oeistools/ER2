@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | **Accepted** by the maintainer on 2026-11-29 (D26a–D26d as proposed; ARCHITECTURE §6, D26). **Step 1 done** (2026-11-29): `er2/runtime/rational.py`, `er2.config`; with the switch on, 3 tests fail, all expected (canonical form in one golden output, `sym x` is not a SymPy `Symbol`, the step-1 wrapper of the prelude functions). **Step 2a done** (2026-11-29): `er2/backends/pari_rational.py` and `dispatch._accepting_rational`; with the switch on, 2 tests fail, both expected |
+| Status | **Accepted** by the maintainer on 2026-11-29 (D26a–D26d as proposed; ARCHITECTURE §6, D26). **Step 1 done** (2026-11-29): `er2/runtime/rational.py`, `er2.config`; with the switch on, 3 tests fail, all expected (canonical form in one golden output, `sym x` is not a SymPy `Symbol`, the step-1 wrapper of the prelude functions). **Step 2a done** (2026-11-29): `er2/backends/pari_rational.py` and `dispatch._accepting_rational`; with the switch on, 2 tests fail, both expected. **Step 2b done** (2026-11-29): `collect`, `series`, `det` (from 4×4: the SymPy entries cost 0.5 ms each to convert, so SymPy wins below), the methods `.subs`, `.diff`, `.expand`, `.coeff`, `.as_numer_denom`, `.free_symbols`, and `to_pari` takes the PARI object as it is (so `Mod` and every PARI route skip SymPy); `NumberField` still keeps the SymPy form it stores (M4); same 2 expected failures |
 | Follows | D25 (rational expressions go to PARI), [PARI_SYMBOLIC.md](PARI_SYMBOLIC.md) |
 | Measurements | `uv run python tools/expr_costs.py` (PARI 2.17.2, cypari2 2.2.4, SymPy 1.14.0) |
 

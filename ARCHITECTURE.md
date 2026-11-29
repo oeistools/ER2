@@ -1059,7 +1059,12 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   (cypari2 moves it off the stack); the hazard that remains, an object made inside a Python
   callback that PARI runs, is pinned by tests. (d) It arrives behind `er2.config.rational_core`,
   off by default, and becomes the default before 1.0. Step 1 (2026-11-29): the type, arithmetic,
-  printing, LaTeX and pickling; the dispatcher still receives SymPy expressions.
+  printing, LaTeX and pickling; the dispatcher still receives SymPy expressions. Step 2
+  (2026-11-29): the operations of the fragment run on PARI with SymPy's results. **Step 3
+  (2026-11-29, the user): canonical form is accepted** — `(x + 1)^2` is and prints
+  `x^2 + 2*x + 1`, `factor` gives the factored form (LANGUAGE.md §6.2 R5) — **and the switch is
+  on by default from the next release**; `ER2_RATIONAL_CORE=0` brings SymPy symbols back. The
+  measurements are in `docs/BENCHMARKS.md` ("Rational functions in PARI").
 
 ## 6.1 Code style: PEP 8
 

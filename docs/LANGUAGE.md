@@ -479,7 +479,8 @@ mentions them, so a number-theory program does not pay SymPy's import time.)
 
 ### 6.2 Symbols
 
-**R1.** A symbol is a SymPy `Symbol`. `sym x` binds the name `x` to the symbol named `"x"`.
+**R1.** `sym x` binds the name `x` to the symbol named `"x"`: an ER2 `Symbol`, which is equal to
+SymPy's `Symbol("x")`, hashes like it, and is accepted wherever SymPy expects one (D26).
 
 **R2.** Two symbols with the same name are equal and interchangeable, whichever statement created
 them.
@@ -489,10 +490,19 @@ them.
 
 **R4.** The predefined names are ordinary bindings and MAY be shadowed by assignment.
 
+**R5.** A value built from symbols and exact numbers with `+ - * /` and integer powers is a
+*rational function* (a `RationalFunction`; polynomials included) and is always in canonical form:
+expanded, over one denominator, in lowest terms. `(x + 1)^2` *is* `x^2 + 2*x + 1`, and prints so;
+`factor` gives the factored form. A value with no symbol left is a number (`x - x` is `0`). Any
+other operand (`sin(x)`, `sqrt(2)`, a float, a non-integer power) makes the value a SymPy
+expression, which is not put in canonical form (D25, D26).
+
 ```er2
 _x^2 + 1            # x^2 + 1, no declaration needed
 sym x
 x^2 + 1             # the same expression
+(x + 1)^2           # x^2 + 2*x + 1 (R5)
+factor(x^2 - 1)     # (x - 1)*(x + 1)
 ```
 
 ---
@@ -517,7 +527,8 @@ expansion, where `sympy.expand` returns nested fractions and does not answer at 
 NOT receive a raw `cypari2.gen`, and MUST NOT need to know that PARI was involved.
 
 **R5.** No backend object may outlive the call that produced it. ER2 types store plain Python
-data.
+data. There is exactly one exception (D26c): a `RationalFunction` (§6.2 R5) holds a PARI object
+that cypari2 has moved off PARI's stack, and a test pins that it survives `pari.set_stack`.
 
 R5 is what makes `pari.set_stack` — which discards PARI's stack — safe to call at any time.
 
@@ -539,7 +550,10 @@ R5 is what makes `pari.set_stack` — which discards PARI's stack — safe to ca
 **R1.** A SymPy integer or rational returned through an ER2 function MUST be converted to
 `Integer` or `Rational`, including inside lists, tuples, sets and dicts (as `solve` returns).
 
-**R2.** A symbolic result stays a SymPy expression, printed in ER2 notation (§9).
+**R2.** A symbolic result is a `RationalFunction` (§6.2 R5) or a SymPy expression, both printed
+in ER2 notation (§9). A `RationalFunction` passed to SymPy becomes its SymPy form
+(`_sympy_()`); SymPy methods it does not define run on that form, with an
+`ER2PerformanceWarning`.
 
 **R3.** A method called directly on a SymPy object — `f.subs(x, 2)` — bypasses ER2 and returns
 SymPy numbers. That is Python's attribute access, not an ER2 call, and §1.1 R2 requires it to

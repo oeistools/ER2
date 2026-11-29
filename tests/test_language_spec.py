@@ -134,12 +134,11 @@ def test_sym_binds_symbols_by_name():
     """)
     sympy = pytest.importorskip("sympy")
     for name in ("x", "y", "z"):
-        assert isinstance(namespace[name], sympy.Symbol)
+        assert namespace[name] == sympy.Symbol(name)  # ER2's or SymPy's
         assert namespace[name].name == name
     assert namespace["same"] is True
-    assert (
-        namespace["expression"] == (sympy.Symbol("y") + sympy.Symbol("z")) ** 2
-    )
+    square = (sympy.Symbol("y") + sympy.Symbol("z")) ** 2
+    assert sympy.expand(namespace["expression"] - square) == 0
 
 
 def test_symbols_are_equal_across_statements():
@@ -326,6 +325,7 @@ COVERAGE = {
     "§6.2 R2": HERE,
     "§6.2 R3": HERE,
     "§6.2 R4": HERE,
+    "§6.2 R5": "tests/runtime/test_rational.py",
     "§7 R1": "tests/test_dispatch.py",
     "§7 R2": "tests/test_linear_algebra.py",
     "§7 R3": "tests/test_series.py",

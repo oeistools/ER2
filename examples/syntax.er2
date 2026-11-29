@@ -15,7 +15,7 @@ print(type(7).__name__, 7 / 2.0, 7 / 2)
 
 # sym declares symbols; _x, _y, ... are predefined.
 sym t, u
-print((t + u)^2, expand((t + u)^2), _x^2)
+print((t + u)^2, factor((t + u)^2), _x^2)
 
 # Strings, comments and f-strings are never translated.
 print("2^10 stays text", f"{2^10=}")

@@ -25,7 +25,6 @@ from __future__ import annotations
 import ast
 import io
 import keyword
-import re
 import tokenize
 import warnings
 
@@ -47,7 +46,10 @@ _STATEMENT_START = {
     tokenize.ENCODING,
 }
 # Operators that signal bit manipulation on the same line as ``^``.
-_BITWISE_HINT = re.compile(r"0[xXbB]|&|\||<<|>>|~")
+# Bit manipulation on a line with ``^`` (LANGUAGE.md §2.4 R4): these
+# operator tokens, or a hexadecimal or binary literal.  Tokens, not the
+# text, so a "|" inside a string or a comment does not count.
+_BITWISE_OPS = {"&", "|", "<<", ">>", "~", "&=", "|=", "<<=", ">>="}
 
 
 class ER2Warning(UserWarning):
@@ -205,6 +207,7 @@ def _debug_field(open_brace, equals, after, quote, lines, edits):
 def _power_and_xor(tokens, edits, lines, filename):
     """Record the edits for ``^``, ``^^``, ``^=`` and ``^^=``."""
     skip = False
+    bitwise = _bitwise_lines(tokens)
     for i, tok in enumerate(tokens):
         if skip:
             skip = False
@@ -225,13 +228,24 @@ def _power_and_xor(tokens, edits, lines, filename):
             skip = True
         else:
             edits.append((tok.start, tok.end, "*" * 2 + tok.string[1:]))
-            _warn_if_bitwise(lines, tok.start[0], filename)
+            _warn_if_bitwise(bitwise, tok.start[0], filename)
 
 
-def _warn_if_bitwise(lines, lineno, filename):
+def _bitwise_lines(tokens):
+    """Return the line numbers with bit-manipulation tokens (§2.4 R4)."""
+    found = set()
+    for tok in tokens:
+        if (tok.type == tokenize.OP and tok.string in _BITWISE_OPS) or (
+            tok.type == tokenize.NUMBER
+            and tok.string[:2].lower() in ("0x", "0b")
+        ):
+            found.add(tok.start[0])
+    return found
+
+
+def _warn_if_bitwise(bitwise, lineno, filename):
     """Warn when ``^`` shares a line with obvious bit manipulation."""
-    line = lines[lineno - 1] if lineno <= len(lines) else ""
-    if _BITWISE_HINT.search(line.split("#", 1)[0]):
+    if lineno in bitwise:
         warnings.warn_explicit(
             "'^' is a power in ER2; use '^^' for XOR",
             ER2Warning,

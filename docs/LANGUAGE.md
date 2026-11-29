@@ -618,11 +618,13 @@ in a Quarto inline expression, and is otherwise an ordinary string.
 - `%load_ext er2` in a standard `python3` kernel.
 
 **R2.** The kernel's declared language MUST be `python`, and cells MUST be written
-`` ```{python} `` (D9).
+`` ```{python} `` (D9) — except in a document that uses the
+[ER2-ENGINE](https://github.com/oeistools/ER2-ENGINE) Quarto extension (`engine: er2` in its front
+matter), which executes `` ```{er2} `` cells itself (D31).
 
 R2 is not a preference. Quarto decides whether a block is executable from its language *before
-the kernel is consulted*: a `` ```{er2} `` block is never executed, and the render still exits 0,
-so the failure is silent. Declaring `python` also keeps every editor's Python tooling working,
+the kernel is consulted*: without an engine for it, a `` ```{er2} `` block is never executed, and
+the render still exits 0, so the failure is silent. Declaring `python` also keeps every editor's Python tooling working,
 which is what a superset should do.
 
 **R3.** A document MAY be *displayed* as ER2 without changing what is executed, by relabelling

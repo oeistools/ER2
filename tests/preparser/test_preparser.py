@@ -128,9 +128,14 @@ def test_incomplete_source():
 def test_xor_warning():
     with pytest.warns(ER2Warning):
         preparse("mask = 0xFF ^ flags\n")
+    with pytest.warns(ER2Warning):
+        preparse("z = (a | b) ^ c\n")
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         preparse("y = x ^ 2\n")
+        # a "|" or "&" in a string or a comment is not bit manipulation
+        preparse('print(x^2, "|", y)\n')
+        preparse("y = x ^ 2  # a & b\n")
 
 
 def test_raw_literals_are_deprecated():

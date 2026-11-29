@@ -73,7 +73,8 @@ elements, `NumberField`, `PrimeIdeal`, `Qfb`, `DirichletSeries`, and the `Ration
 These may change in any release, and code that depends on them should expect to be updated.
 
 **N1. `pari.<name>`.** It follows PARI's own API and PARI's own names, so it moves when PARI
-does. The curated prelude (S3) is the stable route; `pari.` is the escape hatch.
+does. The same holds for the user's own GP functions, read from `~/.config/er2/gp/` and
+`ER2_GP_PATH` (D30): they are `pari.<name>` and are the user's, not ER2's. The curated prelude (S3) is the stable route; `pari.` is the escape hatch.
 
 **N2. `er2.oeis`.** It depends on an external service and on `oeis-tools`.
 

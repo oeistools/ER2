@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | **Accepted** by the maintainer on 2026-11-29, all five as proposed: D29a (1) `EllipticCurve` in the prelude, D29b (1) plain data, D29c (1) `rank()` raises with the bounds when unproven, D29d same answer as SymPy where it answers, D29e (1) over Q and F_p first. Steps of §5 not started |
+| Status | **Accepted** by the maintainer on 2026-11-29, all five as proposed: D29a (1) `EllipticCurve` in the prelude, D29b (1) plain data, D29c (1) `rank()` raises with the bounds when unproven, D29d same answer as SymPy where it answers, D29e (1) over Q and F_p first. **Steps 1 and 2 done** (2026-11-29): `er2/runtime/elliptic.py`, `tests/runtime/test_elliptic.py`; over F_p, `order()` is the order of the group (§5) |
 | Follows | The survey of what PARI does better than SymPy (`tools/pari_candidates.py`, 2026-11-29) |
 | Measurements | `uv run python tools/elliptic_costs.py` (PARI 2.17.2, cypari2 2.2.4, SymPy 1.14.0) |
 
@@ -77,7 +77,13 @@ the same order. SymPy's discriminant and j-invariant are right in both forms. Th
 (STABILITY.md). `tests/runtime/test_elliptic.py::test_sympy_torsion_bug_is_pinned` pins the
 premise, so the test fails, and this note must be revised, when SymPy fixes it.
 
-SymPy tracks it: [#31160](https://github.com/sympy/sympy/issues/31160) (`EllipticCurvePoint.order()`
+Over F_p, SymPy's `order` counts the affine points only, one fewer than the order of the group
+`#E(F_p) = p + 1 - a_p` (`y^2 = x^3 - x + 1` over F_7: SymPy 11, the group 12). The user decided
+(2026-11-29) that ER2's `order()` is the order of the group, PARI's `ellcard`; the affine points
+are compared with SymPy's in the tests, and `test_sympy_order_counts_affine_points_only` pins
+the difference.
+
+SymPy tracks the torsion bug: [#31160](https://github.com/sympy/sympy/issues/31160) (`EllipticCurvePoint.order()`
 assumes the short-form negation, which corrupts `torsion_points()`; fix proposed in
 [#31176](https://github.com/sympy/sympy/pull/31176), open on 2026-11-29) and
 [#31296](https://github.com/sympy/sympy/issues/31296), which notes that the torsion candidates

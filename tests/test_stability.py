@@ -74,6 +74,7 @@ PRELUDE_NAMES = frozenset(
         "limit",
         "interpolate",
         "summation",
+        "nroots",
         "log",
         "minpoly",
         "mu",

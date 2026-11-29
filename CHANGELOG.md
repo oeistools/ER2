@@ -65,6 +65,11 @@ two things that changed meaning with D22 are deprecated instead of frozen.
 
 ### Added
 
+- **`nroots`** in the prelude, as SymPy's. A univariate polynomial over Q goes to PARI's
+  `polroots`, computed with 40 extra digits and rounded to nearest: the same values as SymPy,
+  digit for digit, in the same order (ARCHITECTURE §3.4, `tools/rounding_check.py`), ×10–14 end
+  to end for degree 29. With repeated roots, where SymPy raises `NoConvergence`, ER2 answers.
+
 - **`factor(f, extension=alpha)` on PARI** (`nffactor`) for a univariate polynomial over Q and one
   algebraic `alpha` (`sqrt(2)`, `I`, `cbrt(3)`, `sqrt(2) + sqrt(3)`…), written exactly as SymPy
   writes it (random comparison tests): ×12–18 end to end from degree 7 to 27. Several

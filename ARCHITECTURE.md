@@ -661,6 +661,11 @@ minpoly(algebraic number)               → SymPy minimal_polynomial
     could still round differently; none appeared in the measurement. The tests compare the
     results exactly, so such a case would show up as a failure, not as a silent divergence.
     It is not an exception of LANGUAGE.md §7 R3.
+  - *Where SymPy has no answer.* With repeated roots (`x^3 (x - 2)`) mpmath's iteration does not
+    converge and SymPy raises `NoConvergence`; PARI's method does not need distinct roots, so ER2
+    returns them (`[0, 0, 0, 2.0000]`). Answering where SymPy raises is not a different answer
+    (as D21, `expand` of a quotient of series). A root at 0 is SymPy's exact `0`, as SymPy writes
+    it.
 
 ### 3.5 ER2 → PARI name table
 

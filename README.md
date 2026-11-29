@@ -220,7 +220,7 @@ ER2 does not introduce a new interpreter. It has three parts:
 
 ## Status and roadmap
 
-**Version 0.8.0, early development.** Milestones M1–M7 are done (M3 was the MVP). Algebra
+**Version 0.9.0, early development** (prepared 2026-11-29, not yet a release). Milestones M1–M7 are done (M3 was the MVP). Algebra
 (matrices, finite fields, `F_p`, resultants, Gröbner bases, `NumberField`), series (power,
 Dirichlet, Euler products) and the language specification are all in.
 [docs/LANGUAGE.md](https://github.com/oeistools/ER2/blob/main/docs/LANGUAGE.md) now defines the language normatively, and
@@ -240,7 +240,7 @@ stability policy. What remains is 1.0 itself, which freezes the syntax and the p
 | 0.6 | Series: power, Dirichlet, Euler products | ✅ |
 | 0.7 | The language specification, `docs/LANGUAGE.md`; first PyPI release | ✅ |
 | 0.8 | Speed: integers are plain `int`, PARI loads on demand, faster rationals and matrices; better REPL and errors | ✅ |
-| 0.9 | Symbolic core on PARI: rational functions, `sin`/`cos`/`exp`… of linear arguments in canonical form, `solve` and linear systems (D25–D28) | done, unreleased |
+| 0.9 | Symbolic core on PARI: rational functions, `sin`/`cos`/`exp`… of linear arguments in canonical form, `solve` and linear systems (D25–D28); elliptic curves; arithmetic functions and the user's GP functions (D29, D30) | prepared, not released |
 | 1.0 | Frozen syntax and public API (documentation site and stability policy done) | in progress |
 
 Beyond the table, every PARI function is available as `pari.<name>`, and PARI's sums and integrals

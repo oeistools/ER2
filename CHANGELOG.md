@@ -58,7 +58,9 @@ two things that changed meaning with D22 are deprecated instead of frozen.
   methods `.subs`, `.diff`, `.expand`, `.coeff` (×5), `.as_numer_denom` (×5) and
   `.free_symbols`, and `det` of square matrices of rational functions from 4×4 up (×50 at 4×4,
   ×400 at 6×6; below that SymPy is faster) run on PARI with SymPy's results. `Mod` and every
-  PARI-backed function take these values without converting them to SymPy.
+  PARI-backed function take these values without converting them to SymPy. `solve(f, x)` of a
+  rational function in one variable runs on PARI when every irreducible factor has degree 1 or 2
+  (×80–90), with SymPy's list: the same roots, in the same order, with ER2 numbers.
 
 ### Deprecated
 

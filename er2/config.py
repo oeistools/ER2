@@ -3,15 +3,15 @@
 ``rational_core`` (D26, ARCHITECTURE.md §6): when true, ``sym x`` and the
 predefined symbols ``_x, _y, ...`` are ER2 ``Symbol`` objects, so values
 built from them with ``+ - * /`` and integer powers are
-``RationalFunction`` objects computed by PARI.  It is off by default
-until it becomes the default before 1.0.  The environment variable
-``ER2_RATIONAL_CORE=1`` turns it on when ER2 starts (the test suite uses
-it to run everything both ways).
+``RationalFunction`` objects computed by PARI.  It is on by default
+since D26 step 3 (2026-11-29); ``ER2_RATIONAL_CORE=0`` turns it off when
+ER2 starts, giving SymPy symbols as before (the test suite uses it to
+run everything both ways).
 """
 
 import os
 
-rational_core = os.environ.get("ER2_RATIONAL_CORE", "") == "1"
+rational_core = os.environ.get("ER2_RATIONAL_CORE", "1") != "0"
 
 
 class ER2PerformanceWarning(UserWarning):

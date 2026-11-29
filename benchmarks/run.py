@@ -549,6 +549,9 @@ def rational_rows(quick):
         polys = [(x + y + k) ** 5 * (x - y + 2 * k) ** 2 for k in ks]
         others = [(x + y + k) ** 3 * (x - y - k) for k in ks]
         uni = [(1 + k * x) / (1 - x - k * x**2 + x**5) for k in ks]
+        equations = [
+            (x - k) * (2 * x + 1) * (x**2 - k - 1) * (x**2 + x + k) for k in ks
+        ]
 
         def s(values):
             return [v._sympy_() for v in values]
@@ -630,6 +633,16 @@ def rational_rows(quick):
                 measure(
                     _uncached(lambda v: sympy.series(v, X, 0, 20), s(uni)),
                     quick,
+                ),
+            ),
+            (
+                "solve, roots of degree <= 2",
+                measure(
+                    _cycling(lambda v: ns["solve"](v, x), equations), quick
+                ),
+                "SymPy `solve`",
+                measure(
+                    _uncached(lambda v: sympy.solve(v, X), s(equations)), quick
                 ),
             ),
             (

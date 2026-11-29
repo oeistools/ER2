@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | **Proposal**, 2026-11-29, for the maintainer to decide (D26a–D26d, §5). Nothing is implemented |
+| Status | **Accepted** by the maintainer on 2026-11-29 (D26a–D26d as proposed; ARCHITECTURE §6, D26). **Step 1 done** (2026-11-29): `er2/runtime/rational.py`, `er2.config`; with the switch on, 3 tests fail, all expected (canonical form in one golden output, `sym x` is not a SymPy `Symbol`, the step-1 wrapper of the prelude functions) |
 | Follows | D25 (rational expressions go to PARI), [PARI_SYMBOLIC.md](PARI_SYMBOLIC.md) |
 | Measurements | `uv run python tools/expr_costs.py` (PARI 2.17.2, cypari2 2.2.4, SymPy 1.14.0) |
 

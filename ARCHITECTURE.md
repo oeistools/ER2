@@ -1049,6 +1049,18 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   implemented yet: it is the next step of "separate intention from execution" in the dispatcher
   (TODO), and no public name or result changes.
 
+- **D26 — `RationalFunction` over a live PARI object. ✅ Resolved (2026-11-29, the user, all four
+  as proposed in [docs/EXPRESSIONS_PROPOSAL.md](docs/EXPRESSIONS_PROPOSAL.md)).** (a) The rational
+  fragment of D25 is an ER2 type, `RationalFunction`, that holds PARI's `t_POL`/`t_RFRAC`, because
+  converting SymPy ↔ PARI on every call costs more than SymPy itself (1–3 ms). (b) `sym x` makes an
+  ER2 `Symbol`, a `RationalFunction` of degree 1; values become SymPy expressions only when
+  something outside the fragment enters (`sin`, `sqrt`, a float, a non-integer power). (c) The M4
+  rule is relaxed for this type only: a live PARI object survives `set_stack` and `allocatemem`
+  (cypari2 moves it off the stack); the hazard that remains, an object made inside a Python
+  callback that PARI runs, is pinned by tests. (d) It arrives behind `er2.config.rational_core`,
+  off by default, and becomes the default before 1.0. Step 1 (2026-11-29): the type, arithmetic,
+  printing, LaTeX and pickling; the dispatcher still receives SymPy expressions.
+
 ## 6.1 Code style: PEP 8
 
 **Hard requirement:** ER2 follows [PEP 8](https://peps.python.org/pep-0008/).

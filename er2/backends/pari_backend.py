@@ -300,6 +300,16 @@ _IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 # Names created with ``varhigher`` because GP reserves them.
 _CREATED = set()
 
+# How many Python callbacks PARI is running now (pari_closures).  A PARI
+# object made inside one lives on PARI's temporary stack and must not be
+# kept: ER2 rational values made there keep their SymPy form instead (D26).
+_CALLBACK_DEPTH = [0]
+
+
+def in_callback():
+    """Whether PARI is running a Python callback right now."""
+    return _CALLBACK_DEPTH[0] > 0
+
 
 def variable(name):
     """Return the PARI variable called ``name``.

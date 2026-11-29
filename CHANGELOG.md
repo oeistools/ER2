@@ -30,6 +30,16 @@ What is stable already, and what is not:
 Prepares 1.0 (decided 2026-11-27, PLAN.md M8 task 3): what 1.0 would freeze was reviewed, and
 two things that changed meaning with D22 are deprecated instead of frozen.
 
+### Added
+
+- **Experimental, off by default: rational functions computed by PARI** (D25, D26,
+  [docs/EXPRESSIONS_PROPOSAL.md](docs/EXPRESSIONS_PROPOSAL.md), step 1). With
+  `er2.config.rational_core = True` (or `ER2_RATIONAL_CORE=1`), `sym x` gives an ER2 `Symbol`, and
+  values built with `+ - * /` and integer powers are `RationalFunction` objects held by PARI, in
+  canonical form (`(x + 1)^2` prints `x^2 + 2*x + 1`). `sin(x)`, floats and non-integer powers turn
+  them into SymPy expressions; SymPy methods fall back to the SymPy form with an
+  `ER2PerformanceWarning`. The dispatcher still receives SymPy expressions (routing is step 2).
+
 ### Deprecated
 
 - **`5r`**: since D22 every integer is an `int`, so the raw literal changes nothing. It now warns (`FutureWarning` at its line: write `5`), and 1.0 removes it (LANGUAGE.md §3.4 R4).

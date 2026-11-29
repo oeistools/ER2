@@ -64,15 +64,23 @@ def _adapter(f, arity, loop=False):
     def result(value):
         return PARI(0) if loop and value is None else to_pari(value)
 
+    def call(*args):
+        depth = pari_backend._CALLBACK_DEPTH
+        depth[0] += 1
+        try:
+            return result(f(*(from_pari(a) for a in args)))
+        finally:
+            depth[0] -= 1
+
     if arity == 1:
 
         def adapter(a):
-            return result(f(from_pari(a)))
+            return call(a)
 
     else:
 
         def adapter(a, b):
-            return result(f(from_pari(a), from_pari(b)))
+            return call(a, b)
 
     return PARI(adapter)
 

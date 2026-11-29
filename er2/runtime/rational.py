@@ -1,0 +1,289 @@
+r"""Rational functions over Q, computed by PARI (D25, D26).
+
+A ``RationalFunction`` is a value built only from symbols, exact numbers,
+``+ - * /`` and integer powers: a polynomial or a quotient of polynomials
+in any number of variables.  It holds PARI's ``t_POL`` or ``t_RFRAC``,
+so its arithmetic costs what PARI's costs, and it is always in canonical
+form: expanded, over a common denominator, in lowest terms
+(``(x + 1)^2`` is ``x^2 + 2*x + 1``).  A result that has no variable left
+is an ER2 number (``x - x`` is ``0``).
+
+Anything outside that fragment (``sin(x)``, ``sqrt(2)``, a float, a
+power with a non-integer exponent, a SymPy object) makes the value a
+SymPy expression; it never becomes a PARI series, which would change its
+meaning (D25).  SymPy functions accept these values through
+``_sympy_()``, and the SymPy methods this type does not define fall back
+to the SymPy form with a one-time ``ER2PerformanceWarning``.
+
+This is the one ER2 type that keeps a PARI object alive (D26c, relaxing
+the M4 rule): cypari2 moves a kept object off PARI's stack, so it
+survives ``set_stack``.  A value made inside a Python callback that PARI
+runs (``pari.sum(f, ...)``) cannot keep one, so it keeps its SymPy form
+and rebuilds the PARI object the first time it is used outside.
+Printing and LaTeX go through the SymPy form, built once per value.
+"""
+
+from __future__ import annotations
+
+import warnings
+from fractions import Fraction
+
+from er2 import _lazy
+from er2.config import ER2PerformanceWarning
+from er2.printing import latex
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from typing import Any
+
+__all__ = ["RationalFunction", "Symbol", "symbol"]
+
+# PARI types of a result: numbers become ER2 numbers, these two stay
+_NUMBER_TYPES = {"t_INT", "t_FRAC"}
+_VALUE_TYPES = {"t_POL", "t_RFRAC"}
+# PARI's messages for a division by zero
+_DIVISION_ERRORS = ("division by", "impossible inverse", "zero denominator")
+
+
+_WARNED: set[str] = set()
+
+
+def _backend():
+    """Return the PARI backend, started (imported lazily)."""
+    from er2.backends import pari_backend
+
+    pari_backend.start()
+    return pari_backend
+
+
+def _new(cls, gen):
+    """Make a value of ``cls`` that holds ``gen`` (or its SymPy form)."""
+    value = cls.__new__(cls)
+    value._gen, value._sympy = None, None
+    backend = _backend()
+    if backend.in_callback():
+        # made inside a callback PARI runs: its PARI object lives on the
+        # temporary stack and cannot be kept (D26c); keep the SymPy form
+        value._sympy = backend.from_pari(gen)
+    else:
+        value._gen = gen
+    return value
+
+
+def _wrap(gen):
+    """Return a PARI result as a RationalFunction or an ER2 number."""
+    gen = _backend().PARI.simplify(gen)  # a constant polynomial is a number
+    kind = str(gen.type())
+    if kind in _NUMBER_TYPES:
+        from er2.runtime.numbers import normalize
+
+        return normalize(
+            Fraction(int(gen.numerator()), int(gen.denominator()))
+        )
+    if kind not in _VALUE_TYPES:
+        raise TypeError(f"not a rational function: PARI type {kind}")
+    return _new(RationalFunction, gen)
+
+
+def _operand(other):
+    """Return ``other`` as a PARI object, or None if it leaves the type."""
+    if isinstance(other, RationalFunction):
+        return other._pari()
+    if isinstance(other, bool):
+        return None
+    if isinstance(other, int):
+        return _backend().PARI(int(other))
+    if isinstance(other, Fraction):
+        return _backend().PARI(other.numerator) / other.denominator
+    return None
+
+
+def _leaves(other):
+    """Whether ``other`` turns a RationalFunction into a SymPy value."""
+    if isinstance(other, float):
+        return True
+    return _lazy.sympy_loaded() and isinstance(other, _lazy.sympy().Basic)
+
+
+def _pari_call(operation, *args):
+    """Run a PARI operation; a division by zero is ZeroDivisionError."""
+    try:
+        return _wrap(operation(*args))
+    except Exception as err:
+        if any(text in str(err) for text in _DIVISION_ERRORS):
+            raise ZeroDivisionError(str(err)) from None
+        raise
+
+
+def _binary(name, operation):
+    """Build an arithmetic operator: PARI, or SymPy if it leaves the type."""
+
+    def method(self, other):
+        g = _operand(other)
+        if g is not None:
+            return _pari_call(operation, self._pari(), g)
+        if _leaves(other):
+            return operation(self._sympy_(), _lazy.sympy().sympify(other))
+        return NotImplemented
+
+    method.__name__ = name
+    method.__doc__ = f"``{name}`` in PARI; in SymPy if it leaves the type."
+    return method
+
+
+class RationalFunction:
+    """A polynomial or rational function over Q (see the module docstring)."""
+
+    __slots__ = ("_gen", "_sympy")
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        """Refuse direct creation: values come from symbols and arithmetic."""
+        raise TypeError(
+            "RationalFunction values are built from symbols: sym x"
+        )
+
+    # -- arithmetic ---------------------------------------------------
+
+    __add__ = _binary("__add__", lambda a, b: a + b)
+    __radd__ = _binary("__radd__", lambda a, b: b + a)
+    __sub__ = _binary("__sub__", lambda a, b: a - b)
+    __rsub__ = _binary("__rsub__", lambda a, b: b - a)
+    __mul__ = _binary("__mul__", lambda a, b: a * b)
+    __rmul__ = _binary("__rmul__", lambda a, b: b * a)
+    __truediv__ = _binary("__truediv__", lambda a, b: a / b)
+    __rtruediv__ = _binary("__rtruediv__", lambda a, b: b / a)
+
+    def __neg__(self) -> RationalFunction:
+        """Return ``-self``."""
+        return _wrap(-self._pari())
+
+    def __pos__(self) -> RationalFunction:
+        """Return ``self``."""
+        return self
+
+    def __pow__(self, exponent: Any) -> Any:
+        """Integer powers in PARI; any other exponent gives SymPy."""
+        if isinstance(exponent, int) and not isinstance(exponent, bool):
+            return _pari_call(lambda a: a ** int(exponent), self._pari())
+        if isinstance(exponent, Fraction) or _leaves(exponent):
+            sympy = _lazy.sympy()
+            return self._sympy_() ** sympy.sympify(exponent)
+        return NotImplemented
+
+    def __rpow__(self, base: Any) -> Any:
+        """Return ``base^self``, a SymPy expression (``2^x``)."""
+        sympy = _lazy.sympy()
+        return sympy.sympify(base) ** self._sympy_()
+
+    # -- comparison and hashing ---------------------------------------
+
+    def __eq__(self, other: object) -> bool:
+        """Compare as rational functions (canonical forms)."""
+        g = _operand(other)
+        if g is not None:
+            return bool(self._pari() == g)
+        if _leaves(other):
+            return self._sympy_() == other
+        return NotImplemented
+
+    def __hash__(self) -> int:
+        """Hash as the SymPy form, which compares equal to it."""
+        return hash(self._sympy_())
+
+    def __bool__(self) -> bool:
+        """Return True: zero is the number 0, never a RationalFunction."""
+        return True
+
+    # -- the two forms --------------------------------------------------
+
+    def _pari(self) -> Any:
+        """Return the PARI object (rebuilt if made inside a callback)."""
+        if self._gen is not None:
+            return self._gen
+        backend = _backend()
+        gen = backend.to_pari(self._sympy)
+        if not backend.in_callback():
+            self._gen = gen
+        return gen
+
+    def _sympy_(self) -> Any:
+        """Return the SymPy form (built once, used to print and fall back)."""
+        if self._sympy is None:
+            expr = _backend().from_pari(self._gen)
+            sympy = _lazy.sympy()
+            if isinstance(expr, sympy.Add) and expr.as_numer_denom()[1] != 1:
+                # PARI keeps (x^2 + 1)/y as x^2/y + 1/y (a polynomial in x
+                # with coefficients in y): one fraction, as SymPy writes it
+                expr = sympy.cancel(expr)
+            self._sympy = expr
+        return self._sympy
+
+    def __getattr__(self, name: str) -> Any:
+        """Fall back to the SymPy form for the methods not defined here."""
+        if name.startswith("_") or name == "name":
+            # protocol probes (IPython's _repr_*_, copy, pickle...) and our
+            # own slots: never the SymPy fallback
+            raise AttributeError(name)
+        if name not in _WARNED:
+            _WARNED.add(name)
+            warnings.warn(
+                f"RationalFunction.{name} runs on the SymPy form, which is "
+                "slower; it may become native in a later version",
+                ER2PerformanceWarning,
+                stacklevel=2,
+            )
+        return getattr(self._sympy_(), name)
+
+    # -- output ---------------------------------------------------------
+
+    def __repr__(self) -> str:
+        """Return mathematical notation, as ER2 prints SymPy expressions."""
+        from er2.printing import er2_str
+
+        return er2_str(self._sympy_())
+
+    __str__ = __repr__
+
+    def _latex(self, printer: Any) -> str:
+        """Return the LaTeX of the SymPy form (SymPy's printer protocol)."""
+        return printer._print(self._sympy_())
+
+    def _repr_latex_(self) -> str:
+        """Render as math in Jupyter and Quarto."""
+        return latex(self)._repr_latex_()
+
+    # -- copying and pickling -------------------------------------------
+
+    def __copy__(self) -> RationalFunction:
+        """Return ``self``: values are immutable."""
+        return self
+
+    def __deepcopy__(self, memo: Any) -> RationalFunction:
+        """Return ``self``: values are immutable."""
+        return self
+
+    def __reduce__(self) -> tuple[Any, ...]:
+        """Pickle as the SymPy form, rebuilt in PARI when loaded."""
+        return (_from_sympy, (self._sympy_(),))
+
+
+class Symbol(RationalFunction):
+    """A symbol: the rational function ``x`` (``sym x``)."""
+
+    __slots__ = ("name",)
+
+    def __reduce__(self) -> tuple[Any, ...]:
+        """Pickle as its name."""
+        return (symbol, (self.name,))
+
+
+def symbol(name: str) -> Symbol:
+    """Return the ER2 symbol called ``name``."""
+    value = _new(Symbol, _backend().variable(name))
+    value.name = name
+    return value
+
+
+def _from_sympy(expr: Any) -> Any:
+    """Rebuild a pickled value from its SymPy form."""
+    return _wrap(_backend().to_pari(expr))

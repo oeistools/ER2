@@ -35,7 +35,15 @@ def _backend():
 
 
 def _from_sympy_number(obj):
-    """Turn a SymPy integer or rational into a Python one."""
+    """Turn a SymPy integer or rational into a Python one.
+
+    An ER2 ``RationalFunction`` (D26) becomes its SymPy form, which is
+    what ``Mod`` works with.
+    """
+    if hasattr(obj, "_sympy_") and type(obj).__module__ == (
+        "er2.runtime.rational"
+    ):
+        return obj._sympy_()
     if not _lazy.sympy_loaded():
         return obj
     sympy = sys.modules["sympy"]

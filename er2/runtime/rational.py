@@ -28,7 +28,7 @@ from __future__ import annotations
 import warnings
 from fractions import Fraction
 
-from er2 import _lazy
+from er2 import _lazy, config
 from er2.config import ER2PerformanceWarning
 from er2.printing import latex
 
@@ -340,8 +340,8 @@ class RationalFunction:
         return printer._print(self._sympy_())
 
     def _repr_latex_(self) -> str:
-        """Render as math in Jupyter and Quarto."""
-        return latex(self)._repr_latex_()
+        """Render as math in Jupyter and Quarto (``config.display_math``)."""
+        return latex(self, display=config.display_math)._repr_latex_()
 
     # -- copying and pickling -------------------------------------------
 

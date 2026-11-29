@@ -54,7 +54,7 @@ flowchart LR
 | `er2/backends/pari_elementary.py` | PARI for `ElementaryFunction` values: `diff`, `integrate`, `series`, `subs` (D27, D28) |
 | `er2/backends/sympy_backend.py` | SymPy: the symbolic implementations |
 | `er2/runtime/` | ER2's own types: `numbers` (`Rational`, `exact_div`, `exact_pow`), `modular` (`Mod`), `finite_field`, `number_field`, `factorization`, `qfb`, `dirichlet`, `rational` (`RationalFunction`, `Symbol`, D26), `elementary` (`ElementaryFunction`: `sin`, `cos`, `exp`… in PARI, D27, D28) |
-| `er2/config.py` | the switches `rational_core` and `elementary_core` (on by default; `ER2_RATIONAL_CORE=0`, `ER2_ELEMENTARY_CORE=0`) |
+| `er2/config.py` | the switches `rational_core` and `elementary_core` (on by default; `ER2_RATIONAL_CORE=0`, `ER2_ELEMENTARY_CORE=0`) and `display_math` (display or inline maths in notebooks; `ER2_DISPLAY_MATH=0`) |
 | `er2/printing.py` | `x^2` output and `latex()` |
 | `er2/_lazy.py` | importing SymPy only when needed |
 | `er2/oeis.py` | the OEIS, through the optional `oeis-tools` |

@@ -280,6 +280,9 @@ def assert_real_latex(obj):
     return body
 
 
+DISPLAY_TYPES = {"Symbol", "RationalFunction", "ElementaryFunction"}
+
+
 def test_every_runtime_type_has_a_sample():
     assert set(runtime_classes()) == set(TYPE_SAMPLES)
 
@@ -289,7 +292,9 @@ def test_runtime_types_have_latex(kind):
     sample = TYPE_SAMPLES[kind]
     assert type(sample) is kind
     body = assert_real_latex(sample)
-    assert sample._repr_latex_() == f"${body}$"
+    # Values of symbolic expressions are display math (config.display_math).
+    delimiter = "$$" if kind.__name__ in DISPLAY_TYPES else "$"
+    assert sample._repr_latex_() == f"{delimiter}{body}{delimiter}"
 
 
 def test_every_prelude_function_has_a_sample():

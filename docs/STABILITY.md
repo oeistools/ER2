@@ -98,6 +98,10 @@ not a promise.
 (D26), and `er2.config.elementary_core` with `ER2_ELEMENTARY_CORE=0`, the switch back to SymPy's `sin`,
 `cos` and `tan` (D27). They exist for the transition and may go at 1.0.
 
+**N8. `er2.config.display_math`** and `ER2_DISPLAY_MATH=0`: display or inline maths for
+`RationalFunction` and `ElementaryFunction` values in notebooks. Part of the printed form, it may
+still change name or scope before 1.0.
+
 ## 4. Deprecation
 
 From 1.0, a stable name is removed only like this:

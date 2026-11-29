@@ -36,7 +36,7 @@ import math
 import warnings
 from fractions import Fraction
 
-from er2 import _lazy
+from er2 import _lazy, config
 from er2.config import ER2PerformanceWarning
 from er2.printing import latex
 from er2.runtime import rational
@@ -336,8 +336,8 @@ class ElementaryFunction:
         return printer._print(self._sympy_())
 
     def _repr_latex_(self) -> str:
-        """Render as math in Jupyter and Quarto."""
-        return latex(self)._repr_latex_()
+        """Render as math in Jupyter and Quarto (``config.display_math``)."""
+        return latex(self, display=config.display_math)._repr_latex_()
 
     def __copy__(self) -> ElementaryFunction:
         """Return ``self``: values are immutable."""
@@ -393,8 +393,6 @@ def _exponential(coefficients, trig):
 
 def _head(name, arg):
     """Return ``name(arg)``: an ElementaryFunction in the fragment."""
-    from er2 import config
-
     sympy = _lazy.sympy()
     coefficients = _linear(arg) if config.elementary_core else None
     if coefficients is None:
@@ -483,8 +481,6 @@ def from_sympy(expr: Any) -> Any:
         if name in _TRIG_HEADS + _EXP_HEADS:
             arg = from_sympy(expr.args[0])
             if _linear(arg) is not None:
-                from er2 import config
-
                 saved, config.elementary_core = config.elementary_core, True
                 try:
                     return _head(name, arg)

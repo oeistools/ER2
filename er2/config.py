@@ -13,12 +13,21 @@ run everything both ways).
 linear in the symbols give ``ElementaryFunction`` values computed by PARI
 (``e^(ix)``, ``e^x``).  On by default since D27 step 3 (2026-11-29);
 ``ER2_ELEMENTARY_CORE=0`` turns it off when ER2 starts.
+
+``display_math``: when true, Jupyter and Quarto show a
+``RationalFunction`` or ``ElementaryFunction`` value as display math
+(``$$...$$``, on its own line and full size), as they show a SymPy
+expression; when false, as inline math (``$...$``), like ER2's other
+objects (``Factorization``, ``GF``...).  On by default;
+``ER2_DISPLAY_MATH=0`` turns it off when ER2 starts.  ``latex(f)`` is not
+affected: it is inline unless ``display=True``.
 """
 
 import os
 
 rational_core = os.environ.get("ER2_RATIONAL_CORE", "1") != "0"
 elementary_core = os.environ.get("ER2_ELEMENTARY_CORE", "1") != "0"
+display_math = os.environ.get("ER2_DISPLAY_MATH", "1") != "0"
 
 
 class ER2PerformanceWarning(UserWarning):

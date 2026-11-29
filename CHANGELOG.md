@@ -27,6 +27,14 @@ What is stable already, and what is not:
 
 ## [Unreleased]
 
+### Added
+
+- `er2.config.display_math` (`ER2_DISPLAY_MATH=0` to turn it off): Jupyter and Quarto show a
+  `RationalFunction` or `ElementaryFunction` value as display math (`$$...$$`), as they show a
+  SymPy expression, or, when off, as inline math like ER2's other objects. On by default, so a
+  polynomial looks as it did before 0.9, when it was a SymPy expression. `latex(f)` is not
+  affected.
+
 ### Fixed
 
 - The warning "'^' is a power in ER2; use '^^' for XOR" (LANGUAGE.md §2.4 R4) looked for `&`, `|`,

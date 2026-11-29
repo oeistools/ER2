@@ -797,3 +797,71 @@ FUNCTIONS = {
 for _name in TABLE:
     if _name not in FUNCTIONS:
         FUNCTIONS[_name] = _public(_name)
+
+
+# ER2 rational functions (D26, step 2).  Every public function goes
+# through ``_accepting_rational``: a call whose arguments are
+# RationalFunction values and exact numbers runs on PARI when
+# ``pari_rational`` has the operation; any other call gets those values
+# in their SymPy form, as before.  Programs that never create one pay a
+# dictionary lookup (the rational module is not even imported).
+
+RATIONAL = {
+    "expand": "unchanged",
+    "cancel": "unchanged",
+    "diff": "diff",
+    "gcd": "gcd",
+    "lcm": "lcm",
+    "resultant": "resultant",
+    "discriminant": "discriminant",
+    "factor": "factor",
+}
+_RATIONAL_MODULE = "er2.runtime.rational"
+
+
+def _to_sympy(value):
+    """Return RationalFunction values (also in lists) in SymPy form."""
+    kind = sys.modules[_RATIONAL_MODULE].RationalFunction
+    if isinstance(value, kind):
+        return value._sympy_()
+    if isinstance(value, (list, tuple)):
+        return type(value)(_to_sympy(v) for v in value)
+    return value
+
+
+def _accepting_rational(name, function):
+    """Wrap a public function so it takes ER2 rational functions."""
+    target = RATIONAL.get(name)
+
+    def wrapper(*args, **kwargs):
+        module = sys.modules.get(_RATIONAL_MODULE)
+        if module is None or not any(
+            isinstance(a, (module.RationalFunction, list, tuple))
+            for a in (*args, *kwargs.values())
+        ):
+            return function(*args, **kwargs)
+        if target is not None and not kwargs:
+            from er2.backends import pari_rational
+
+            if any(
+                isinstance(a, module.RationalFunction) for a in args
+            ) and all(
+                pari_rational.is_rational(a) or pari_rational.is_symbol(a)
+                for a in args
+            ):
+                return getattr(pari_rational, target)(*args)
+        return function(
+            *(_to_sympy(a) for a in args),
+            **{k: _to_sympy(v) for k, v in kwargs.items()},
+        )
+
+    wrapper.__name__ = wrapper.__qualname__ = function.__name__
+    wrapper.__doc__ = function.__doc__
+    wrapper.__wrapped__ = function
+    return wrapper
+
+
+for _name, _function in list(FUNCTIONS.items()):
+    FUNCTIONS[_name] = _accepting_rational(_name, _function)
+    if globals().get(_name) is _function:
+        globals()[_name] = FUNCTIONS[_name]

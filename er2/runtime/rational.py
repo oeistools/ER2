@@ -48,11 +48,17 @@ _DIVISION_ERRORS = ("division by", "impossible inverse", "zero denominator")
 _WARNED: set[str] = set()
 
 
+_STARTED = []  # the PARI backend once started: every operation needs it
+
+
 def _backend():
-    """Return the PARI backend, started (imported lazily)."""
+    """Return the PARI backend, started (imported lazily, once)."""
+    if _STARTED:
+        return _STARTED[0]
     from er2.backends import pari_backend
 
     pari_backend.start()
+    _STARTED.append(pari_backend)
     return pari_backend
 
 
@@ -211,10 +217,13 @@ class RationalFunction:
         if self._sympy is None:
             expr = _backend().from_pari(self._gen)
             sympy = _lazy.sympy()
-            if isinstance(expr, sympy.Add) and expr.as_numer_denom()[1] != 1:
-                # PARI keeps (x^2 + 1)/y as x^2/y + 1/y (a polynomial in x
-                # with coefficients in y): one fraction, as SymPy writes it
+            # PARI nests multivariate polynomials (x*(3*y - 3) + 2) and
+            # keeps (x^2 + 1)/y as x^2/y + 1/y: SymPy's own form is the
+            # expanded polynomial, or one fraction of two of them
+            if expr.as_numer_denom()[1] != 1:
                 expr = sympy.cancel(expr)
+            else:
+                expr = sympy.expand(expr)
             self._sympy = expr
         return self._sympy
 

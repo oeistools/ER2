@@ -331,3 +331,54 @@ def solve_linear(matrix: Any, rhs: Any) -> Any:
         cols,
         [_canonical_sympy(v[i, j]) for i in range(rows) for j in range(cols)],
     )
+
+
+def _number(value):
+    """Whether ``value`` is an exact number (not a RationalFunction)."""
+    return isinstance(value, (int, Fraction)) and not isinstance(value, bool)
+
+
+def interpolate(data: Any, x: Any) -> Any:
+    """Return the polynomial through rational points, as SymPy's.
+
+    ``data`` is ``[(x_k, y_k), ...]`` or ``[y_1, y_2, ...]`` (at
+    ``x = 1, 2, ...``).  The interpolating polynomial is unique, so
+    PARI's ``polinterpolate`` gives SymPy's answer.
+    """
+    if not (is_symbol(x) and isinstance(data, (list, tuple)) and data):
+        return NotImplemented
+    if all(isinstance(d, (list, tuple)) and len(d) == 2 for d in data):
+        xs, ys = zip(*data, strict=True)
+    else:
+        xs, ys = range(1, len(data) + 1), data
+    if not all(map(_number, (*xs, *ys))) or len(set(xs)) != len(xs):
+        return NotImplemented
+    PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
+    g = PARI.polinterpolate(
+        [_pari(v) for v in xs], [_pari(v) for v in ys], _variable(x)
+    )
+    return rational._wrap(g)
+
+
+def summation(f: Any, *limits: Any) -> Any:
+    """Return ``sum(f, k = a..b)`` for a polynomial ``f`` in ``k``.
+
+    PARI's ``sumformal`` gives ``F`` with ``F(n) = sum(f, k = 1..n)``,
+    and the sum is ``F(b) - F(a - 1)``, which is also SymPy's convention
+    when ``b < a`` (Karr's).  ``a`` and ``b`` may be symbols.
+    """
+    if len(limits) != 1 or not isinstance(limits[0], (list, tuple)):
+        return NotImplemented
+    if len(limits[0]) != 3 or not is_symbol(limits[0][0]):
+        return NotImplemented
+    k, a, b = limits[0]
+    PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
+    g, kv = _pari(f), _variable(k)
+    if any(PARI.denominator(g, v) != 1 for v in PARI.variables(g)):
+        return NotImplemented  # sumformal needs a polynomial
+    if str(PARI.simplify(g).type()) not in ("t_POL", "t_INT", "t_FRAC"):
+        return NotImplemented
+    F = PARI.sumformal(g, kv)  # noqa: N806 (the antidifference)
+    return rational._wrap(
+        PARI.subst(F, kv, _pari(b)) - PARI.subst(F, kv, _pari(a) - 1)
+    )

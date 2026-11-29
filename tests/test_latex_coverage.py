@@ -91,6 +91,14 @@ FUNCTION_SAMPLES = {
         r"\frac{7}{3}",
     ),
     "limit": (lambda ns: ns["limit"](1 / x, x, 0, dir="-"), r"-\infty"),
+    "interpolate": (
+        lambda ns: ns["interpolate"]([1, 4, 9], x),
+        r"x^{2}",
+    ),
+    "summation": (
+        lambda ns: ns["summation"](x, (x, 1, 4)),
+        r"10",
+    ),
     "solve": (
         lambda ns: ns["solve"](x**2 - 2, x),
         r"\left[ - \sqrt{2},\ \sqrt{2}\right]",

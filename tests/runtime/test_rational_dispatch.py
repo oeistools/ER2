@@ -309,3 +309,61 @@ def test_routes_survive_set_stack():
     assert dispatch.solve(g, x) == [1, 2]
     assert g.coeff(x, 1) == -3
     assert dispatch.collect(g * y, x) == sympy.collect((g * y)._sympy_(), X)
+
+
+# -- interpolate and summation in PARI -------------------------------------
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_interpolate_matches_sympy(seed):
+    rnd = random.Random(seed)
+    xs = rnd.sample(range(-20, 20), rnd.randint(1, 12))
+    ys = [Fraction(rnd.randint(-50, 50), rnd.randint(1, 4)) for _ in xs]
+    points = list(zip(xs, ys, strict=True))
+    expected = sympy.interpolate(
+        [(a, sympy.Rational(b.numerator, b.denominator)) for a, b in points], X
+    )
+    assert same_value(dispatch.interpolate(points, x), expected)
+    values = [rnd.randint(-9, 9) for _ in range(rnd.randint(1, 8))]
+    assert same_value(
+        dispatch.interpolate(values, x), sympy.interpolate(values, X)
+    )
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_summation_matches_sympy(seed):
+    rnd = random.Random(seed)
+    k, n = symbol("k"), symbol("n")
+    K, N = sympy.symbols("k n")  # noqa: N806 (SymPy's side)
+    f = (
+        sum(
+            rnd.randint(-5, 5) * k**e * y ** rnd.randint(0, 1)
+            for e in range(rnd.randint(1, 6))
+        )
+        + k
+    )
+    if not isinstance(f, RationalFunction):
+        return  # the random terms cancelled
+    for a, b, sa, sb in (
+        (1, n, 1, N),
+        (0, 10, 0, 10),
+        (3, n + 2, 3, N + 2),
+        (5, 2, 5, 2),
+    ):
+        result = dispatch.summation(f, (k, a, b))
+        expected = sympy.summation(f._sympy_(), (K, sa, sb))
+        assert same_value(result, expected), (f, a, b)
+
+
+def test_interpolate_and_summation_cases():
+    from er2.backends import pari_rational
+
+    k, n = symbol("k"), symbol("n")
+    assert dispatch.summation(k**12, (k, 1, n)) == sympy.summation(
+        sympy.Symbol("k") ** 12, (sympy.Symbol("k"), 1, sympy.Symbol("n"))
+    )
+    assert dispatch.interpolate([(0, 1), (1, 2), (2, 5)], x) == x**2 + 1
+    # SymPy's: a rational function, a symbolic value, repeated points
+    assert pari_rational.summation(1 / k, (k, 1, n)) is NotImplemented
+    assert dispatch.summation(1 / k, (k, 1, 3)) == Fraction(11, 6)
+    assert pari_rational.interpolate([(0, y), (1, 2)], x) is NotImplemented

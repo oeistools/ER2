@@ -16,6 +16,11 @@ import types
 from er2 import _lazy, config, dispatch, oeis, preparser
 from er2.backends.pari_backend import pari
 from er2.printing import latex, show
+from er2.runtime.arithmetic import (
+    dirichlet_convolution,
+    moebius_transform,
+    multiplicative,
+)
 from er2.runtime.dirichlet import DirichletSeries
 from er2.runtime.elliptic import EllipticCurve
 from er2.runtime.factorization import Factorization
@@ -135,6 +140,9 @@ def namespace(code: types.CodeType | None = None) -> dict[str, Any]:
         "oeis": oeis,
         "symbols": symbols,
         "latex": latex,
+        "multiplicative": multiplicative,
+        "dirichlet_convolution": dirichlet_convolution,
+        "moebius_transform": moebius_transform,
         "show": show,
     }
     ns.update(dispatch.FUNCTIONS)

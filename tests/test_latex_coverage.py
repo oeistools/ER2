@@ -105,6 +105,10 @@ FUNCTION_SAMPLES = {
         lambda ns: ns["nroots"](x**2 - 2, n=5),
         r"\left[ -1.4142,\ 1.4142\right]",
     ),
+    "piltz_tau": (lambda ns: ns["piltz_tau"](12, 3), "18"),
+    "liouville": (lambda ns: ns["liouville"](12), "-1"),
+    "carmichael": (lambda ns: ns["carmichael"](15), "4"),
+    "unitary_sigma": (lambda ns: ns["unitary_sigma"](12), "20"),
     "summation": (
         lambda ns: ns["summation"](x, (x, 1, 4)),
         r"10",

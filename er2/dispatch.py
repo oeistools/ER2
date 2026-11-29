@@ -377,6 +377,10 @@ TABLE = {
         (anything, sympy_backend("factorial")),
     ],
     "dedekind_psi": [(anything, pari_backend.dedekind_psi)],
+    "piltz_tau": [(anything, pari_backend.piltz_tau)],
+    "liouville": [(anything, pari_backend.liouville)],
+    "carmichael": [(anything, pari_backend.carmichael)],
+    "unitary_sigma": [(anything, pari_backend.unitary_sigma)],
     "jordan_totient": [(anything, pari_backend.jordan_totient)],
     "radical": [(anything, pari_backend.radical)],
     # Linear algebra (M5, D12): PARI over Q, SymPy for other entries.
@@ -608,13 +612,38 @@ def factorial(n):
     return _call("factorial", n)
 
 
-def dedekind_psi(n):
-    """Dedekind psi: ``n * prod(1 + 1/p)`` over the primes ``p | n``.
+def dedekind_psi(n, k=1):
+    """Dedekind psi ``psi_k(n) = n^k * prod(1 + 1/p^k)`` over ``p | n``.
 
+    ``k = 1`` is Dedekind's psi; ``psi_k = J_2k / J_k`` generalizes it.
     ER2 has no ``psi``: PARI's and SciPy's ``psi`` is the digamma
     function, available as ``pari.digamma`` (D5).
     """
-    return _call("dedekind_psi", n)
+    return _call("dedekind_psi", n, k)
+
+
+def piltz_tau(n, k):
+    """Piltz ``tau_k(n)``: ordered ``k``-factorizations; any integer ``k``.
+
+    ``tau_k(p^e) = binomial(e + k - 1, e)``; ``tau_2`` is ``numdiv``,
+    ``tau_-1`` is ``mu`` ("frozen" Piltz functions for ``k <= 0``).
+    """
+    return _call("piltz_tau", n, k)
+
+
+def liouville(n):
+    """Liouville's ``lambda(n) = (-1)^Omega(n)``."""
+    return _call("liouville", n)
+
+
+def carmichael(n):
+    """Carmichael's ``lambda(n)``: the exponent of ``(Z/nZ)^*``."""
+    return _call("carmichael", n)
+
+
+def unitary_sigma(n, k=1):
+    """Sum of the ``k``-th powers of the unitary divisors of ``n``."""
+    return _call("unitary_sigma", n, k)
 
 
 def jordan_totient(n, k):
@@ -918,6 +947,10 @@ FUNCTIONS = {
         series_reverse,
         factorial,
         dedekind_psi,
+        piltz_tau,
+        liouville,
+        carmichael,
+        unitary_sigma,
         jordan_totient,
         radical,
         det,

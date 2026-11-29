@@ -11,8 +11,11 @@ The functions come from ``er2/data/pari_functions.csv`` (§3.5, D10):
 
 import csv
 import functools
+import glob
 import math
+import os
 import re
+import warnings
 from fractions import Fraction
 from pathlib import Path
 
@@ -58,6 +61,10 @@ __all__ = [
     "is_rational_polynomial",
     "is_rational_univariate",
     "jordan_totient",
+    "carmichael",
+    "liouville",
+    "piltz_tau",
+    "unitary_sigma",
     "kernel",
     "minpoly",
     "number_field",
@@ -170,6 +177,66 @@ def start():
     _GP_INFINITY.update({1: real("+oo"), -1: real("-oo")})
     set_stack(max_size=DEFAULT_STACK_MAX)
     set_precision(DEFAULT_PRECISION)
+    load_user_gp()
+
+
+# The user's own GP functions (D30): every ``*.gp`` in ``~/.config/er2/gp``
+# (``$XDG_CONFIG_HOME/er2/gp``) and in the directories of ``ER2_GP_PATH``
+# (separated by ``os.pathsep``) is read when PARI starts, so programs that
+# never use PARI pay nothing.  Their functions are ``pari.<name>``, with
+# ER2's conversions; they are not stable API (STABILITY.md N1).
+USER_FUNCTIONS = {}  # name -> the .gp file that defines it
+_GP_DEFINITION = re.compile(r"^\s*([A-Za-z]\w*)\s*\([^()]*\)\s*=(?!=)", re.M)
+
+
+def user_gp_directories():
+    """Return the directories ER2 reads GP functions from, in order."""
+    config = os.environ.get("XDG_CONFIG_HOME") or os.path.join(
+        os.path.expanduser("~"), ".config"
+    )
+    directories = [os.path.join(config, "er2", "gp")]
+    extra = os.environ.get("ER2_GP_PATH", "")
+    directories += [d for d in extra.split(os.pathsep) if d]
+    return directories
+
+
+def load_user_gp():
+    """Read the user's ``.gp`` files with PARI's ``read`` (D30).
+
+    Files are read in name order, directory by directory.  A file that
+    PARI cannot read gives a warning naming it, and the others are still
+    read.  Returns ``USER_FUNCTIONS``.
+    """
+    for directory in user_gp_directories():
+        for path in sorted(glob.glob(os.path.join(directory, "*.gp"))):
+            try:
+                PARI.read(path)
+            except PariError as error:
+                warnings.warn(
+                    f"ER2 could not read the GP file {path}: {error}",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
+                continue
+            with open(path, encoding="utf-8", errors="replace") as f:
+                for name in _GP_DEFINITION.findall(f.read()):
+                    USER_FUNCTIONS[name] = path
+    return USER_FUNCTIONS
+
+
+def _user_function(name):
+    """Return ER2's function for the user's GP function ``name``."""
+
+    def function(*args):
+        start()
+        closure = PARI(name)  # an identifier defined by the user's file
+        return from_pari(closure(*[to_pari(a) for a in args]))
+
+    function.__name__ = function.__qualname__ = name
+    function.__doc__ = (
+        f"The user's GP function {name}, from {USER_FUNCTIONS[name]} (D30)."
+    )
+    return function
 
 
 def _gp(name, text):
@@ -913,16 +980,81 @@ def factorial(n):
     return from_pari(_GP_FACTORIAL(int(n)))
 
 
-def dedekind_psi(n):
-    """Dedekind psi: ``n * prod(1 + 1/p)`` over the primes ``p`` of ``n``.
+def _order(k, function):
+    """Return ``k`` as a nonnegative PARI integer, or raise."""
+    k = to_pari(k)
+    if k.type() != "t_INT" or k < 0:
+        raise ValueError(f"{function}() needs a nonnegative integer k")
+    return k
 
-    ``psi`` is not used as a name, because PARI's ``psi`` is the digamma
+
+def _prime_powers(n):
+    """Yield ``(p, e)`` for ``p^e || n`` (PARI's factorization)."""
+    matrix = PARI.factor(n)
+    for i in range(int(PARI.matsize(matrix)[0])):
+        yield matrix[i, 0], matrix[i, 1]
+
+
+def dedekind_psi(n, k=1):
+    """Dedekind psi ``psi_k(n) = n^k * prod(1 + 1/p^k)`` over ``p | n``.
+
+    ``k = 1`` is Dedekind's psi (A001615); ``psi_k = J_2k / J_k``, the
+    generalized psi (A065958, A065959, A065960 for k = 2, 3, 4).  ``psi``
+    is not used as a name, because PARI's ``psi`` is the digamma
     function (``pari.digamma``), as is SciPy's (D5).
     """
-    n = _positive_integer(n, "dedekind_psi")
-    result = n
-    for p in PARI.factor(n)[0]:
-        result = result / p * (p + 1)
+    n, k = _positive_integer(n, "dedekind_psi"), _order(k, "dedekind_psi")
+    result = PARI(1)
+    for p, e in _prime_powers(n):
+        result = result * p ** ((e - 1) * k) * (p**k + 1)
+    return from_pari(result)
+
+
+def piltz_tau(n, k):
+    """Piltz divisor function ``tau_k(n)``, for any integer ``k``.
+
+    For ``k >= 1``, the number of ordered factorizations of ``n`` into
+    ``k`` factors (``tau_2`` is ``numdiv``; A007425, A007426 for k = 3,
+    4).  It is multiplicative, with ``tau_k(p^e) = binomial(e + k - 1, e)``,
+    which also defines it for ``k <= 0``: ``tau_0`` is the indicator of
+    1 and ``tau_-1`` is ``mu`` ("frozen" Piltz functions, A007427,
+    A007428 for k = -2, -3), and ``tau_a * tau_b = tau_(a + b)``
+    (Dirichlet convolution).
+    """
+    n, k = _positive_integer(n, "piltz_tau"), to_pari(k)
+    if k.type() != "t_INT":
+        raise ValueError("piltz_tau() needs an integer k")
+    result = PARI(1)
+    for _, e in _prime_powers(n):
+        result = result * PARI.binomial(e + k - 1, e)
+    return from_pari(result)
+
+
+def liouville(n):
+    """Liouville's ``lambda(n) = (-1)^Omega(n)`` (A008836)."""
+    n = _positive_integer(n, "liouville")
+    return -1 if int(PARI.bigomega(n)) % 2 else 1
+
+
+def carmichael(n):
+    """Carmichael's ``lambda(n)``, the exponent of ``(Z/nZ)^*`` (A002322).
+
+    The lcm of the cyclic factors of PARI's ``znstar(n)``.
+    """
+    n = _positive_integer(n, "carmichael")
+    return from_pari(PARI.lcm(PARI.znstar(n)[1]) if n > 2 else PARI(1))
+
+
+def unitary_sigma(n, k=1):
+    """Unitary divisor sum ``sigma*_k(n) = prod(1 + p^(e k))`` (A034448).
+
+    The sum of the ``k``-th powers of the unitary divisors ``d`` of ``n``
+    (``gcd(d, n/d) = 1``); ``k = 0`` counts them, ``2^omega(n)``.
+    """
+    n, k = _positive_integer(n, "unitary_sigma"), _order(k, "unitary_sigma")
+    result = PARI(1)
+    for p, e in _prime_powers(n):
+        result = result * (1 + p ** (e * k))
     return from_pari(result)
 
 
@@ -933,9 +1065,7 @@ def jordan_totient(n, k):
     is 1.  ``J_1`` is Euler's totient ``phi`` (PARI ``eulerphi``), and
     ``J_2(n) / phi(n)`` is ``dedekind_psi(n)``.
     """
-    n, k = _positive_integer(n, "jordan_totient"), to_pari(k)
-    if k.type() != "t_INT" or k < 0:
-        raise ValueError("jordan_totient() needs a nonnegative integer k")
+    n, k = _positive_integer(n, "jordan_totient"), _order(k, "jordan_totient")
     result = n**k
     for p in PARI.factor(n)[0]:
         power = p**k
@@ -1475,6 +1605,13 @@ class PariNamespace:
         """Return the ER2 function for ``name`` (created on first use)."""
         row = self.__dict__.get("_rows", {}).get(name)
         if row is None:
+            if name.startswith("_"):
+                raise AttributeError(name)
+            start()  # reads the user's GP files (D30)
+            if name in USER_FUNCTIONS:
+                function = _user_function(name)
+                setattr(self, name, function)
+                return function
             raise AttributeError(f"PARI has no ER2 function {name!r}")
         if row["status"] == "wrapper":
             from er2.backends import pari_closures
@@ -1487,7 +1624,9 @@ class PariNamespace:
 
     def __dir__(self):
         """List the available functions."""
-        return sorted({*self._rows, "raw", "set_precision", "set_stack"})
+        return sorted(
+            {*self._rows, *USER_FUNCTIONS, "raw", "set_precision", "set_stack"}
+        )
 
     def __repr__(self):
         """Return a short description."""

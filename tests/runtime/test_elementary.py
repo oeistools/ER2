@@ -1,7 +1,7 @@
-"""TrigFunction: trigonometric expressions in PARI through Euler's formula.
+"""ElementaryFunction: sin, cos, exp... of linear arguments in PARI.
 
 D27 step 1: the type, its arithmetic, the zero test, the linearized
-printed form (D27c), LaTeX, pickling and the ``er2.config.trig_core``
+printed form (D27c), LaTeX, pickling and the ``er2.config.elementary_core``
 switch.  "Same answer" is equality of value with SymPy (D27d): random
 expressions are compared with the same expression built in SymPy, at
 random points with 30 digits.
@@ -18,8 +18,14 @@ import sympy
 from er2 import config, prelude
 from er2.preparser import compile_er2, preparse
 from er2.printing import latex
+from er2.runtime.elementary import (
+    ElementaryFunction,
+    cos,
+    from_sympy,
+    sin,
+    tan,
+)
 from er2.runtime.rational import RationalFunction, symbol
-from er2.runtime.trig import TrigFunction, cos, from_sympy, sin, tan
 
 x, y = symbol("x"), symbol("y")
 X, Y = sympy.symbols("x y")
@@ -32,7 +38,7 @@ def trig_on(monkeypatch):
     D27 needs D26: ``sym t`` must give an ER2 symbol.
     """
     monkeypatch.setattr(config, "rational_core", True)
-    monkeypatch.setattr(config, "trig_core", True)
+    monkeypatch.setattr(config, "elementary_core", True)
 
 
 def same_value(value, expected, points=3):
@@ -50,7 +56,7 @@ def same_value(value, expected, points=3):
 
 
 def test_values_and_their_printed_form():
-    assert isinstance(sin(x), TrigFunction)
+    assert isinstance(sin(x), ElementaryFunction)
     assert str(sin(x)) == "sin(x)" and str(cos(x)) == "cos(x)"
     assert str(sin(x) ** 2) == "1/2 - cos(2*x)/2"
     assert str(tan(x)) == "sin(x)/cos(x)"
@@ -124,7 +130,7 @@ def test_same_value_as_sympy(seed):
 def test_round_trip_through_sympy(seed):
     """``from_sympy`` of the printed form gives the same value back."""
     value, _ = _random_value(random.Random(seed))
-    if isinstance(value, TrigFunction):
+    if isinstance(value, ElementaryFunction):
         assert from_sympy(value._sympy_()) == value
 
 
@@ -149,7 +155,7 @@ def test_mixed_with_numbers_rational_functions_and_sympy():
 
 def test_outside_the_fragment_gives_sympy():
     for value in (sin(x**2), sin(x + 1), cos(x * y), sin(2), tan(sympy.pi)):
-        assert not isinstance(value, TrigFunction)
+        assert not isinstance(value, ElementaryFunction)
     assert sin(x**2) == sympy.sin(X**2)
 
 
@@ -182,15 +188,15 @@ def run(source):
 
 def test_switch_on_in_programs():
     ns = run("sym t\nf = sin(t)^2 + cos(t)^2\ng = sin(t)^2\n")
-    assert ns["f"] == 1 and isinstance(ns["g"], TrigFunction)
+    assert ns["f"] == 1 and isinstance(ns["g"], ElementaryFunction)
 
 
 def test_switch_off_keeps_sympy(monkeypatch):
-    monkeypatch.setattr(config, "trig_core", False)
+    monkeypatch.setattr(config, "elementary_core", False)
     ns = run("sym t\ng = sin(t)^2\n")
     assert ns["sin"] is sympy.sin
     assert isinstance(ns["g"], sympy.Basic)
-    assert not isinstance(sin(x), TrigFunction)
+    assert not isinstance(sin(x), ElementaryFunction)
 
 
 def test_made_inside_a_pari_callback():
@@ -225,7 +231,7 @@ def test_diff_and_subs_match_sympy(seed):
     from er2 import dispatch
 
     value, expr = _random_value(random.Random(seed))
-    if not isinstance(value, TrigFunction):
+    if not isinstance(value, ElementaryFunction):
         return
     assert same_value(dispatch.diff(value, x), sympy.diff(expr, X))
     assert same_value(value.diff(y, 2), sympy.diff(expr, Y, 2))
@@ -238,12 +244,12 @@ def test_diff_and_subs_match_sympy(seed):
 def test_integrate_is_an_antiderivative(seed):
     """D27f: d/dx of the result is the integrand (up to a constant)."""
     from er2 import dispatch
-    from er2.backends import pari_trig
+    from er2.backends import pari_elementary
 
     value, expr = _random_value(random.Random(seed))
-    if not isinstance(value, TrigFunction):
+    if not isinstance(value, ElementaryFunction):
         return
-    result = pari_trig.integrate(value, x)
+    result = pari_elementary.integrate(value, x)
     if result is NotImplemented:
         return
     assert same_value(dispatch.diff(result, x), expr)
@@ -266,17 +272,17 @@ def test_integrate_cases():
 @pytest.mark.parametrize("seed", range(20))
 def test_series_matches_sympy(seed):
     from er2 import dispatch
-    from er2.backends import pari_trig
+    from er2.backends import pari_elementary
 
     rnd = random.Random(seed)
     atoms = [sin(x), cos(2 * x), tan(x), sin(x / 2), x, 1]
     value = rnd.choice(atoms)
     for _ in range(rnd.randint(1, 3)):
         value = value * rnd.choice(atoms) + rnd.choice(atoms)
-    if not isinstance(value, TrigFunction):
+    if not isinstance(value, ElementaryFunction):
         return
     for n in (3, 6):
-        assert pari_trig.series(value, x, 0, n) is not NotImplemented
+        assert pari_elementary.series(value, x, 0, n) is not NotImplemented
         assert dispatch.series(value, x, 0, n) == sympy.series(
             value._sympy_(), X, 0, n
         )
@@ -303,7 +309,7 @@ def test_simplify_and_expand_return_the_value():
 
 
 def test_cot_sec_csc():
-    from er2.runtime.trig import cot, csc, sec
+    from er2.runtime.elementary import cot, csc, sec
 
     assert cot(x) == cos(x) / sin(x) and str(cot(x)) == "cos(x)/sin(x)"
     assert sec(x) * cos(x) == 1 and csc(x) * sin(x) == 1
@@ -324,3 +330,118 @@ def test_inverse_functions_are_sympys():
     )
     assert ns["b"] == 1 / (sympy.Symbol("t") ** 2 + 1)
     assert ns["c"] == sympy.Symbol("t")
+
+
+# -- D28 step 1: exponentials and hyperbolic functions ------------------
+
+from er2.runtime.elementary import (  # noqa: E402
+    cosh,
+    coth,
+    exp,
+    sech,
+    sinh,
+    tanh,
+)
+
+
+def test_exponential_values_and_printed_form():
+    assert isinstance(exp(x), ElementaryFunction)
+    assert str(exp(x)) == "exp(x)" and str(exp(-2 * x)) == "exp(-2*x)"
+    assert str(cosh(x)) == "exp(x)/2 + exp(-x)/2"
+    assert str(sinh(x) ** 2) == "exp(2*x)/4 - 1/2 + exp(-2*x)/4"
+    assert str(exp(-x) * sin(x)) == "exp(-x)*sin(x)"
+    assert str(1 / (1 + exp(x))) == "1/(exp(x) + 1)"
+    assert str(x**2 * exp(x / 2)) == "x^2*exp(x/2)"
+
+
+def test_exponential_identities():
+    assert cosh(x) ** 2 - sinh(x) ** 2 == 1
+    assert exp(x) * exp(-x) == 1 and exp(x) ** 2 == exp(2 * x)
+    assert tanh(2 * x) == 2 * tanh(x) / (1 + tanh(x) ** 2)
+    assert coth(x) * tanh(x) == 1 and sech(x) * cosh(x) == 1
+    assert exp(x) == cosh(x) + sinh(x)
+    assert exp(x) * exp(y) == exp(x + y)
+    assert exp(x / 2) ** 2 == exp(x)
+    # e^x and e^(ix) are independent: nothing collapses
+    assert exp(x) * sin(x) != sin(x)
+
+
+def _random_mixed(rnd):
+    """Return a random value mixing exp/sinh with sin/cos, and SymPy's."""
+    atoms = [
+        (exp(x), sympy.exp(X)),
+        (exp(-x / 2), sympy.exp(-X / 2)),
+        (sinh(x), sympy.sinh(X)),
+        (cosh(2 * x), sympy.cosh(2 * X)),
+        (tanh(y), sympy.tanh(Y)),
+        (sin(x), sympy.sin(X)),
+        (cos(x - y), sympy.cos(X - Y)),
+        (x, X),
+        (Fraction(1, 3), sympy.Rational(1, 3)),
+    ]
+    value, expr = atoms[rnd.randrange(len(atoms))]
+    for _ in range(rnd.randint(1, 4)):
+        a, b = atoms[rnd.randrange(len(atoms))]
+        op = rnd.choice("+-*/^")
+        if op == "+":
+            value, expr = value + a, expr + b
+        elif op == "-":
+            value, expr = value - a, expr - b
+        elif op == "*":
+            value, expr = value * a, expr * b
+        elif op == "/":
+            value, expr = value / (a + 3), expr / (b + 3)
+        else:
+            k = rnd.randint(2, 3)
+            value, expr = value**k, expr**k
+    return value, expr
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_mixed_values_match_sympy(seed):
+    value, expr = _random_mixed(random.Random(seed))
+    assert same_value(value, expr), (value, expr)
+    if isinstance(value, ElementaryFunction):
+        assert from_sympy(value._sympy_()) == value
+
+
+@pytest.mark.filterwarnings("ignore::er2.config.ER2PerformanceWarning")
+@pytest.mark.parametrize("seed", range(30))
+def test_mixed_calculus_matches_sympy(seed):
+    from er2 import dispatch
+    from er2.backends import pari_elementary
+
+    value, expr = _random_mixed(random.Random(seed))
+    if not isinstance(value, ElementaryFunction):
+        return
+    assert same_value(dispatch.diff(value, x), sympy.diff(expr, X))
+    assert same_value(value.subs(x, 2 * y), expr.subs(X, 2 * Y))
+    assert same_value(value.subs(x, 0), expr.subs(X, 0))
+    result = pari_elementary.integrate(value, x)
+    if result is not NotImplemented:
+        assert same_value(dispatch.diff(result, x), expr)
+
+
+def test_exponential_calculus_cases():
+    from er2 import dispatch
+
+    assert dispatch.diff(exp(3 * x), x) == 3 * exp(3 * x)
+    assert str(dispatch.integrate(x * exp(x), x)) == "(x - 1)*exp(x)"
+    f = exp(-x) * sin(x)
+    assert same_value(
+        dispatch.integrate(f, x),
+        sympy.integrate(sympy.exp(-X) * sympy.sin(X), X),
+    )
+    for g, e in (
+        (exp(x), sympy.exp(X)),
+        (tanh(x), sympy.tanh(X)),
+        (exp(x) * cos(x), sympy.exp(X) * sympy.cos(X)),
+    ):
+        assert dispatch.series(g, x, 0, 7) == sympy.series(e, X, 0, 7)
+
+
+def test_exponential_outside_the_fragment():
+    for value in (exp(x + 1), exp(x**2), sinh(x * y), exp(2)):
+        assert not isinstance(value, ElementaryFunction)
+    ns = run("sym t\nf = cosh(t)^2 - sinh(t)^2\ng = exp(t)\n")
+    assert ns["f"] == 1 and isinstance(ns["g"], ElementaryFunction)

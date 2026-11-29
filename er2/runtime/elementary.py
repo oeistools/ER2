@@ -1,25 +1,33 @@
-r"""Trigonometric expressions computed by PARI through Euler's formula (D27).
+r"""Trigonometric and exponential expressions computed by PARI (D27, D28).
 
-With ``z = e^(ix)``, ``sin x = (z - 1/z)/(2i)`` and ``cos x = (z + 1/z)/2``,
-so a rational expression in ``sin``, ``cos`` and ``tan`` of arguments
-*linear* in the symbols, with rational coefficients, is a rational
-function in ``z`` (and the symbols) over Q(i).  A ``TrigFunction`` holds
-that PARI object: arithmetic is PARI's, and the value is always in
-canonical form, so an identity is decided when it is built
-(``sin(x)^2 + cos(x)^2`` is the number ``1``).
+With ``z = e^(ix)`` and ``w = e^x``::
 
-Each symbol ``x`` inside a ``sin``/``cos`` has its PARI variable
-``e^(i*x)``.  A value also records, per symbol, the denominator ``d`` of
-its variable (``z_x = e^(i x/d)``): ``sin(x/2)`` has ``d = 2``, and two
-values with different ``d`` are brought to their lcm before combining.
+    sin x = (z - 1/z)/(2i)     cos x = (z + 1/z)/2
+    exp x = w                  sinh x = (w - 1/w)/2     cosh x = (w + 1/w)/2
 
-The printed form (D27c) is linearized: ``sum a_k cos(k x) + b_k sin(k x)``
-with rational-function coefficients, numerator and denominator
-separately for a quotient (``sin(x)^2`` prints ``1/2 - cos(2*x)/2``).
-"Same answer" (D27d) is equality of value with SymPy.  Anything outside
-the fragment (``sin(x^2)``, ``sin(x + 1)``, ``exp``, a float) gives a
-SymPy expression, as before.  This module is used only with
-``er2.config.trig_core`` on.
+so a rational expression in ``sin``, ``cos``, ``tan``, ``exp``, ``sinh``,
+``cosh``, ``tanh`` (and ``cot``, ``sec``, ``csc``, ``coth``, ``sech``,
+``csch``) of arguments *linear* in the symbols, with rational
+coefficients, is a rational function in the symbols, the ``z`` and the
+``w`` over Q(i).  An ``ElementaryFunction`` holds that PARI object: the
+value is always in canonical form, so an identity is decided when it is
+built (``sin(x)^2 + cos(x)^2`` and ``cosh(x)^2 - sinh(x)^2`` are ``1``).
+``x``, ``e^x`` and ``e^(ix)`` are algebraically independent, so one value
+holds them all (``x^2 e^(-x) sin(3x)``).
+
+Each symbol ``x`` gets the PARI variables ``e^(i*x)`` and ``e^(x)`` when
+used inside a function; a value records, per variable, the denominator
+``d`` it stands for (``e^(i x/d)``, ``e^(x/d)``): ``sin(x/2)`` has
+``d = 2``, and values with different ``d`` are aligned to the lcm.
+
+The printed form is linearized (D27c, D28c): a sum of
+``c * exp(k x) * cos(m x)`` and ``c * exp(k x) * sin(m x)`` with
+rational-function coefficients, numerator and denominator separately for
+a quotient (``sin(x)^2`` is ``1/2 - cos(2*x)/2``, ``cosh(x)`` is
+``exp(x)/2 + exp(-x)/2``).  "Same answer" is equality of value with SymPy
+(D27d, D28d).  Anything outside the fragment (``sin(x^2)``,
+``exp(x + 1)``, ``log``, a float) gives a SymPy expression, as before.
+Used only with ``er2.config.elementary_core`` on.
 """
 
 from __future__ import annotations
@@ -38,17 +46,27 @@ if TYPE_CHECKING:
     from typing import Any
 
 __all__ = [
-    "TrigFunction",
+    "ElementaryFunction",
     "cos",
+    "cosh",
     "cot",
+    "coth",
     "csc",
+    "csch",
+    "exp",
     "from_sympy",
     "sec",
+    "sech",
     "sin",
+    "sinh",
     "tan",
+    "tanh",
 ]
 
-_PREFIX = "e^(i*"  # PARI name of e^(i*x): "e^(i*x)"
+_TRIG = "e^(i*"  # PARI name of e^(i*x): "e^(i*x)"
+_EXP = "e^("  # PARI name of e^x: "e^(x)"
+_TRIG_HEADS = ("sin", "cos", "tan", "cot", "sec", "csc")
+_EXP_HEADS = ("exp", "sinh", "cosh", "tanh", "coth", "sech", "csch")
 _WARNED: set[str] = set()
 # while rebuilding a value from its SymPy form inside a PARI callback,
 # the intermediate values keep their PARI objects for that one use
@@ -60,7 +78,7 @@ def _warn_slow(name, stacklevel=4):
     if name not in _WARNED:
         _WARNED.add(name)
         warnings.warn(
-            f"TrigFunction.{name} runs on the SymPy form, which is "
+            f"ElementaryFunction.{name} runs on the SymPy form, which is "
             "slower; it may become native in a later version",
             ER2PerformanceWarning,
             stacklevel=stacklevel,
@@ -72,29 +90,41 @@ def _backend():
     return rational._backend()
 
 
-def _z(name):
-    """Return the PARI variable ``e^(i*name)``."""
-    return _backend().variable(f"{_PREFIX}{name})")
+def _key(trig, name):
+    """Return the variable name: ``e^(i*x)`` (trig) or ``e^(x)``."""
+    return f"{_TRIG if trig else _EXP}{name})"
 
 
-def _z_names(gen):
-    """Return ``{symbol name: PARI variable}`` of the z variables."""
+def _split(key):
+    """Return ``(trig, symbol name)`` of a variable name."""
+    if key.startswith(_TRIG):
+        return True, key[len(_TRIG) : -1]
+    return False, key[len(_EXP) : -1]
+
+
+def _var(key):
+    """Return the PARI variable called ``key``."""
+    return _backend().variable(key)
+
+
+def _keys(gen):
+    """Return ``{variable name: PARI variable}`` of the e^ variables."""
     found = {}
     for v in _backend().PARI.variables(gen):
         text = str(v)
-        if text.startswith(_PREFIX):
-            found[text[len(_PREFIX) : -1]] = v
+        if text.startswith(_EXP):
+            found[text] = v
     return found
 
 
 def _make(gen, scales):
-    """Return a PARI result as a TrigFunction, RationalFunction or number."""
+    """Return a PARI result as an ElementaryFunction, or rational."""
     gen = _backend().PARI.simplify(gen)
-    present = _z_names(gen)
+    present = _keys(gen)
     if not present:
-        return rational._wrap(gen)  # no sin/cos left: rational
-    value = TrigFunction.__new__(TrigFunction)
-    value._scales = {n: scales[n] for n in present}
+        return rational._wrap(gen)  # no function left: rational
+    value = ElementaryFunction.__new__(ElementaryFunction)
+    value._scales = {k: scales[k] for k in present}
     value._gen, value._sympy = None, None
     if _backend().in_callback() and not _KEEP[0]:
         value._sympy = _to_sympy(gen, value._scales)  # D26c: not kept
@@ -105,25 +135,31 @@ def _make(gen, scales):
 
 def _parts(value):
     """Return ``(gen, scales)`` of an operand, or None if it leaves."""
-    if isinstance(value, TrigFunction):
+    if isinstance(value, ElementaryFunction):
         return value._pari(), value._scales
     g = rational._operand(value)
     return None if g is None else (g, {})
 
 
+def _rescale(gen, key, old, new):
+    """Rewrite ``gen`` from ``e^(x/old)`` to ``e^(x/new)`` (old | new)."""
+    if old == new:
+        return gen
+    v = _var(key)
+    return _backend().PARI.subst(gen, v, v ** (new // old))
+
+
 def _align(a, b):
     """Bring two ``(gen, scales)`` to common denominators."""
     (ga, sa), (gb, sb) = a, b
-    PARI = _backend().PARI  # noqa: N806 (PARI's name)
     scales = dict(sa)
-    for name, d in sb.items():
-        scales[name] = math.lcm(scales.get(name, d), d)
-    for name, d in scales.items():
-        z = _z(name)
-        if name in sa and sa[name] != d:
-            ga = PARI.subst(ga, z, z ** (d // sa[name]))
-        if name in sb and sb[name] != d:
-            gb = PARI.subst(gb, z, z ** (d // sb[name]))
+    for key, d in sb.items():
+        scales[key] = math.lcm(scales.get(key, d), d)
+    for key, d in scales.items():
+        if key in sa:
+            ga = _rescale(ga, key, sa[key], d)
+        if key in sb:
+            gb = _rescale(gb, key, sb[key], d)
     return ga, gb, scales
 
 
@@ -154,14 +190,16 @@ def _binary(name, operation):
     return method
 
 
-class TrigFunction:
-    """A rational expression in sin, cos, tan of linear arguments (D27)."""
+class ElementaryFunction:
+    """A rational expression in sin, cos, exp... of linear arguments."""
 
     __slots__ = ("_gen", "_scales", "_sympy")
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
-        """Refuse direct creation: values come from sin, cos and tan."""
-        raise TypeError("TrigFunction values are built with sin, cos, tan")
+        """Refuse direct creation: values come from sin, cos, exp..."""
+        raise TypeError(
+            "ElementaryFunction values are built with sin, cos, exp..."
+        )
 
     __add__ = _binary("__add__", lambda a, b: a + b)
     __radd__ = _binary("__radd__", lambda a, b: b + a)
@@ -176,7 +214,7 @@ class TrigFunction:
         """Return ``-self``."""
         return _make(-self._pari(), self._scales)
 
-    def __pos__(self) -> TrigFunction:
+    def __pos__(self) -> ElementaryFunction:
         """Return ``self``."""
         return self
 
@@ -195,13 +233,13 @@ class TrigFunction:
 
     def __eq__(self, other: object) -> bool:
         """Compare as functions: the canonical forms are equal."""
-        if isinstance(other, TrigFunction):
+        if isinstance(other, ElementaryFunction):
             ga, gb, _ = _align(
                 (self._pari(), self._scales), (other._pari(), other._scales)
             )
             return bool(ga == gb)
         if _parts(other) is not None:
-            return False  # a rational value or a number has no sin/cos
+            return False  # a rational value or a number has no function
         if _leaves(other):
             return self._sympy_() == other
         return NotImplemented
@@ -211,7 +249,7 @@ class TrigFunction:
         return hash(self._sympy_())
 
     def __bool__(self) -> bool:
-        """Return True: zero is the number 0, never a TrigFunction."""
+        """Return True: zero is the number 0, never this type."""
         return True
 
     def _pari(self) -> Any:
@@ -224,17 +262,14 @@ class TrigFunction:
         finally:
             _KEEP[0] = saved
         gen = rebuilt._gen
-        for name, d in rebuilt._scales.items():  # back to this value's
-            if d != self._scales[name]:
-                z = _z(name)
-                step = self._scales[name] // d
-                gen = _backend().PARI.subst(gen, z, z**step)
+        for key, d in rebuilt._scales.items():  # back to this value's
+            gen = _rescale(gen, key, d, self._scales[key])
         if not _backend().in_callback():
             self._gen = gen
         return gen
 
     def _sympy_(self) -> Any:
-        """Return the SymPy form, linearized (D27c); built once."""
+        """Return the SymPy form, linearized (D27c, D28c); built once."""
         if self._sympy is None:
             self._sympy = _to_sympy(self._gen, self._scales)
         return self._sympy
@@ -242,11 +277,11 @@ class TrigFunction:
     # -- SymPy's methods, native (D27 step 2) ---------------------------
 
     def _native(self, name, *args, **kwargs):
-        """Run ``pari_trig.<name>``; SymPy's method if it declines."""
-        from er2.backends import pari_trig
+        """Run ``pari_elementary.<name>``; SymPy's method if it declines."""
+        from er2.backends import pari_elementary
 
         if not kwargs:
-            result = getattr(pari_trig, name)(self, *args)
+            result = getattr(pari_elementary, name)(self, *args)
             if result is not NotImplemented:
                 return result
         _warn_slow(name)
@@ -304,11 +339,11 @@ class TrigFunction:
         """Render as math in Jupyter and Quarto."""
         return latex(self)._repr_latex_()
 
-    def __copy__(self) -> TrigFunction:
+    def __copy__(self) -> ElementaryFunction:
         """Return ``self``: values are immutable."""
         return self
 
-    def __deepcopy__(self, memo: Any) -> TrigFunction:
+    def __deepcopy__(self, memo: Any) -> ElementaryFunction:
         """Return ``self``: values are immutable."""
         return self
 
@@ -317,19 +352,19 @@ class TrigFunction:
         return (from_sympy, (self._sympy_(),))
 
 
-# -- building: sin, cos, tan ------------------------------------------
+# -- building: sin, cos, exp, sinh... ---------------------------------
 
 
 def _linear(arg):
     """Return ``{name: coefficient}`` if ``arg`` is linear, else None.
 
     Linear means ``c_1 x_1 + ... + c_n x_n`` with rational ``c_j``: no
-    constant term (D27e), no products or powers of symbols.
+    constant term (D27e, D28e), no products or powers of symbols.
     """
     if not isinstance(arg, rational.RationalFunction):
         return None
     PARI = _backend().PARI  # noqa: N806 (PARI's name)
-    g = arg._pari()
+    g = arg._pari() + 0
     if str(g.type()) != "t_POL":
         return None
     coefficients, rest = {}, g
@@ -346,76 +381,83 @@ def _linear(arg):
     return coefficients
 
 
-def _exponential(coefficients):
-    """Return ``e^(i*arg)`` as ``(gen, scales)`` for a linear argument."""
+def _exponential(coefficients, trig):
+    """Return ``e^(i*arg)`` (trig) or ``e^arg`` as ``(gen, scales)``."""
     gen, scales = _backend().PARI(1), {}
     for name, c in coefficients.items():
-        scales[name] = c.denominator
-        gen = gen * _z(name) ** c.numerator
+        key = _key(trig, name)
+        scales[key] = c.denominator
+        gen = gen * _var(key) ** c.numerator
     return gen, scales
 
 
 def _head(name, arg):
-    """Return ``name(arg)``: a TrigFunction in the fragment, else SymPy."""
+    """Return ``name(arg)``: an ElementaryFunction in the fragment."""
     from er2 import config
 
     sympy = _lazy.sympy()
-    coefficients = _linear(arg) if config.trig_core else None
+    coefficients = _linear(arg) if config.elementary_core else None
     if coefficients is None:
-        if isinstance(arg, (rational.RationalFunction, TrigFunction)):
+        if isinstance(arg, (rational.RationalFunction, ElementaryFunction)):
             arg = arg._sympy_()
         return getattr(sympy, name)(arg)
-    e, scales = _exponential(coefficients)
-    i = _backend().PARI("I")
-    sine, cosine = (e - 1 / e) / (2 * i), (e + 1 / e) / 2
+    trig = name in _TRIG_HEADS
+    e, scales = _exponential(coefficients, trig)
+    if trig:
+        i = _backend().PARI("I")
+        odd, even = (e - 1 / e) / (2 * i), (e + 1 / e) / 2
+    else:
+        odd, even = (e - 1 / e) / 2, (e + 1 / e) / 2
     gen = {
-        "sin": lambda: sine,
-        "cos": lambda: cosine,
-        "tan": lambda: sine / cosine,
-        "cot": lambda: cosine / sine,
-        "sec": lambda: 1 / cosine,
-        "csc": lambda: 1 / sine,
-    }[name]()
+        "sin": odd,
+        "cos": even,
+        "tan": odd / even,
+        "cot": even / odd,
+        "sec": 1 / even,
+        "csc": 1 / odd,
+        "exp": e,
+        "sinh": odd,
+        "cosh": even,
+        "tanh": odd / even,
+        "coth": even / odd,
+        "sech": 1 / even,
+        "csch": 1 / odd,
+    }[name]
     return _make(gen, scales)
 
 
-def sin(arg: Any) -> Any:
-    """Return ``sin(arg)``: a TrigFunction for a linear argument (D27)."""
-    return _head("sin", arg)
+def _function(name, doc):
+    """Build the public function ``name`` (a thin call of ``_head``)."""
+
+    def function(arg: Any) -> Any:
+        return _head(name, arg)
+
+    function.__name__ = function.__qualname__ = name
+    function.__doc__ = doc
+    return function
 
 
-def cos(arg: Any) -> Any:
-    """Return ``cos(arg)``: a TrigFunction for a linear argument (D27)."""
-    return _head("cos", arg)
-
-
-def tan(arg: Any) -> Any:
-    """Return ``tan(arg)``: a TrigFunction for a linear argument (D27)."""
-    return _head("tan", arg)
-
-
-def cot(arg: Any) -> Any:
-    """Return ``cot(arg) = cos/sin``: a TrigFunction when linear (D27)."""
-    return _head("cot", arg)
-
-
-def sec(arg: Any) -> Any:
-    """Return ``sec(arg) = 1/cos``: a TrigFunction when linear (D27)."""
-    return _head("sec", arg)
-
-
-def csc(arg: Any) -> Any:
-    """Return ``csc(arg) = 1/sin``: a TrigFunction when linear (D27)."""
-    return _head("csc", arg)
+sin = _function("sin", "Return ``sin(arg)``; linear argument: PARI (D27).")
+cos = _function("cos", "Return ``cos(arg)``; linear argument: PARI (D27).")
+tan = _function("tan", "Return ``tan(arg)``; linear argument: PARI (D27).")
+cot = _function("cot", "Return ``cot(arg) = cos/sin`` (D27).")
+sec = _function("sec", "Return ``sec(arg) = 1/cos`` (D27).")
+csc = _function("csc", "Return ``csc(arg) = 1/sin`` (D27).")
+exp = _function("exp", "Return ``exp(arg)``; linear argument: PARI (D28).")
+sinh = _function("sinh", "Return ``sinh(arg)``; linear argument: PARI.")
+cosh = _function("cosh", "Return ``cosh(arg)``; linear argument: PARI.")
+tanh = _function("tanh", "Return ``tanh(arg)``; linear argument: PARI.")
+coth = _function("coth", "Return ``coth(arg) = cosh/sinh`` (D28).")
+sech = _function("sech", "Return ``sech(arg) = 1/cosh`` (D28).")
+csch = _function("csch", "Return ``csch(arg) = 1/sinh`` (D28).")
 
 
 def from_sympy(expr: Any) -> Any:
     """Rebuild a value of the fragment from a SymPy expression.
 
-    Symbols, rational numbers, ``+``, ``*``, integer powers and
-    ``sin``/``cos``/``tan``/``cot``/``sec``/``csc`` of linear arguments;
-    anything else raises TypeError.  Used by pickling and by values made
-    inside a PARI callback.
+    Symbols, rational numbers, ``+``, ``*``, integer powers and the
+    functions of this module of linear arguments; anything else raises
+    TypeError.  Used by pickling and by values made in a PARI callback.
     """
     sympy = _lazy.sympy()
     if isinstance(expr, sympy.Symbol):
@@ -436,30 +478,30 @@ def from_sympy(expr: Any) -> Any:
         return result
     if isinstance(expr, sympy.Pow) and expr.exp.is_Integer:
         return from_sympy(expr.base) ** int(expr.exp)
-    if isinstance(expr, sympy.Function):
+    if isinstance(expr, sympy.Function) or isinstance(expr, sympy.exp):
         name = type(expr).__name__
-        if name in ("sin", "cos", "tan", "cot", "sec", "csc"):
+        if name in _TRIG_HEADS + _EXP_HEADS:
             arg = from_sympy(expr.args[0])
             if _linear(arg) is not None:
                 from er2 import config
 
-                saved, config.trig_core = config.trig_core, True
+                saved, config.elementary_core = config.elementary_core, True
                 try:
                     return _head(name, arg)
                 finally:
-                    config.trig_core = saved
-    raise TypeError(f"not in the trigonometric fragment: {expr}")
+                    config.elementary_core = saved
+    raise TypeError(f"not in the elementary fragment: {expr}")
 
 
-# -- printing: the linearized form (D27c) -----------------------------
+# -- printing: the linearized form (D27c, D28c) -----------------------
 
 
-def _terms(poly, zvars):
-    """Return ``{exponents: coefficient}`` of a polynomial in ``zvars``."""
-    if not zvars:
+def _terms(poly, variables):
+    """Return ``{exponents: coefficient}`` of a polynomial in ``variables``."""
+    if not variables:
         return {(): poly}
     PARI = _backend().PARI  # noqa: N806 (PARI's name)
-    v, rest = zvars[0], zvars[1:]
+    v, rest = variables[0], variables[1:]
     out = {}
     if poly == 0:
         return out
@@ -480,72 +522,99 @@ def _scalar_lead(g):
 
 
 def _to_sympy(gen, scales):
-    """Return ``gen`` as ``sum a_k cos(k.x) + b_k sin(k.x)`` (per part)."""
+    """Return ``gen`` linearized: ``c exp(k.x) cos(m.x)`` and ``sin``.
+
+    The exponents of the ``z`` (trigonometric) variables are centred so
+    that the denominator is real up to a constant factor, which is then
+    divided out; those of the ``w`` (exponential) variables are shifted
+    so that the denominator's lowest power is ``e^0``.  Each pair
+    ``z^m, z^-m`` with the same ``w`` part becomes ``cos`` and ``sin``.
+    """
     sympy = _lazy.sympy()
     PARI = _backend().PARI  # noqa: N806 (PARI's name)
     from er2.backends import pari_rational
 
     i = PARI("I")
-    names = sorted(_z_names(gen))
-    zvars = [_z(n) for n in names]
-    numerator, denominator = pari_rational.numerator_denominator(gen)
-    num, den = _terms(numerator, zvars), _terms(denominator, zvars)
-    # centre the denominator: D * z^-s is real up to a constant factor
-    centre = tuple(
+    keys = sorted(_keys(gen), key=lambda k: (not _split(k)[0], k))
+    ntrig = sum(1 for k in keys if _split(k)[0])
+    variables = [_var(k) for k in keys]
+    numerator, denominator = pari_rational.numerator_denominator(gen + 0)
+    num = _terms(numerator, variables)
+    den = _terms(denominator, variables)
+    shift = tuple(
         Fraction(min(k[j] for k in den) + max(k[j] for k in den), 2)
-        for j in range(len(names))
+        if j < ntrig
+        else Fraction(min(k[j] for k in den))
+        for j in range(len(keys))
     )
 
-    def shift(terms):
+    def shifted(terms):
         return {
-            tuple(Fraction(k[j]) - centre[j] for j in range(len(k))): c
+            tuple(Fraction(k[j]) - shift[j] for j in range(len(k))): c
             for k, c in terms.items()
         }
 
-    num, den = shift(num), shift(den)
+    num, den = shifted(num), shifted(den)
+
+    def mirror(k):
+        return tuple(-e if j < ntrig else e for j, e in enumerate(k))
+
     top = max(den)
-    mirror = tuple(-e for e in top)
-    u = PARI.simplify(den[top] / PARI.conj(den[mirror]))
+    u = PARI.simplify(den[top] / PARI.conj(den[mirror(top)]))
     factor = i if u == -1 else 1 + u
     num = {k: c / factor for k, c in num.items()}
     den = {k: c / factor for k, c in den.items()}
-    num_lin, den_lin = _linearize(num), _linearize(den)
+    num_lin, den_lin = _linearize(num, ntrig), _linearize(den, ntrig)
     lead = den_lin[max(den_lin)]
     scalar = _scalar_lead(lead[0] if lead[0] != 0 else lead[1])
-    symbols = [sympy.Symbol(n) for n in names]
+    symbols = [sympy.Symbol(_split(k)[1]) for k in keys]
+
+    def angle(exponents, part):
+        return sympy.Add(
+            *[
+                sympy.Rational(e.numerator, e.denominator * scales[k]) * s
+                for (j, e), k, s in zip(
+                    enumerate(exponents), keys, symbols, strict=True
+                )
+                if (j < ntrig) == part
+            ]
+        )
 
     def build(lin):
         out = []
         for k, (a, b) in lin.items():
             a, b = _coefficient(a / scalar), _coefficient(b / scalar)
-            if not any(k):
-                out.append(a)
-                continue
-            angle = sympy.Add(
-                *[
-                    sympy.Rational(e.numerator, e.denominator * scales[n]) * s
-                    for e, n, s in zip(k, names, symbols, strict=True)
-                ]
-            )
-            out.append(a * sympy.cos(angle) + b * sympy.sin(angle))
+            growth = sympy.exp(angle(k, False))
+            turn = angle(k, True)
+            if turn == 0:
+                out.append(a * growth)
+            else:
+                # one term per head (D28c): exp(x)*sin(x) + exp(x)*cos(x)
+                out.append(a * growth * sympy.cos(turn))
+                out.append(b * growth * sympy.sin(turn))
         return sympy.Add(*out)
 
-    top_den = build(den_lin)
-    return build(num_lin) if top_den == 1 else build(num_lin) / top_den
+    bottom = build(den_lin)
+    return build(num_lin) if bottom == 1 else build(num_lin) / bottom
 
 
-def _linearize(terms):
-    """Return ``{k: (a, b)}``: ``c_k z^k + c_-k z^-k = a cos + b sin``."""
+def _linearize(terms, ntrig):
+    """Return ``{k: (a, b)}``: ``c_m z^m + c_-m z^-m = a cos + b sin``.
+
+    Only the first ``ntrig`` exponents (the ``z`` variables) pair up;
+    the ``w`` exponents are part of the key as they are.
+    """
     i = _backend().PARI("I")
     out = {}
     for k in terms:
-        first = next((e for e in k if e != 0), 0)
-        rep = k if first >= 0 else tuple(-e for e in k)
+        z = k[:ntrig]
+        first = next((e for e in z if e != 0), 0)
+        rep = k if first >= 0 else (*(-e for e in z), *k[ntrig:])
         if rep in out:
             continue
-        plus = terms.get(rep, 0)
-        minus = terms.get(tuple(-e for e in rep), 0)
-        if not any(rep):
+        mirror = (*(-e for e in rep[:ntrig]), *rep[ntrig:])
+        plus, minus = terms.get(rep, 0), terms.get(mirror, 0)
+        if not any(rep[:ntrig]):
             out[rep] = (plus, 0)
         else:
             out[rep] = (plus + minus, i * (plus - minus))

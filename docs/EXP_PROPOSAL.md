@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | **Accepted** by the maintainer on 2026-11-29, all five as proposed: D28a (1), D28b (1) one type `ElementaryFunction` (the rename of `TrigFunction`), D28c (1) exponential form, D28d as D27, D28e (1) constants out of scope. Steps of §5 not started |
+| Status | **Accepted** by the maintainer on 2026-11-29, all five as proposed: D28a (1), D28b (1) one type `ElementaryFunction` (the rename of `TrigFunction`), D28c (1) exponential form, D28d as D27, D28e (1) constants out of scope. **Steps 1–3 done** (2026-11-29): `er2/runtime/elementary.py` (renamed from `trig.py`), `er2/backends/pari_elementary.py`, `tests/runtime/test_elementary.py`; LANGUAGE.md §6.2 R6; on by default with D27's switch, now `elementary_core` |
 | Follows | D27 (trigonometric expressions through Euler's formula), [TRIG_PROPOSAL.md](TRIG_PROPOSAL.md) |
 | Measurements | `uv run python tools/exp_costs.py` (PARI 2.17.2, cypari2 2.2.4, SymPy 1.14.0) |
 

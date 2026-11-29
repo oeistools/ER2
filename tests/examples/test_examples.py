@@ -6,7 +6,7 @@ programs of ``examples/ten/`` ("Ten programs in ER2") have theirs in
 ``tests/examples/ten/``.
 
 The outputs are those of ER2 as it ships, so the programs run without
-``ER2_RATIONAL_CORE`` and ``ER2_TRIG_CORE`` even when the suite runs
+``ER2_RATIONAL_CORE`` and ``ER2_ELEMENTARY_CORE`` even when the suite runs
 with a switch off (``(t + u)^2`` prints expanded only with D26 on).
 """
 
@@ -49,7 +49,7 @@ def test_golden_output(program):
         env={
             k: v
             for k, v in os.environ.items()
-            if k not in ("ER2_RATIONAL_CORE", "ER2_TRIG_CORE")
+            if k not in ("ER2_RATIONAL_CORE", "ER2_ELEMENTARY_CORE")
         },
     )
     assert result.returncode == 0, result.stderr

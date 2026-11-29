@@ -20,7 +20,7 @@ The name honors the Hungarian mathematician **Paul Erdős**: in Spanish, "Erdős
   maintainer does that; it is irreversible. **Never push a `v*` tag** either: it starts
   `.github/workflows/release.yml`, which uploads once the `pypi` environment is approved.
 - PARI → ER2 function names: [docs/PARI_FUNCTIONS.md](docs/PARI_FUNCTIONS.md)
-- Technical design and decisions (D1–D15): [ARCHITECTURE.md](ARCHITECTURE.md) — **read before implementing**.
+- Technical design and decisions (D1–D28): [ARCHITECTURE.md](ARCHITECTURE.md) — **read before implementing**.
 - Releases and versioning policy: [CHANGELOG.md](CHANGELOG.md). Contributor rules: [CONTRIBUTING.md](CONTRIBUTING.md).
 - Status: **0.8.0** is tagged and a GitHub release (2026-11-27, with the wheel and sdist), not on PyPI (the user decided not to upload for now; the tag's Release run waits at the `pypi` approval; it is under **[0.8.0]** in the changelog). **0.7.0** is on PyPI (published 2026-09-26 by the trusted-publisher workflow); M1–M7 done (M3 was the MVP), plus `er2.oeis`. **M5 (0.5, algebra) is
   complete**, acceptance included: linear algebra with `Matrix`, finite fields with `GF`,
@@ -40,7 +40,7 @@ The name honors the Hungarian mathematician **Paul Erdős**: in Spanish, "Erdős
   **M8 (1.0) is in progress**: 0.7.0 is published (it consolidates M5–M7, which had piled up
   unreleased since 0.4.2), `docs/STABILITY.md` is written and enforced, and the documentation
   site is in `site/`. The `pypi` environment has a required reviewer. What is left is 1.0,
-  which freezes the syntax and the public API once 0.7.0 has had real users (PLAN.md, M8). The site is live at <https://oeistools.github.io/ER2/> (verified 2026-09-22). D1–D21 are all resolved, and the changes are under
+  which freezes the syntax and the public API once 0.7.0 has had real users (PLAN.md, M8). The site is live at <https://oeistools.github.io/ER2/> (verified 2026-09-22). D1–D28 are all resolved (D25–D28, 2026-11-29: the symbolic core on PARI, unreleased, on by default; `er2.config`), and the changes are under
   **[0.7.0]** and **[0.8.0]** in [CHANGELOG.md](CHANGELOG.md).
 
 ## Guiding principle
@@ -89,13 +89,18 @@ In practice:
 - **Same answer from both backends**: when PARI and SymPy can both do a job, the PARI route must
   return what SymPy returns (M4 `factor`, M5 linear algebra and `factor(f, modulus=p)`), and a
   test compares them on random input. Where a convention had to be chosen, ARCHITECTURE §3.4
-  records it. **One deliberate exception, D21**: `expand` of a *quotient* of power series, where
-  SymPy's `expand` does not answer at all and PARI's result matches `sympy.series` instead. An
+  records it. **Two deliberate exceptions**: D21, `expand` of a *quotient* of power series, where
+  SymPy's `expand` does not answer at all and PARI's result matches `sympy.series` instead; and
+  D27f, `integrate` of an `ElementaryFunction`, which may differ from SymPy's antiderivative by a
+  constant. For `ElementaryFunction` values "the same answer" is equality of value (D27d). An
   exception needs the user's decision and a test pinning the premise, never a silent divergence.
-- **No PARI object outlives the call that made it** (M4): ER2 types store plain Python data, as
+- **No PARI object outlives the call that made it** (M4), with one exception: the symbolic
+  values `RationalFunction` and `ElementaryFunction` hold a live PARI object (D26c, D27b), which
+  survives `set_stack`; copy it to the stack (`+ 0`) before PARI takes it apart. Other ER2 types
+  store plain Python data, as
   `FiniteFieldElement` does with its coefficients.
 - **LaTeX is a hard requirement** (ARCHITECTURE §3.6): every new mathematical type must support `latex()` and define `_repr_latex_` by calling it, and must have a golden LaTeX test. Never use PARI's `Strtex`.
-- When a task touches an open decision (D1–D15, all resolved so far) or needs a new convention, propose a resolution to the user and record it in ARCHITECTURE.md §6 — do not decide silently.
+- When a task touches an open decision (D1–D28, all resolved so far) or needs a new convention, propose a resolution to the user and record it in ARCHITECTURE.md §6 — do not decide silently.
 - Useful precedent for design questions: the SageMath preparser (`^`, `Integer`, `^^` for XOR).
 
 ## Environment

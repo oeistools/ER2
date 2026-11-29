@@ -882,7 +882,7 @@ RATIONAL = {
     "discriminant": "discriminant",
     "factor": "factor",
 }
-# ER2 trigonometric values (D27, step 2): the same, with ``pari_trig``
+# ER2 trigonometric values (D27, step 2): the same, with ``pari_elementary``
 TRIG = {
     "expand": "unchanged",
     "cancel": "unchanged",
@@ -894,14 +894,14 @@ TRIG = {
 # the routed functions whose options PARI's version handles itself
 _RATIONAL_OPTIONS = {"series"}
 _RATIONAL_MODULE = "er2.runtime.rational"
-_TRIG_MODULE = "er2.runtime.trig"
+_ELEMENTARY_MODULE = "er2.runtime.elementary"
 
 
 def _er2_types():
     """Return the ER2 symbolic types loaded so far (D26, D27)."""
     kinds = (sys.modules[_RATIONAL_MODULE].RationalFunction,)
-    trig = sys.modules.get(_TRIG_MODULE)
-    return kinds if trig is None else (*kinds, trig.TrigFunction)
+    trig = sys.modules.get(_ELEMENTARY_MODULE)
+    return kinds if trig is None else (*kinds, trig.ElementaryFunction)
 
 
 def _to_sympy(value):
@@ -917,16 +917,16 @@ def _pari_route(name, args, kwargs):
     """Return the PARI result for an ER2 call, or NotImplemented."""
     if kwargs and name not in _RATIONAL_OPTIONS:
         return NotImplemented
-    trig = sys.modules.get(_TRIG_MODULE)
+    trig = sys.modules.get(_ELEMENTARY_MODULE)
     if trig is not None and any(
-        isinstance(a, trig.TrigFunction) for a in args
+        isinstance(a, trig.ElementaryFunction) for a in args
     ):
-        from er2.backends import pari_trig
+        from er2.backends import pari_elementary
 
         target = TRIG.get(name)
-        if target is None or not all(map(pari_trig.accepts, args)):
+        if target is None or not all(map(pari_elementary.accepts, args)):
             return NotImplemented
-        return getattr(pari_trig, target)(*args, **kwargs)
+        return getattr(pari_elementary, target)(*args, **kwargs)
     target = RATIONAL.get(name)
     if target is None:
         return NotImplemented

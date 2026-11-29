@@ -29,9 +29,12 @@ It is named after the Hungarian mathematician **Paul Erdős**. In Spanish, "Erd�
 
 - **Write mathematics as mathematics.** `x^2` is a power, `1/3` is exactly one third, and
   `sym x` declares a symbol. There are no imports and no `Rational(1, 3)`.
-- **Two engines, one language.** ER2 sends each computation to the right backend: SymPy for
-  symbolic algebra and PARI/GP, one of the fastest number theory systems, for integers, primes
-  and modular arithmetic.
+- **Two engines, one language.** ER2 sends each computation to the right backend. PARI/GP, one of
+  the fastest number theory systems, computes integers, primes and modular arithmetic, and also
+  the algebra of symbols: polynomials, rational functions and `sin`, `cos`, `exp`… of linear
+  arguments live in PARI in canonical form (`sin(x)^2 + cos(x)^2` is `1` as soon as it is
+  written), tens to thousands of times faster than SymPy. SymPy covers the rest of calculus and
+  simplification.
 - **It is still Python.** All Python syntax works, every library imports as usual, and ER2 runs in
   Jupyter and Quarto with LaTeX output.
 
@@ -207,12 +210,13 @@ ER2 does not introduce a new interpreter. It has three parts:
                                     ER2 runtime (types, printing, dispatch)
                                           │                 │
                                         SymPy          cypari2 → PARI
-                                    (symbolic math)   (number theory)
+                                 (general calculus)   (number theory, polynomials,
+                                                       rational and elementary functions)
 ```
 
 1. **Preparser.** A token-level, source-to-source translation from `.er2` to Python.
 2. **Runtime.** The `er2` package provides the mathematical types and the functions (`factor`, `diff`, `phi`, …).
-3. **Backends.** [SymPy](https://www.sympy.org/) handles symbolic computation, and PARI is accessed through [cypari2](https://github.com/sagemath/cypari2). ER2 chooses the backend automatically, so `factor` works on both polynomials and integers.
+3. **Backends.** PARI, through [cypari2](https://github.com/sagemath/cypari2), computes number theory and the symbolic values ER2 keeps in canonical form (rational functions, and `sin`, `cos`, `exp`… of linear arguments); [SymPy](https://www.sympy.org/) handles the rest of symbolic computation. ER2 chooses the backend automatically and both give the same answer, so `factor` works on both polynomials and integers.
 
 ## Status and roadmap
 
@@ -236,6 +240,7 @@ stability policy. What remains is 1.0 itself, which freezes the syntax and the p
 | 0.6 | Series: power, Dirichlet, Euler products | ✅ |
 | 0.7 | The language specification, `docs/LANGUAGE.md`; first PyPI release | ✅ |
 | 0.8 | Speed: integers are plain `int`, PARI loads on demand, faster rationals and matrices; better REPL and errors | ✅ |
+| 0.9 | Symbolic core on PARI: rational functions, `sin`/`cos`/`exp`… of linear arguments in canonical form, `solve` and linear systems (D25–D28) | done, unreleased |
 | 1.0 | Frozen syntax and public API (documentation site and stability policy done) | in progress |
 
 Beyond the table, every PARI function is available as `pari.<name>`, and PARI's sums and integrals

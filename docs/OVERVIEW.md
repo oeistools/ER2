@@ -1,7 +1,7 @@
 # ER2 in two pages: an overview for contributors
 
 What happens to an ER2 program, which module does what, and where a change goes. The reasons
-behind each design choice, and every decision D1–D24, are in
+behind each design choice, and every decision D1–D28, are in
 [ARCHITECTURE.md](../ARCHITECTURE.md); the language itself is specified in
 [LANGUAGE.md](LANGUAGE.md).
 
@@ -34,7 +34,8 @@ flowchart LR
    and converts the result with `from_pari`; `er2.backends.sympy_backend` does the same with
    SymPy. Conversions happen only there, and the user never receives a raw PARI object.
 5. **Values and output.** Results are ER2 values (`int`, `Rational`, `Mod`, finite field
-   elements, number fields, SymPy expressions and matrices) printed as mathematics by
+   elements, number fields, `RationalFunction` and `ElementaryFunction` values held by PARI in
+   canonical form (D26–D28), SymPy expressions and matrices) printed as mathematics by
    `er2.printing` (`x^2 + 1`, `2^3 * 3^2 * 5`); every type has a LaTeX form.
 
 ## Where each thing lives
@@ -49,8 +50,11 @@ flowchart LR
 | `er2/dispatch.py` | the public functions and the backend table |
 | `er2/backends/pari_backend.py` | PARI: conversions, the generated `pari.<name>` functions, `start()` (D24) |
 | `er2/backends/pari_closures.py` | PARI functions that take a GP expression, called with Python functions |
+| `er2/backends/pari_rational.py` | PARI for `RationalFunction` values: `factor`, `gcd`, `solve`, `series`… (D26) |
+| `er2/backends/pari_elementary.py` | PARI for `ElementaryFunction` values: `diff`, `integrate`, `series`, `subs` (D27, D28) |
 | `er2/backends/sympy_backend.py` | SymPy: the symbolic implementations |
-| `er2/runtime/` | ER2's own types: `numbers` (`Rational`, `exact_div`, `exact_pow`), `modular` (`Mod`), `finite_field`, `number_field`, `factorization`, `qfb`, `dirichlet` |
+| `er2/runtime/` | ER2's own types: `numbers` (`Rational`, `exact_div`, `exact_pow`), `modular` (`Mod`), `finite_field`, `number_field`, `factorization`, `qfb`, `dirichlet`, `rational` (`RationalFunction`, `Symbol`, D26), `elementary` (`ElementaryFunction`: `sin`, `cos`, `exp`… in PARI, D27, D28) |
+| `er2/config.py` | the switches `rational_core` and `elementary_core` (on by default; `ER2_RATIONAL_CORE=0`, `ER2_ELEMENTARY_CORE=0`) |
 | `er2/printing.py` | `x^2` output and `latex()` |
 | `er2/_lazy.py` | importing SymPy only when needed |
 | `er2/oeis.py` | the OEIS, through the optional `oeis-tools` |
@@ -64,8 +68,9 @@ flowchart LR
   case first, SymPy's as the fallback, and a test that compares the two on random input.
 - **A new public name**: a golden LaTeX sample in `tests/test_latex_coverage.py` and its name in
   `PRELUDE_NAMES` of `tests/test_stability.py`, which is the public API.
-- **A new type**: plain Python data inside (no PARI object outlives the call that made it), a
-  `latex()` form and `_repr_latex_`.
+- **A new type**: plain Python data inside (no PARI object outlives the call that made it; the
+  one exception is the symbolic values of D26c, which survive `set_stack`), a `latex()` form and
+  `_repr_latex_`.
 - **Syntax**: only with the maintainer's agreement, in the §3 table of `docs/LANGUAGE.md`, and as a
   token transformation.
 - **A speed change**: measured before and after with `make bench-compare`, then

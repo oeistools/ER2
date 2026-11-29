@@ -163,6 +163,42 @@ K.factor(3)                          # 3 splits into two primes
 (ARCHITECTURE.md §6, D16). A class number is only as good as the GRH unless you ask for
 `certify=True`.
 
+## Symbolic core and more (0.9)
+
+Values built from symbols live in PARI, in canonical form: identities hold as soon as they are
+written, and algebra and calculus run tens to thousands of times faster than SymPy, with SymPy's
+answers ([docs/LANGUAGE.md](https://github.com/oeistools/ER2/blob/main/docs/LANGUAGE.md) §6.2).
+
+```python
+sym x, n
+
+(x + 1)^2                        # x^2 + 2*x + 1
+sin(x)^2 + cos(x)^2              # 1, decided when built
+sin(x)^2                         # 1/2 - cos(2*x)/2
+diff(tan(x), x)                  # 2/(cos(2*x) + 1)
+integrate(x*exp(x), x)           # (x - 1)*exp(x)
+series(tan(x), x, 0, 6)          # x + x^3/3 + 2*x^5/15 + O(x^6)
+
+interpolate([1, 4, 9], x)        # x^2
+summation(x^3, (x, 1, n))        # n^4/4 + n^3/2 + n^2/4
+nroots(x^2 - 2, n=5)             # [-1.4142, 1.4142]
+factor(x^4 - 10*x^2 + 1, extension=sqrt(2))
+                                 # (x^2 - 2*sqrt(2)*x - 1)*(x^2 + 2*sqrt(2)*x - 1)
+
+E = EllipticCurve(-1, 1)         # y^2 = x^3 - x + 1
+E.conductor(), E.rank()          # 92, 1
+E.reduce(7).order(), E.ap(7)     # 12, -4
+EllipticCurve(0, 1).torsion_points()
+                                 # [O, (-1, 0), (0, 1), (0, -1), (2, 3), (2, -3)]
+
+piltz_tau(12, 3), dedekind_psi(10, 2), carmichael(15)   # 18, 130, 4
+
+@multiplicative                  # your own arithmetic function, from p^e
+def psi2(p, e):
+    return p^(2*e - 2) * (p^2 + 1)
+psi2(10)                         # 130
+```
+
 ## Python compatibility
 
 ER2 is a superset of Python and follows the same model as SageMath:
@@ -186,6 +222,10 @@ ER2 runs in notebooks and in Quarto documents:
 
 - **ER2 kernel**: run `er2 kernel install`, then pick "ER2" in Jupyter. In Quarto, set `jupyter: er2` in the front matter. If Quarto or your editor reports `Jupyter kernel 'er2' not found`, it is only looking inside the project's virtual environment: run `er2 kernel install --sys-prefix` as well. In VS Code, the Quarto **Preview** button uses the system Python unless `QUARTO_PYTHON` is set. Add `"terminal.integrated.env.linux": {"QUARTO_PYTHON": "${workspaceFolder}/.venv/bin/python"}` to `.vscode/settings.json`.
 - **Any Python kernel**: add `%load_ext er2` in the first cell.
+- **`` ```{er2} `` cells in Quarto**: with the [ER2-ENGINE](https://github.com/oeistools/ER2-ENGINE)
+  extension (`quarto add oeistools/ER2-ENGINE`, then `engine: er2` in the front matter), cells
+  are written `` ```{er2} `` and highlighted as ER2. Without it, Quarto does not execute them,
+  so cells stay `` ```{python} `` (docs/LANGUAGE.md §10 R2).
 - **LaTeX everywhere**: expressions render as math. `show(f)` displays one, and
   `` `{python} latex(f)` `` puts inline math in Quarto text.
 
@@ -244,7 +284,9 @@ stability policy. What remains is 1.0 itself, which freezes the syntax and the p
 | 1.0 | Frozen syntax and public API (documentation site and stability policy done) | in progress |
 
 Beyond the table, every PARI function is available as `pari.<name>`, and PARI's sums and integrals
-take Python functions (`pari.sum(lambda n: 1/n^2, 1, 10)`). Deeper CPython integration comes only
+take Python functions (`pari.sum(lambda n: 1/n^2, 1, 10)`). Your own GP functions too: put `.gp`
+files in `~/.config/er2/gp/` (or in the directories of `ER2_GP_PATH`) and ER2 reads them when
+PARI starts, so `jordantot(n,k)=...` in a file is `pari.jordantot(10, 2)`. Deeper CPython integration comes only
 after the syntax is stable.
 
 ## Development

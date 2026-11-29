@@ -27,7 +27,20 @@ What is stable already, and what is not:
 
 ## [Unreleased]
 
-Nothing yet.
+### Fixed
+
+- The warning "'^' is a power in ER2; use '^^' for XOR" (LANGUAGE.md §2.4 R4) looked for `&`, `|`,
+  `<<`, `>>`, `~` and hex or binary literals in the text of the line, so a `"|"` inside a string
+  raised it (`print(x^2, "|", y)`). It now looks at the tokens: strings and comments never count.
+
+### Documentation
+
+- The README shows what 0.9 added (the symbolic core, elliptic curves, `interpolate`,
+  `summation`, `nroots`, `factor(…, extension=…)`, the arithmetic functions, `@multiplicative`)
+  and the user's GP directory; the start page of the site points to it.
+- [ER2-ENGINE](https://github.com/oeistools/ER2-ENGINE), the Quarto engine extension that runs
+  `` ```{er2} `` cells, is cited in the README, on the site and in LANGUAGE.md §10 R2 as the one
+  exception to `` ```{python} `` cells (D31).
 
 ## [0.9.0] — 2026-11-29
 
@@ -74,6 +87,17 @@ changed meaning with D22 are deprecated instead of frozen.
   matrix ×80 (docs/BENCHMARKS.md).
 
 ### Added
+
+- **Arithmetic functions PARI lacks** (D30): `piltz_tau(n, k)` for any integer `k` (`tau_k`, the
+  ordered `k`-factorizations; "frozen" Piltz functions for `k <= 0`, `tau_-1 = mu`),
+  `dedekind_psi(n, k)` (the generalized `psi_k = J_2k / J_k`; `k = 1` as before), `liouville`,
+  `carmichael` and `unitary_sigma`, from PARI's factorization and checked against the OEIS.
+  `@multiplicative` makes an arithmetic function from its value at `p^e`;
+  `dirichlet_convolution` and `moebius_transform` combine them. (Added to these notes after the
+  release: they were in 0.9.0 but missing here.)
+- **The user's own GP functions** (D30): every `*.gp` in `~/.config/er2/gp/` and in the directories
+  of `ER2_GP_PATH` is read when PARI starts, and its functions are `pari.<name>` with ER2's
+  conversions. A file PARI cannot read gives a warning naming it.
 
 - **`EllipticCurve`** in the prelude, over Q, on PARI's `ellinit` (D29,
   [docs/ELLIPTIC_PROPOSAL.md](docs/ELLIPTIC_PROPOSAL.md), step 1): `EllipticCurve([a1, a2, a3, a4,

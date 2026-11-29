@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | **Accepted** by the maintainer on 2026-11-29, all five as proposed: D27a (1), D27b (1) `TrigFunction`, D27c (1) linearized form, D27d (1) equality of value, D27e (1) constants out of scope. Steps of §5 not started |
+| Status | **Accepted** by the maintainer on 2026-11-29, all five as proposed: D27a (1), D27b (1) `TrigFunction`, D27c (1) linearized form, D27d (1) equality of value, D27e (1) constants out of scope. **Step 1 done** (2026-11-29): `er2/runtime/trig.py`, `er2.config.trig_core` (off by default), `tests/runtime/test_trig.py` (values compared with SymPy at random points) |
 | Follows | D25 (rational expressions go to PARI, transcendental ones to SymPy) and D26 (`RationalFunction` over a live PARI object), [EXPRESSIONS_PROPOSAL.md](EXPRESSIONS_PROPOSAL.md) |
 | Measurements | `uv run python tools/trig_costs.py` (PARI 2.17.2, cypari2 2.2.4, SymPy 1.14.0) |
 

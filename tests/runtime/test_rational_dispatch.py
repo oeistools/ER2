@@ -295,3 +295,17 @@ def test_singular_system_of_rational_functions(monkeypatch):
     a = sympy.Matrix([[X, Y], [2 * X, 2 * Y]])
     with pytest.raises(ValueError):
         dispatch.solve(a, sympy.Matrix([1, X]))
+
+
+def test_routes_survive_set_stack():
+    """Kept PARI objects live off the stack after ``set_stack``."""
+    from er2.backends import pari_backend
+
+    f = (x**2 - 1) * (x + y) / (y - 1)
+    g = x**2 - 3 * x + 2
+    pari_backend.set_stack(10**8)
+    assert dispatch.factor(f) == sympy.factor(f._sympy_())
+    assert f.as_numer_denom()[1] == Y - 1
+    assert dispatch.solve(g, x) == [1, 2]
+    assert g.coeff(x, 1) == -3
+    assert dispatch.collect(g * y, x) == sympy.collect((g * y)._sympy_(), X)

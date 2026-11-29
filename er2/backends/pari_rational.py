@@ -29,10 +29,16 @@ def is_rational(value: Any) -> bool:
 
 
 def _pari(value):
-    """Return a RationalFunction or an exact number as a PARI object."""
+    """Return a value as a PARI object on PARI's stack.
+
+    A kept object (a ``RationalFunction``'s, D26c) lives off the stack
+    after ``set_stack``, and PARI functions such as ``denominator`` or
+    ``polcoef`` may answer a piece of it, which cypari2 refuses to wrap
+    ("not on PARI stack").  Adding 0 makes a copy on the stack first.
+    """
     if isinstance(value, rational.RationalFunction):
-        return value._pari()
-    return pari_backend.to_pari(value)
+        return value._pari() + 0
+    return pari_backend.to_pari(value) + 0
 
 
 def is_symbol(value: Any) -> bool:

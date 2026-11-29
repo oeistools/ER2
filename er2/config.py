@@ -7,11 +7,18 @@ built from them with ``+ - * /`` and integer powers are
 since D26 step 3 (2026-11-29); ``ER2_RATIONAL_CORE=0`` turns it off when
 ER2 starts, giving SymPy symbols as before (the test suite uses it to
 run everything both ways).
+
+``trig_core`` (D27, ARCHITECTURE §6): when true (it needs
+``rational_core``), ``sin``, ``cos`` and ``tan`` of an argument linear in
+the symbols give ``TrigFunction`` values computed by PARI through
+Euler's formula.  Off by default until D27 step 3; ``ER2_TRIG_CORE=1``
+turns it on when ER2 starts.
 """
 
 import os
 
 rational_core = os.environ.get("ER2_RATIONAL_CORE", "1") != "0"
+trig_core = os.environ.get("ER2_TRIG_CORE", "") == "1"
 
 
 class ER2PerformanceWarning(UserWarning):

@@ -36,10 +36,12 @@ f = x**2 + 2 * x + 1
 
 # One instance of every public class in ``er2.runtime``.
 from er2.runtime.rational import RationalFunction, Symbol, symbol  # noqa: E402
+from er2.runtime.trig import TrigFunction, from_sympy  # noqa: E402
 
 TYPE_SAMPLES = {
     RationalFunction: (symbol("x") ** 2 + 1) / symbol("y"),
     Symbol: symbol("x"),
+    TrigFunction: from_sympy(sympy.sin(sympy.Symbol("x")) ** 2),
     Integer: Integer(5),
     Rational: Rational(1, 3),
     Mod: Mod(3, 7),

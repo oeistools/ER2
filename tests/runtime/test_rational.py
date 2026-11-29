@@ -100,7 +100,14 @@ def test_printing_and_latex():
     f = (x**2 + 1) / y
     assert str(f) == "(x^2 + 1)/y"
     assert latex(f) == r"\frac{x^{2} + 1}{y}"
+    assert f._repr_latex_() == r"$$\frac{x^{2} + 1}{y}$$"
+
+
+def test_display_math_switch(monkeypatch):
+    f = (x**2 + 1) / y
+    monkeypatch.setattr(config, "display_math", False)
     assert f._repr_latex_() == r"$\frac{x^{2} + 1}{y}$"
+    assert latex(f, display=True)._repr_latex_().startswith("$$")
 
 
 def test_pickle_and_copy():

@@ -164,10 +164,16 @@ def test_division_by_zero():
         sin(x) / 0
 
 
+def test_display_math_switch(monkeypatch):
+    f = sin(x) ** 2
+    monkeypatch.setattr(config, "display_math", False)
+    assert f._repr_latex_() == f"${latex(f)}$"
+
+
 def test_latex_pickle_copy():
     f = sin(x) ** 2
     assert latex(f) == r"\frac{1}{2} - \frac{\cos{\left(2 x \right)}}{2}"
-    assert f._repr_latex_().startswith("$")
+    assert f._repr_latex_() == f"$${latex(f)}$$"
     assert pickle.loads(pickle.dumps(f)) == f
     assert copy.copy(f) is f and copy.deepcopy(f) is f
 

@@ -1132,7 +1132,9 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   misses true ones (`[-2, 0, 2, 4, 0]`: `(0, -2)`, of order 3), apparently taking `y = 0` as the
   2-torsion. ER2 gives the correct answer; the comparison with SymPy is kept on short Weierstrass
   curves, where SymPy is right, and a test pins the bug
-  ([ELLIPTIC_PROPOSAL.md](docs/ELLIPTIC_PROPOSAL.md) §5; SymPy issues #31160, #31296, PR #31176).
+  ([ELLIPTIC_PROPOSAL.md](docs/ELLIPTIC_PROPOSAL.md) §5; SymPy issues #31160, #31296, PR #31176, and
+  [#31417](https://github.com/sympy/sympy/issues/31417), reported from ER2 for the missing torsion
+  points).
 
 ## 6.1 Code style: PEP 8
 

@@ -87,7 +87,9 @@ SymPy tracks the torsion bug: [#31160](https://github.com/sympy/sympy/issues/311
 assumes the short-form negation, which corrupts `torsion_points()`; fix proposed in
 [#31176](https://github.com/sympy/sympy/pull/31176), open on 2026-11-29) and
 [#31296](https://github.com/sympy/sympy/issues/31296), which notes that the torsion candidates
-come from the short-form Nagell–Lutz theorem and are incomplete. SymPy's group law is wrong in
+come from the short-form Nagell–Lutz theorem and are incomplete. That last part, the missing
+torsion points, was reported from here as
+[#31417](https://github.com/sympy/sympy/issues/31417) (2026-11-29). SymPy's group law is wrong in
 the general form too (`(-1, 0)` above has "order 2"); ER2 uses PARI's (`elladd`, `ellorder`).
 
 ## 6. Steps, if accepted

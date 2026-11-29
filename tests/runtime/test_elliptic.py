@@ -73,7 +73,10 @@ def test_torsion_of_general_curves(seed):
 
 
 def test_sympy_torsion_bug_is_pinned():
-    """The premise of the decision: SymPy lists a point of infinite order."""
+    """The premise of the decision: SymPy lists a point of infinite order.
+
+    SymPy issues #31160 (orders) and #31417 (missing torsion points).
+    """
     curve = SympyCurve(-5, -3, a1=-2, a2=-1, a3=0)
     listed = [str(p) for p in curve.torsion_points()]
     assert "(-1, 0)" in listed  # SymPy's answer

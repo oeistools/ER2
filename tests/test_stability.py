@@ -31,6 +31,7 @@ PRELUDE_NAMES = frozenset(
         "Matrix",
         "Mod",
         "NumberField",
+        "EllipticCurve",
         "Qfb",
         "Rational",
         "bigomega",

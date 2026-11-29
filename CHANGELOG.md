@@ -65,6 +65,16 @@ two things that changed meaning with D22 are deprecated instead of frozen.
 
 ### Added
 
+- **`EllipticCurve`** in the prelude, over Q, on PARI's `ellinit` (D29,
+  [docs/ELLIPTIC_PROPOSAL.md](docs/ELLIPTIC_PROPOSAL.md), step 1): `EllipticCurve([a1, a2, a3, a4,
+  a6])` or `EllipticCurve(a4, a6)`, printed as its equation; discriminant, j-invariant,
+  conductor, minimal model, torsion points, `rank()` (only when proven; otherwise `ValueError`
+  with the bounds), `rank_bounds()`, `analytic_rank()`; points `E(x, y)` and `E.zero` with `+`,
+  `-`, `n*P`, `order()` and `height()`. It holds plain data (the a-invariants). Discriminant,
+  j-invariant and torsion points are SymPy's answers, except that **SymPy's `torsion_points` is
+  wrong for curves in general Weierstrass form** (points of infinite order listed, torsion points
+  missed); ER2 gives the correct ones (ELLIPTIC_PROPOSAL.md §5).
+
 - **`nroots`** in the prelude, as SymPy's. A univariate polynomial over Q goes to PARI's
   `polroots`, computed with 40 extra digits and rounded to nearest: the same values as SymPy,
   digit for digit, in the same order (ARCHITECTURE §3.4, `tools/rounding_check.py`), ×10–14 end

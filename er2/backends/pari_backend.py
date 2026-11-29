@@ -39,6 +39,7 @@ __all__ = [
     "factor_polynomial",
     "factor_extension",
     "factor_polynomial_mod",
+    "nroots",
     "ff_charpoly",
     "ff_coefficients",
     "ff_element",
@@ -775,6 +776,37 @@ def factor_extension(expr, extension):
             terms.append(sympy.expand(value) * x**k)
         factors.append(sympy.Add(*terms) ** e)
     return _keep_coeff(sympy.sympify(poly.LC()), sympy.Mul(*factors))
+
+
+def nroots(expr, n=15):
+    """Return the numerical roots of a polynomial over Q, as ``nroots``.
+
+    PARI's ``polroots`` computes them with about 40 extra decimal digits
+    (``precision=`` in bits; the global ``realprecision`` is not
+    touched), and each part is rounded to nearest with ``n`` digits: the
+    correctly rounded value, which is also what SymPy gives (ARCHITECTURE
+    §3.4).  Real roots first, in increasing order, then the complex ones
+    by real and imaginary part, as SymPy orders them.
+    """
+    if _univariate_poly(expr).degree() < 1:
+        return []
+    bits = int((n + 40) * 3.33) + 64
+    scale = 10 ** (n + 30)
+    reals, complexes = [], []
+    for r in PARI.polroots(to_pari(expr), precision=bits):
+        re = sympy.Rational(int(PARI.round(PARI.real(r) * scale)), scale)
+        im = sympy.Rational(int(PARI.round(PARI.imag(r) * scale)), scale)
+        if im == 0:
+            reals.append(re)
+        else:
+            complexes.append((re, im))
+    reals.sort()
+    complexes.sort()
+    # a root at 0 is SymPy's exact 0, not 0.0
+    return [sympy.Float(re, n) if re else sympy.S.Zero for re in reals] + [
+        sympy.Float(re, n) + sympy.Float(im, n) * sympy.I
+        for re, im in complexes
+    ]
 
 
 def _sympy_rational(c):

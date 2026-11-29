@@ -39,6 +39,20 @@ def symbolic(args, kwargs):
     return any(_lazy.is_symbolic(arg) for arg in args)
 
 
+def rational_univariate_digits(args, kwargs):
+    """Whether ``nroots(f, n=...)`` has a polynomial over Q, no options."""
+    n = kwargs.get("n", 15)
+    return (
+        len(args) == 1
+        and set(kwargs) <= {"n"}
+        and isinstance(n, int)
+        and not isinstance(n, bool)
+        and n >= 1
+        and _lazy.sympy_loaded()
+        and pari_backend.is_rational_univariate(args[0])
+    )
+
+
 def extension_univariate(args, kwargs):
     """Whether ``factor(f, extension=alpha)`` is over Q(alpha), f over Q.
 
@@ -345,6 +359,10 @@ TABLE = {
     "limit": [(anything, sympy_backend("limit"))],
     "interpolate": [(anything, sympy_backend("interpolate"))],
     "summation": [(anything, sympy_backend("summation"))],
+    "nroots": [
+        (rational_univariate_digits, pari_backend.nroots),
+        (anything, sympy_backend("nroots")),
+    ],
     "solve": [
         (rational_linear_system, pari_backend.solve_linear),
         (rational_function_system, _pari_rational("solve_linear")),
@@ -549,6 +567,18 @@ def summation(f, *limits):
     ``sumformal``; anything else by SymPy.
     """
     return _call("summation", f, *limits)
+
+
+def nroots(f, n=15, maxsteps=50, cleanup=True):
+    """Return the numerical roots of a polynomial, with ``n`` digits.
+
+    A univariate polynomial over Q goes to PARI's ``polroots``, with
+    SymPy's answer: the same correctly rounded values, in the same order
+    (ARCHITECTURE §3.4).  Anything else, or other options, SymPy's.
+    """
+    if maxsteps == 50 and cleanup is True:
+        return _call("nroots", f, n=n)
+    return _call("nroots", f, n=n, maxsteps=maxsteps, cleanup=cleanup)
 
 
 def limit(expr, var, point, dir="+"):  # noqa: A002 (SymPy's name)
@@ -880,6 +910,7 @@ FUNCTIONS = {
         limit,
         interpolate,
         summation,
+        nroots,
         solve,
         generating_function,
         series,

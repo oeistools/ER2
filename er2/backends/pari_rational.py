@@ -70,6 +70,10 @@ def numerator_denominator(f: Any) -> tuple[Any, Any]:
     q = PARI(1)
     for var in PARI.variables(g):
         q = PARI.lcm(q, PARI.denominator(g, var))
+    # a polynomial over Q (x/2 + 1/3) has denominator 1 in every variable;
+    # SymPy clears its coefficients' denominators: (3*x + 2, 6)
+    content = PARI.simplify(PARI.content(PARI.simplify(g * q)))
+    q = q * PARI.denominator(content)
     return PARI.simplify(g * q), q
 
 
@@ -183,3 +187,66 @@ def factor(f: Any) -> Any:
     unit = parts[0][0] * parts[1][0]
     product = sympy.Mul(*parts[0][1], *parts[1][1])
     return _keep_coeff(sympy.sympify(unit), product)
+
+
+def is_polynomial(f: Any) -> bool:
+    """Whether ``f`` is a polynomial: no denominator in any variable."""
+    PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
+    g = _pari(f)
+    return all(PARI.denominator(g, v) == 1 for v in PARI.variables(g))
+
+
+def collect(f: Any, x: Any) -> Any:
+    """Return a polynomial collected by powers of ``x``, as SymPy does.
+
+    The result is SymPy's ``x^2*(y + 1) + x*y``, a form that is not
+    canonical, so it is a SymPy expression.  Quotients go to SymPy.
+    """
+    if not (is_symbol(x) and is_polynomial(f)):
+        return NotImplemented
+    sympy = pari_backend.sympy
+    PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
+    g, var = _pari(f), _variable(x)
+    terms = []
+    for k in range(int(PARI.poldegree(g, var)) + 1):
+        c = PARI.polcoef(g, k, var)
+        if c != 0:
+            coefficient = sympy.expand(pari_backend.from_pari(c))
+            terms.append(sympy.Mul(coefficient, sympy.Symbol(str(var)) ** k))
+    return sympy.Add(*terms)
+
+
+def series(
+    f: Any,
+    x: Any = None,
+    x0: Any = 0,
+    n: Any = 6,
+    dir: str = "+",  # noqa: A002 (SymPy's name)
+) -> Any:
+    """Return the power series around 0 of a rational function in x.
+
+    The result is SymPy's ``p + O(x^n)``, the same as ``sympy.series``;
+    any other case (another point, a direction, several variables, a
+    polynomial, which SymPy returns without ``O``) goes to SymPy.
+    """
+    variables = _variables(f)
+    if (
+        x0 != 0
+        or dir != "+"
+        or not isinstance(n, int)
+        or isinstance(n, bool)
+        or n < 1
+        or len(variables) != 1
+        or (x is not None and str(_variable(x)) != str(variables[0]))
+        or is_polynomial(f)
+    ):
+        return NotImplemented
+    s = pari_backend._GP_SERIES(_pari(f), variables[0], int(n))
+    return pari_backend.from_pari(s)
+
+
+def det(matrix: Any) -> Any:
+    """Return the determinant of a matrix of rational functions (PARI)."""
+    return rational._wrap(
+        pari_backend.PARI.matdet(pari_backend.to_pari(matrix))
+    )

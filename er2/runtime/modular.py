@@ -27,6 +27,17 @@ if TYPE_CHECKING:  # annotations only: ``typing`` costs startup
     from typing import Any
 
 
+def _symbolic(obj):
+    """Whether ``obj`` is a polynomial: SymPy's or an ER2 one (D26).
+
+    An ER2 ``RationalFunction`` goes to PARI as the object it holds,
+    without passing through SymPy.
+    """
+    return _lazy.is_symbolic(obj) or (
+        type(obj).__module__ == "er2.runtime.rational"
+    )
+
+
 def _backend():
     """Return the PARI backend (imported lazily: it imports this module)."""
     from er2.backends import pari_backend
@@ -35,15 +46,7 @@ def _backend():
 
 
 def _from_sympy_number(obj):
-    """Turn a SymPy integer or rational into a Python one.
-
-    An ER2 ``RationalFunction`` (D26) becomes its SymPy form, which is
-    what ``Mod`` works with.
-    """
-    if hasattr(obj, "_sympy_") and type(obj).__module__ == (
-        "er2.runtime.rational"
-    ):
-        return obj._sympy_()
+    """Turn a SymPy integer or rational into a Python one."""
     if not _lazy.sympy_loaded():
         return obj
     sympy = sys.modules["sympy"]
@@ -68,7 +71,7 @@ class Mod:
         a rational number, and a polynomial when the modulus is one.
         """
         modulus, value = _from_sympy_number(modulus), _from_sympy_number(value)
-        if _lazy.is_symbolic(modulus):
+        if _symbolic(modulus):
             self._init_polynomial(value, modulus)
             return
         if isinstance(modulus, bool) or not isinstance(modulus, int):
@@ -156,7 +159,7 @@ class Mod:
         """Whether ``self`` and ``other`` combine as PARI polynomials."""
         if isinstance(other, Mod):
             return self.is_polynomial or other.is_polynomial
-        return self.is_polynomial or _lazy.is_symbolic(other)
+        return self.is_polynomial or _symbolic(other)
 
     def _coerce(self, other):
         """Return ``(a, b, n)``: both operands modulo a common ``n``."""

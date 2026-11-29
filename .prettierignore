@@ -1,0 +1,5 @@
+# JSON written by programs, not by hand (FMT-JSO-001-R013):
+# benchmarks/run.py writes these; tests/oeis/data are recorded responses.
+benchmarks/baseline.json
+benchmarks/history/
+tests/oeis/data/

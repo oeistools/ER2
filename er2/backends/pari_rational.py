@@ -1,0 +1,185 @@
+"""PARI for ER2 rational functions (D26, step 2).
+
+The dispatcher sends here the calls whose arguments are ER2
+``RationalFunction`` values (and exact numbers), so they never go
+through SymPy: the operations run on the PARI object the value already
+holds.  Results are ``RationalFunction`` values or ER2 numbers, except
+``factor``, whose factored form is a SymPy product, as SymPy returns it
+("same answer from both backends": tests compare every function here
+with SymPy on random input).
+"""
+
+from __future__ import annotations
+
+from fractions import Fraction
+
+from er2.backends import pari_backend
+from er2.runtime import rational
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from typing import Any
+
+
+def is_rational(value: Any) -> bool:
+    """Whether ``value`` is a RationalFunction or an exact number."""
+    if isinstance(value, bool):
+        return False
+    return isinstance(value, (rational.RationalFunction, int, Fraction))
+
+
+def _pari(value):
+    """Return a RationalFunction or an exact number as a PARI object."""
+    if isinstance(value, rational.RationalFunction):
+        return value._pari()
+    return pari_backend.to_pari(value)
+
+
+def is_symbol(value: Any) -> bool:
+    """Whether ``value`` is a symbol (ER2's, or SymPy's ``Symbol``)."""
+    if isinstance(value, rational.Symbol):
+        return True
+    from er2 import _lazy
+
+    return _lazy.sympy_loaded() and isinstance(value, _lazy.sympy().Symbol)
+
+
+def _variable(symbol):
+    """Return the PARI variable of a symbol (ER2's or SymPy's)."""
+    if isinstance(symbol, rational.Symbol):
+        return symbol._pari()
+    if is_symbol(symbol):
+        return pari_backend.variable(symbol.name)
+    raise TypeError(f"{symbol!r} is not a symbol")
+
+
+def _variables(value):
+    """Return the PARI variables of a value."""
+    return list(pari_backend.PARI.variables(_pari(value)))
+
+
+def numerator_denominator(f: Any) -> tuple[Any, Any]:
+    """Return PARI polynomials ``(p, q)`` with ``f = p / q``.
+
+    PARI keeps ``(x^2 + 1)/y`` as a polynomial in ``x`` with coefficients
+    in ``y``, whose ``denominator`` is 1; the common denominator is the
+    lcm of the denominators with respect to each variable.
+    """
+    PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
+    g = _pari(f)
+    q = PARI(1)
+    for var in PARI.variables(g):
+        q = PARI.lcm(q, PARI.denominator(g, var))
+    return PARI.simplify(g * q), q
+
+
+def unchanged(f: Any, *args: Any, **kwargs: Any) -> Any:
+    """Return ``f``: it is already expanded and in lowest terms.
+
+    For ``expand``, ``cancel`` and ``together``.
+    """
+    return f
+
+
+def diff(f: Any, *symbols: Any) -> Any:
+    """Differentiate: ``diff(f, x)``, ``diff(f, x, 2)``, ``diff(f, x, y)``."""
+    order = []
+    for item in symbols:
+        if isinstance(item, int) and not isinstance(item, bool):
+            if not order:
+                raise TypeError("diff(f, n) needs the variable first")
+            order[-1] = (order[-1][0], order[-1][1] + item - 1)
+        else:
+            order.append((_variable(item), 1))
+    if not order:
+        variables = _variables(f)
+        if len(variables) != 1:
+            raise ValueError(
+                "the variable is needed: diff(f, x) (f has "
+                f"{len(variables)} variables)"
+            )
+        order = [(variables[0], 1)]
+    result = _pari(f)
+    for var, times in order:
+        for _ in range(times):
+            result = pari_backend.PARI.deriv(result, var)
+    return rational._wrap(result)
+
+
+def _sympy_sign(g):
+    """Return ``g`` with SymPy's sign: a positive leading coefficient.
+
+    SymPy orders the variables by name (lex) and makes the leading
+    coefficient positive; PARI does it with respect to its own main
+    variable, whose leading coefficient may be a polynomial.
+    """
+    PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
+    lead = g
+    for var in sorted(PARI.variables(g), key=str):
+        lead = PARI.pollead(lead, var)
+    return -g if lead < 0 else g
+
+
+def gcd(f: Any, g: Any) -> Any:
+    """Greatest common divisor of two polynomials, as SymPy normalizes it."""
+    return rational._wrap(
+        _sympy_sign(pari_backend.PARI.gcd(_pari(f), _pari(g)))
+    )
+
+
+def lcm(f: Any, g: Any) -> Any:
+    """Least common multiple: ``f*g / gcd(f, g)``, exactly as SymPy.
+
+    SymPy does not normalize its sign (measured on 30 random pairs), so
+    neither does ER2: it divides by the gcd with SymPy's sign.
+    """
+    a, b = _pari(f), _pari(g)
+    divisor = _sympy_sign(pari_backend.PARI.gcd(a, b))
+    return rational._wrap(a * b / divisor)
+
+
+def _single_variable(*values):
+    """Return the one PARI variable of ``values``, or raise TypeError."""
+    found = {str(v): v for value in values for v in _variables(value)}
+    if len(found) != 1:
+        raise TypeError("the variable is needed: resultant(f, g, x)")
+    return next(iter(found.values()))
+
+
+def resultant(f: Any, g: Any, x: Any = None) -> Any:
+    """Resultant with respect to ``x``, standard sign (D16)."""
+    var = _single_variable(f, g) if x is None else _variable(x)
+    return rational._wrap(
+        pari_backend.PARI.polresultant(_pari(f), _pari(g), var)
+    )
+
+
+def discriminant(f: Any, x: Any = None) -> Any:
+    """Discriminant with respect to ``x``."""
+    var = _single_variable(f) if x is None else _variable(x)
+    return rational._wrap(pari_backend.PARI.poldisc(_pari(f), var))
+
+
+def factor(f: Any) -> Any:
+    """Factor over Q, in SymPy's form: ``-(x - y)*(x + y)``.
+
+    A quotient is factored above and below.  The rational unit is kept
+    in front, as ``sympy.factor`` writes it.
+    """
+    from sympy.core.mul import _keep_coeff
+
+    sympy = pari_backend.sympy
+    PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
+    numerator, denominator = numerator_denominator(f)
+    parts = []
+    for piece, sign in ((numerator, 1), (denominator, -1)):
+        matrix = PARI.factor(piece)
+        unit = pari_backend.from_pari(piece / PARI.factorback(matrix))
+        factors = [
+            sympy.expand(pari_backend.from_pari(p)) ** (sign * int(e))
+            for p, e in pari_backend._factor_rows(matrix)
+        ]
+        parts.append((sympy.sympify(unit) ** sign, factors))
+    unit = parts[0][0] * parts[1][0]
+    product = sympy.Mul(*parts[0][1], *parts[1][1])
+    return _keep_coeff(sympy.sympify(unit), product)

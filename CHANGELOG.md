@@ -38,7 +38,10 @@ two things that changed meaning with D22 are deprecated instead of frozen.
   values built with `+ - * /` and integer powers are `RationalFunction` objects held by PARI, in
   canonical form (`(x + 1)^2` prints `x^2 + 2*x + 1`). `sin(x)`, floats and non-integer powers turn
   them into SymPy expressions; SymPy methods fall back to the SymPy form with an
-  `ER2PerformanceWarning`. The dispatcher still receives SymPy expressions (routing is step 2).
+  `ER2PerformanceWarning`. Step 2a: `expand`, `cancel`, `diff`, `gcd`, `lcm`, `resultant`,
+  `discriminant` and `factor` of these values run on PARI, with SymPy's results (random
+  comparison tests): from ×2.5 (`factor`) to ×80 (`resultant`) end to end; every other function
+  gets their SymPy form.
 
 ### Deprecated
 

@@ -73,7 +73,10 @@ two things that changed meaning with D22 are deprecated instead of frozen.
   `-`, `n*P`, `order()` and `height()`. It holds plain data (the a-invariants). Discriminant,
   j-invariant and torsion points are SymPy's answers, except that **SymPy's `torsion_points` is
   wrong for curves in general Weierstrass form** (points of infinite order listed, torsion points
-  missed); ER2 gives the correct ones (ELLIPTIC_PROPOSAL.md §5).
+  missed); ER2 gives the correct ones (ELLIPTIC_PROPOSAL.md §5). Over F_p (step 2):
+  `EllipticCurve(a4, a6, modulus=p)` with `order()` (the order of the group, `#E(F_p)`; SymPy's
+  `order` counts the affine points only, one fewer), `group_structure()`, `points()` and the group
+  law; over Q, `reduce(p)`, `ap(p)`, `count_points(p)` and `lseries(s)`.
 
 - **`nroots`** in the prelude, as SymPy's. A univariate polynomial over Q goes to PARI's
   `polroots`, computed with 40 extra digits and rounded to nearest: the same values as SymPy,

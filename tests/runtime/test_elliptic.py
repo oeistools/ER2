@@ -155,3 +155,75 @@ def test_in_a_program():
     exec(compile_er2(preparse(source), "<test>"), ns)
     assert ns["n"] == 6 and isinstance(ns["Q"], EllipticCurvePoint)
     assert str(ns["Q"]) == "(0, 1)"
+
+
+# -- D29 step 2: over F_p, reduction, a_p, L-series -------------------------
+
+PRIMES = [5, 7, 11, 13, 101]
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_over_fp_same_answer_as_sympy(seed):
+    """Discriminant, j-invariant and points; SymPy's order is affine only."""
+    rnd = random.Random(seed)
+    p = rnd.choice(PRIMES)
+    while True:
+        a, b = rnd.randint(0, p - 1), rnd.randint(0, p - 1)
+        if (4 * a**3 + 27 * b**2) % p:
+            break
+    ours, theirs = EllipticCurve(a, b, modulus=p), SympyCurve(a, b, modulus=p)
+    assert ours.discriminant() == theirs.discriminant % p
+    assert ours.j_invariant() == theirs.j_invariant % p
+    affine = {(pt.x, pt.y) for pt in ours.points() if not pt.is_zero()}
+    assert affine == {(int(x), int(y)) for x, y in theirs.points()}
+    assert ours.order() == len(ours.points()) == theirs.order + 1
+    d = ours.group_structure()
+    assert __import__("math").prod(d) == ours.order()
+
+
+def test_sympy_order_counts_affine_points_only():
+    """The premise of the decision: #E(F_7) is 12, SymPy says 11."""
+    assert SympyCurve(-1, 1, modulus=7).order == 11
+    e = EllipticCurve(-1, 1, modulus=7)
+    assert e.order() == 12 == 7 + 1 - EllipticCurve(-1, 1).ap(7)
+
+
+def test_group_over_fp():
+    e = EllipticCurve(-1, 1, modulus=7)
+    p = e(0, 1)
+    assert p.order() == 4 and 4 * p == e.zero and 5 * p == p
+    assert e(-7, 8) == e(0, 1)  # coordinates reduced mod 7
+    for q in e.points():
+        assert e.order() % q.order() == 0
+    assert str(e) == "y^2 = x^3 + 6*x + 1 over F_7"
+    assert latex(e) == r"y^{2} = x^{3} + 6 x + 1\quad (\mathbb{F}_{7})"
+    assert pickle.loads(pickle.dumps(e)) == e and e != EllipticCurve(-1, 1)
+
+
+@pytest.mark.parametrize("seed", range(10))
+def test_ap_and_reduction(seed):
+    rnd = random.Random(seed)
+    curve, _ = random_curve(rnd)
+    disc = curve.discriminant()
+    for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29):
+        if Fraction(disc).numerator % p and Fraction(disc).denominator % p:
+            assert curve.count_points(p) == p + 1 - curve.ap(p)
+        else:
+            with pytest.raises(ValueError):
+                curve.reduce(p)
+
+
+def test_lseries_and_errors():
+    e = EllipticCurve([0, -1, 1, 0, 0])  # 11a3: L(E, 1) = 0.2538...
+    assert abs(float(e.lseries(1)) - 0.25384186085591068) < 1e-12
+    assert abs(float(EllipticCurve(-1, 1).lseries(1))) < 1e-30  # rank 1
+    f = EllipticCurve(-1, 1, modulus=7)
+    for method in (f.rank, f.conductor, f.torsion_points, f.analytic_rank):
+        with pytest.raises(ValueError):
+            method()
+    with pytest.raises(ValueError):
+        EllipticCurve(-1, 1).order()
+    with pytest.raises(ValueError):
+        EllipticCurve(-1, 1, modulus=8)  # not a prime
+    with pytest.raises(ValueError):
+        f(0, 1).height()

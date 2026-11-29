@@ -802,6 +802,49 @@ def trig_rows(quick):
         config.rational_core, config.elementary_core = saved
 
 
+def elliptic_rows(quick):
+    """Rows for D29: ``EllipticCurve`` on PARI against SymPy's.
+
+    SymPy counts the points over F_p by enumeration, so the prime is
+    kept small enough for SymPy to finish.
+    """
+    from sympy.ntheory.elliptic_curve import EllipticCurve as SympyCurve
+
+    from er2.runtime.elliptic import EllipticCurve
+
+    p = 101 if quick else 1009
+    curves = [(a, b) for a in range(-3, 4) for b in range(1, 4)]
+    curves = [c for c in curves if 4 * c[0] ** 3 + 27 * c[1] ** 2]
+    return [
+        (
+            "torsion points of y^2 = x^3 + a x + b over Q",
+            measure(
+                _cycling(lambda c: EllipticCurve(*c).torsion_points(), curves),
+                quick,
+            ),
+            "SymPy `torsion_points`",
+            measure(
+                _uncached(lambda c: SympyCurve(*c).torsion_points(), curves),
+                quick,
+            ),
+        ),
+        (
+            f"number of points over F_{p}",
+            measure(
+                _cycling(
+                    lambda c: EllipticCurve(*c, modulus=p).order(), curves
+                ),
+                quick,
+            ),
+            "SymPy `order` (enumeration)",
+            measure(
+                _uncached(lambda c: SympyCurve(*c, modulus=p).order, curves),
+                quick,
+            ),
+        ),
+    ]
+
+
 def exact_rows(quick):
     """Rows for exact rationals and large integers against Python's."""
     rational = prelude.namespace()["Rational"]
@@ -890,6 +933,7 @@ SECTIONS = [
     ("Calculus and series", calculus_rows),
     ("Rational functions in PARI (D26, switch on)", rational_rows),
     ("Elementary functions in PARI (D27, D28, switch on)", trig_rows),
+    ("Elliptic curves (D29)", elliptic_rows),
     ("Conversions SymPy <-> PARI (§2.1)", conversion_rows),
 ]
 

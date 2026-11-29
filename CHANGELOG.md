@@ -61,6 +61,9 @@ two things that changed meaning with D22 are deprecated instead of frozen.
   PARI-backed function take these values without converting them to SymPy. `solve(f, x)` of a
   rational function in one variable runs on PARI when every irreducible factor has degree 1 or 2
   (×80–90), with SymPy's list: the same roots, in the same order, with ER2 numbers.
+  `solve(A, b)` of a square system whose entries are rational functions runs on PARI from 2×2
+  (×20 at 2×2; a 4×4 system in two variables takes 0.2 s against SymPy's 147 s), with every entry
+  of the solution in lowest terms.
 
 ### Deprecated
 

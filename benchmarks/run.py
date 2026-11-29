@@ -571,6 +571,13 @@ def rational_rows(quick):
             )
             for _ in range(2)
         ]
+        systems = [
+            (
+                m[: n - 1, : n - 1],
+                sympy.Matrix(n - 1, 1, lambda i, j: X + i + 1),
+            )
+            for m in matrices
+        ]
         pairs = list(zip(f, g, strict=True))
         sympy_pairs = list(zip(s(f), s(g), strict=True))
         poly_pairs = list(zip(polys, others, strict=True))
@@ -652,6 +659,12 @@ def rational_rows(quick):
                 measure(
                     _uncached(lambda v: sympy.collect(v, X), s(polys)), quick
                 ),
+            ),
+            (
+                f"solve(A, b), {n - 1}x{n - 1} polynomials in x, y",
+                measure(_cycling(lambda s: ns["solve"](*s), systems), quick),
+                "SymPy `Matrix.solve`",
+                measure(_uncached(lambda s: s[0].solve(s[1]), systems), quick),
             ),
             (
                 f"det, {n}x{n} polynomials in x, y",

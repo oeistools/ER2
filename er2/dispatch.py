@@ -201,6 +201,25 @@ def rational_function_matrix(args, kwargs):
     )
 
 
+def rational_function_system(args, kwargs):
+    """Whether ``args`` is ``(A, b)`` over Q(x, y, ...), A square.
+
+    Only with ``er2.config.rational_core`` (D26).  PARI wins from 2x2:
+    10 ms against 220 ms for polynomials in two variables, 0.2 s against
+    147 s at 4x4 (SymPy's fraction-free elimination grows the entries).
+    """
+    from er2 import config
+
+    return (
+        config.rational_core
+        and linear_system(args, kwargs)
+        and getattr(args[0], "is_square", False)
+        and args[0].rows >= 2
+        and _matrix_of(args, _rational_function_entry)
+        and _matrix_of(args[1:], _rational_function_entry)
+    )
+
+
 def _pari_rational(name):
     """Return ``pari_rational.<name>``, imported when first called."""
 
@@ -300,6 +319,7 @@ TABLE = {
     "limit": [(anything, sympy_backend("limit"))],
     "solve": [
         (rational_linear_system, pari_backend.solve_linear),
+        (rational_function_system, _pari_rational("solve_linear")),
         (linear_system, sympy_backend("solve_linear")),
         (anything, sympy_backend("solve")),
     ],

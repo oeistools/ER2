@@ -259,3 +259,39 @@ def test_solve_cases():
     assert pari_rational.solve(x * y - 1, x) is NotImplemented
     assert dispatch.solve(x * y - 1, x) == [1 / Y]
     assert dispatch.solve(x**2 - 4, x, dict=True) == [{X: -2}, {X: 2}]
+
+
+@pytest.mark.parametrize("seed", range(10))
+def test_linear_system_of_rational_functions(seed, monkeypatch):
+    from er2 import config
+
+    monkeypatch.setattr(config, "rational_core", True)
+    rnd = random.Random(seed)
+    n = rnd.randint(2, 3)
+
+    def entry(i, j):
+        return sum(
+            rnd.randint(-3, 3)
+            * X ** rnd.randint(0, 2)
+            * Y ** rnd.randint(0, 1)
+            for _ in range(3)
+        )
+
+    a = sympy.Matrix(n, n, entry)
+    if a.det() == 0:
+        return
+    b = sympy.Matrix(n, 1, lambda i, j: rnd.randint(-3, 3) * X + 1)
+    route = dispatch.TABLE["solve"][1][1]  # rational_function_system's
+    assert dispatch.implementation("solve", (a, b)) is route
+    v = dispatch.solve(a, b)
+    assert sympy.simplify(v - a.solve(b)) == sympy.zeros(n, 1)
+    assert all(e == sympy.cancel(e) for e in v)  # lowest terms
+
+
+def test_singular_system_of_rational_functions(monkeypatch):
+    from er2 import config
+
+    monkeypatch.setattr(config, "rational_core", True)
+    a = sympy.Matrix([[X, Y], [2 * X, 2 * Y]])
+    with pytest.raises(ValueError):
+        dispatch.solve(a, sympy.Matrix([1, X]))

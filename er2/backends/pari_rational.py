@@ -295,3 +295,33 @@ def solve(f: Any, x: Any = None) -> Any:
             root = normalize(Fraction(int(root.p), int(root.q)))
         result.append(root)
     return result
+
+
+def _canonical_sympy(entry):
+    """Return a PARI entry as SymPy, in RationalFunction's canonical form."""
+    value = rational._wrap(entry)
+    if isinstance(value, rational.RationalFunction):
+        return value._sympy_()
+    return pari_backend.sympy.sympify(value)
+
+
+def solve_linear(matrix: Any, rhs: Any) -> Any:
+    """Solve ``matrix * v = rhs`` over Q(x, y, ...) with PARI's ``matsolve``.
+
+    The entries of ``v`` are in lowest terms, expanded above and below
+    (SymPy's ``Matrix.solve`` leaves them in other, equal forms).  A
+    singular matrix raises the error the rational route raises.
+    """
+    PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
+    try:
+        v = PARI.matsolve(
+            pari_backend.to_pari(matrix), pari_backend.to_pari(rhs)
+        )
+    except pari_backend.PariError as error:
+        raise pari_backend._singular_or_other(error) from None
+    rows, cols = rhs.rows, rhs.cols
+    return pari_backend.sympy.Matrix(
+        rows,
+        cols,
+        [_canonical_sympy(v[i, j]) for i in range(rows) for j in range(cols)],
+    )

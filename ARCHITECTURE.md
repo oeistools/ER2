@@ -642,6 +642,25 @@ minpoly(algebraic number)               → SymPy minimal_polynomial
   `Rational`, including inside lists, tuples, sets and dicts (`solve` results). Symbolic
   results stay SymPy expressions, printed in ER2 notation (D11). Methods called on a SymPy object
   (`f.subs(x, 2)`) bypass the boundary and return SymPy numbers.
+- **Rounding of numeric results (2026-11-29, for `nroots`).** "The same answer from both
+  backends" holds for floating-point results too, digit for digit, because both routes deliver
+  the *correctly rounded* value: the exact result rounded to the nearest number with the
+  requested digits.
+  - *Why they could differ.* SymPy's `nroots` uses mpmath's `polyroots` (Durand–Kerner) and PARI
+    `polroots` (Schönhage's splitting circle); each carries its own error in the last bits.
+    PARI's mantissas are whole 64-bit words, mpmath's exactly the bits asked for. And the last
+    step, a binary number written with `n` decimal digits, depends on truncating or rounding: a
+    prototype that truncated PARI's value differed from SymPy in the last digit.
+  - *Why they do not.* SymPy works with spare precision and rounds at the end, so its value is
+    already the correctly rounded one: measured on 40 random degree-8 polynomials at
+    `n = 15`, all 546 real and imaginary parts equal the exact value (computed by PARI with 40
+    extra digits) rounded to 15 digits (`tools/rounding_check.py`). ER2's PARI route does the
+    same: it computes with about 40 extra decimal digits (`precision=` in bits, never the global
+    `realprecision`) and rounds to nearest, never truncates.
+  - *What is left.* A component that lies almost exactly halfway between two `n`-digit numbers
+    could still round differently; none appeared in the measurement. The tests compare the
+    results exactly, so such a case would show up as a failure, not as a silent divergence.
+    It is not an exception of LANGUAGE.md §7 R3.
 
 ### 3.5 ER2 → PARI name table
 

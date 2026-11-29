@@ -39,6 +39,31 @@ def symbolic(args, kwargs):
     return any(_lazy.is_symbolic(arg) for arg in args)
 
 
+def extension_univariate(args, kwargs):
+    """Whether ``factor(f, extension=alpha)`` is over Q(alpha), f over Q.
+
+    One algebraic, irrational ``alpha`` (or a list of one); several
+    generators, or any other option, stay with SymPy.
+    """
+    if len(args) != 1 or set(kwargs) != {"extension"}:
+        return False
+    if not _lazy.sympy_loaded():
+        return False
+    sympy = sys.modules["sympy"]
+    alpha = kwargs["extension"]
+    if isinstance(alpha, (list, tuple)):
+        if len(alpha) != 1:
+            return False
+        alpha = alpha[0]
+    alpha = sympy.sympify(alpha)
+    return (
+        not alpha.free_symbols
+        and not alpha.is_Rational
+        and bool(alpha.is_algebraic)
+        and pari_backend.is_rational_univariate(args[0])
+    )
+
+
 def number(args, kwargs):
     """Whether the first argument is an exact number."""
     if not args:
@@ -59,7 +84,7 @@ def rational_univariate(args, kwargs):
     """Whether ``args`` is one univariate polynomial over Q, no options.
 
     PARI factors these 2-25x faster than SymPy (docs/BENCHMARKS.md);
-    options such as ``extension=`` or ``modulus=`` stay with SymPy.
+    ``modulus=`` and ``extension=`` have their own routes.
     """
     return (
         len(args) == 1
@@ -308,6 +333,7 @@ TABLE = {
     "factor": [
         (modular_polynomials, pari_backend.factor_polynomial_mod),
         (rational_univariate, pari_backend.factor_polynomial),
+        (extension_univariate, pari_backend.factor_extension),
         (symbolic, sympy_backend("factor")),
         (number, pari_backend.factor),
     ],

@@ -81,14 +81,18 @@ def test_univariate_polynomials_over_q_are_factored_by_pari():
         chosen = dispatch.implementation("factor", (p,), {})
         assert chosen is pari_backend.factor_polynomial
         assert dispatch.factor(p) == sympy.factor(p)
-    # Multivariate, irrational coefficients, or options: SymPy.
+    # Multivariate or irrational coefficients: SymPy.
     for args, kwargs in [
         ((x**2 - y**2,), {}),
         ((sympy.sqrt(2) * x**2 - 1,), {}),
-        ((x**2 - 2,), {"extension": sympy.sqrt(2)}),
     ]:
         chosen = dispatch.implementation("factor", args, kwargs)
         assert chosen is sympy_backend.factor
+    # extension=: PARI's nffactor, with SymPy's form (test_dispatch_extension)
+    chosen = dispatch.implementation(
+        "factor", (x**2 - 2,), {"extension": sympy.sqrt(2)}
+    )
+    assert chosen is pari_backend.factor_extension
     assert dispatch.factor(x**2 - 2, extension=sympy.sqrt(2)) == (
         x - sympy.sqrt(2)
     ) * (x + sympy.sqrt(2))

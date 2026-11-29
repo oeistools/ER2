@@ -52,7 +52,11 @@ two things that changed meaning with D22 are deprecated instead of frozen.
   through Euler's formula and always in canonical form. Identities are decided as the value is
   built (`sin(x)^2 + cos(x)^2` is `1`, ×770 against `trigsimp` end to end), and values print
   linearized (`sin(x)^2` is `1/2 - cos(2*x)/2`; `sin(x)^5*cos(x)^4` in sines of multiples of `x`,
-  which `fu` does not reach). `sin(x + 1)`, `sin(x^2)` and anything else stay SymPy.
+  which `fu` does not reach). `sin(x + 1)`, `sin(x^2)` and anything else stay SymPy. Step 2:
+  `diff` (×120), `integrate` of trigonometric polynomials times polynomials (×540; the
+  antiderivative may differ from SymPy's by a constant, D27f), `series` around 0 (×27), `.subs`
+  by 0 or by linear combinations of symbols (×20) run on PARI; `expand`, `simplify`, `cancel` and
+  `.trigsimp` return the value, already in normal form.
 
 - **Experimental, off by default: rational functions computed by PARI** (D25, D26,
   [docs/EXPRESSIONS_PROPOSAL.md](docs/EXPRESSIONS_PROPOSAL.md), step 1). With

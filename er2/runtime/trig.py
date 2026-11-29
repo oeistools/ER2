@@ -46,6 +46,18 @@ _WARNED: set[str] = set()
 _KEEP = [False]
 
 
+def _warn_slow(name, stacklevel=4):
+    """Warn once per method name that it runs on the SymPy form."""
+    if name not in _WARNED:
+        _WARNED.add(name)
+        warnings.warn(
+            f"TrigFunction.{name} runs on the SymPy form, which is "
+            "slower; it may become native in a later version",
+            ER2PerformanceWarning,
+            stacklevel=stacklevel,
+        )
+
+
 def _backend():
     """Return the started PARI backend (shared with ``rational``)."""
     return rational._backend()
@@ -218,6 +230,43 @@ class TrigFunction:
             self._sympy = _to_sympy(self._gen, self._scales)
         return self._sympy
 
+    # -- SymPy's methods, native (D27 step 2) ---------------------------
+
+    def _native(self, name, *args, **kwargs):
+        """Run ``pari_trig.<name>``; SymPy's method if it declines."""
+        from er2.backends import pari_trig
+
+        if not kwargs:
+            result = getattr(pari_trig, name)(self, *args)
+            if result is not NotImplemented:
+                return result
+        _warn_slow(name)
+        return getattr(self._sympy_(), name)(*args, **kwargs)
+
+    def diff(self, *symbols: Any, **kwargs: Any) -> Any:
+        """Differentiate: ``f.diff(x)``, ``f.diff(x, 2)``, ``f.diff(x, y)``."""
+        return self._native("diff", *symbols, **kwargs)
+
+    def integrate(self, *args: Any, **kwargs: Any) -> Any:
+        """Antiderivative in ``x`` (D27f: no constant added)."""
+        return self._native("integrate", *args, **kwargs)
+
+    def subs(self, *args: Any, **kwargs: Any) -> Any:
+        """Substitute symbols by 0 or linear combinations of symbols."""
+        return self._native("subs", *args, **kwargs)
+
+    def expand(self, *args: Any, **kwargs: Any) -> Any:
+        """Return ``self``: it is in its normal form (options: SymPy)."""
+        return self._native("unchanged", *args, **kwargs)
+
+    def simplify(self, *args: Any, **kwargs: Any) -> Any:
+        """Return ``self``: it is in its normal form (D27c)."""
+        return self._native("unchanged", *args, **kwargs)
+
+    def trigsimp(self, *args: Any, **kwargs: Any) -> Any:
+        """Return ``self``: it is in its normal form (D27c)."""
+        return self._native("unchanged", *args, **kwargs)
+
     @property
     def free_symbols(self) -> set[Any]:
         """The SymPy symbols of the value."""
@@ -227,14 +276,7 @@ class TrigFunction:
         """Fall back to the SymPy form for the methods not defined here."""
         if name.startswith("_"):
             raise AttributeError(name)
-        if name not in _WARNED:
-            _WARNED.add(name)
-            warnings.warn(
-                f"TrigFunction.{name} runs on the SymPy form, which is "
-                "slower; it may become native in a later version",
-                ER2PerformanceWarning,
-                stacklevel=2,
-            )
+        _warn_slow(name, stacklevel=3)
         return getattr(self._sympy_(), name)
 
     def __repr__(self) -> str:

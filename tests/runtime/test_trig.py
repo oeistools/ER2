@@ -213,3 +213,90 @@ def test_survives_set_stack():
     pari_backend.set_stack(10**8)
     assert same_value(f, sympy.tan(X) ** 2 + sympy.sin(X / 2))
     assert f - sin(x / 2) == tan(x) ** 2
+
+
+# -- step 2: operations in PARI ------------------------------------------
+
+
+@pytest.mark.filterwarnings("ignore::er2.config.ER2PerformanceWarning")
+@pytest.mark.parametrize("seed", range(30))
+def test_diff_and_subs_match_sympy(seed):
+    """``subs({x: x - y})`` has the old symbol in the new value: SymPy's."""
+    from er2 import dispatch
+
+    value, expr = _random_value(random.Random(seed))
+    if not isinstance(value, TrigFunction):
+        return
+    assert same_value(dispatch.diff(value, x), sympy.diff(expr, X))
+    assert same_value(value.diff(y, 2), sympy.diff(expr, Y, 2))
+    assert same_value(value.subs(x, 2 * y), expr.subs(X, 2 * Y))
+    assert same_value(value.subs({x: x - y}), expr.subs(X, X - Y))
+    assert same_value(value.subs(x, 0), expr.subs(X, 0))
+
+
+@pytest.mark.parametrize("seed", range(30))
+def test_integrate_is_an_antiderivative(seed):
+    """D27f: d/dx of the result is the integrand (up to a constant)."""
+    from er2 import dispatch
+    from er2.backends import pari_trig
+
+    value, expr = _random_value(random.Random(seed))
+    if not isinstance(value, TrigFunction):
+        return
+    result = pari_trig.integrate(value, x)
+    if result is NotImplemented:
+        return
+    assert same_value(dispatch.diff(result, x), expr)
+
+
+def test_integrate_cases():
+    from er2 import dispatch
+
+    assert str(dispatch.integrate(sin(x) * cos(x), x)) == "-cos(2*x)/4"
+    assert str(dispatch.integrate(sin(x) ** 2, x)) == "x/2 - sin(2*x)/4"
+    assert str(dispatch.integrate(x**2 * sin(x), x)) == (
+        "2*x*sin(x) + (2 - x^2)*cos(x)"
+    )
+    assert dispatch.integrate(cos(x) * y, x) == y * sin(x)
+    # SymPy's own: definite integrals, quotients by sin/cos
+    assert dispatch.integrate(cos(x), (X, 0, sympy.pi / 2)) == 1
+    assert dispatch.integrate(sin(x) / cos(x), x) == -sympy.log(sympy.cos(X))
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_series_matches_sympy(seed):
+    from er2 import dispatch
+    from er2.backends import pari_trig
+
+    rnd = random.Random(seed)
+    atoms = [sin(x), cos(2 * x), tan(x), sin(x / 2), x, 1]
+    value = rnd.choice(atoms)
+    for _ in range(rnd.randint(1, 3)):
+        value = value * rnd.choice(atoms) + rnd.choice(atoms)
+    if not isinstance(value, TrigFunction):
+        return
+    for n in (3, 6):
+        assert pari_trig.series(value, x, 0, n) is not NotImplemented
+        assert dispatch.series(value, x, 0, n) == sympy.series(
+            value._sympy_(), X, 0, n
+        )
+
+
+def test_series_cases():
+    from er2 import dispatch
+
+    assert dispatch.series(cos(x) / sin(x), x, 0, 6) == sympy.series(
+        sympy.cot(X), X, 0, 6
+    )
+    assert dispatch.series(sin(x), x, 1, 3) == sympy.series(
+        sympy.sin(X), X, 1, 3
+    )  # another point: SymPy's
+
+
+def test_simplify_and_expand_return_the_value():
+    from er2 import dispatch
+
+    f = sin(x) ** 2
+    assert dispatch.simplify(f) is f and dispatch.expand(f) is f
+    assert f.trigsimp() is f and f.simplify() is f and f.expand() is f
+    assert str(dispatch.diff(tan(x), x)) == "2/(cos(2*x) + 1)"

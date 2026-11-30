@@ -55,6 +55,11 @@ What is stable already, and what is not:
 
 ### Fixed
 
+- An integer or rational to a non-integer rational power (`7^(1/2)`, `8^(2/3)`) ran into an
+  infinite recursion (`RecursionError`) instead of giving the float Python gives (LANGUAGE.md §3.7
+  R3): `Rational.__rpow__` handed itself back to `Fraction`, which, the exponent being a subclass,
+  called it again. Found rendering ER2-ENGINE examples.
+
 - The warning "'^' is a power in ER2; use '^^' for XOR" (LANGUAGE.md §2.4 R4) looked for `&`, `|`,
   `<<`, `>>`, `~` and hex or binary literals in the text of the line, so a `"|"` inside a string
   raised it (`print(x^2, "|", y)`). It now looks at the tokens: strings and comments never count.

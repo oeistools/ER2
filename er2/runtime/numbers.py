@@ -350,7 +350,20 @@ class Rational(Fraction):
     )
     __mod__ = _fast(_mod, _exact(Fraction.__mod__))
     __rmod__ = _fast(_mod, _exact(Fraction.__rmod__), reflected=True)
-    __rpow__ = _exact(Fraction.__rpow__)
+
+    def __rpow__(self, other: Any, modulo: Any = None) -> Any:
+        """Exact ``other ** self``, as ``Fraction.__rpow__`` (§3.7 R3).
+
+        ``Fraction.__rpow__`` computes ``Fraction(other) ** self``, and
+        with ``self`` a subclass of ``Fraction`` Python tries this method
+        first again, without end (``7 ** Rational(1, 2)``).  A plain
+        ``Fraction`` copy of ``self`` ends it: ``7^(1/2)`` is the float
+        Python gives.
+        """
+        if modulo is not None:
+            return NotImplemented
+        plain = Fraction(self.numerator, self.denominator)
+        return normalize(Fraction.__rpow__(plain, other))
 
     def __pow__(self, other: Any, modulo: Any = None) -> Any:
         """Exact ``**``; an ``int`` exponent as ``Fraction.__pow__``."""

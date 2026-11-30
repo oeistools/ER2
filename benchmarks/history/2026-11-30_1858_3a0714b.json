@@ -1,0 +1,550 @@
+{
+  "date": "2026-11-30 18:58",
+  "commit": "3a0714b7deb0ecc6455900e8f79a5583f0598d9b",
+  "branch": "main",
+  "dirty": false,
+  "note": "0.9.0: symbolic core on PARI, display_math",
+  "environment": {
+    "python": "3.14.6",
+    "sympy": "1.14.0",
+    "cypari2": "2.2.4",
+    "er2": "0.9.0",
+    "machine": "x86_64",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "processor": ""
+  },
+  "benchmarks": [
+    {
+      "section": "Startup",
+      "label": "`er2` startup, integers and rationals only",
+      "er2_s": 0.0979235650000021,
+      "reference": "Python",
+      "reference_s": 0.024814423000009356
+    },
+    {
+      "section": "Startup",
+      "label": "`er2` startup, number theory only",
+      "er2_s": 0.09452631400000655,
+      "reference": "Python",
+      "reference_s": 0.024814423000009356
+    },
+    {
+      "section": "Startup",
+      "label": "`er2` startup, with symbols (loads SymPy)",
+      "er2_s": 0.5541704520000224,
+      "reference": "Python",
+      "reference_s": 0.024814423000009356
+    },
+    {
+      "section": "Dispatch overhead (§2.1)",
+      "label": "choose a backend: phi(n), an integer",
+      "er2_s": 3.27608861923226e-07,
+      "reference": "the whole call",
+      "reference_s": 6.836498245238985e-06
+    },
+    {
+      "section": "Dispatch overhead (§2.1)",
+      "label": "choose a backend: det, 10x10 over Z",
+      "er2_s": 1.9756821022033676e-06,
+      "reference": "the whole call",
+      "reference_s": 0.0001080507727050789
+    },
+    {
+      "section": "Dispatch overhead (§2.1)",
+      "label": "choose a backend: det, 10x10 with a symbol",
+      "er2_s": 0.0007503102578124976,
+      "reference": "the whole call",
+      "reference_s": 0.0015793229492188088
+    },
+    {
+      "section": "Dispatch overhead (§2.1)",
+      "label": "choose a backend: factor, a polynomial over Q",
+      "er2_s": 6.60767021484418e-05,
+      "reference": "the whole call",
+      "reference_s": 0.0004478975839843635
+    },
+    {
+      "section": "Integer arithmetic (D2)",
+      "label": "numeric loop, 20000 iterations (ER2 literals)",
+      "er2_s": 0.0016864571796875172,
+      "reference": "Python `int`",
+      "reference_s": 0.0019517198046874462
+    },
+    {
+      "section": "Integer arithmetic (D2)",
+      "label": "`a + b` in an ER2 function",
+      "er2_s": 9.057613563538225e-08,
+      "reference": "the same Python function",
+      "reference_s": 8.673293495179714e-08
+    },
+    {
+      "section": "Integer arithmetic (D2)",
+      "label": "`Integer(a) + Integer(b)`, the explicit class",
+      "er2_s": 3.640872907638491e-07,
+      "reference": "`int` `a + b`",
+      "reference_s": 9.894190025332042e-08
+    },
+    {
+      "section": "Exact rationals and large integers",
+      "label": "`a + b`, rationals",
+      "er2_s": 9.093739814758882e-07,
+      "reference": "`fractions.Fraction`",
+      "reference_s": 7.608280525207975e-07
+    },
+    {
+      "section": "Exact rationals and large integers",
+      "label": "`a * b / (a - b)`, rationals",
+      "er2_s": 2.631422069549567e-06,
+      "reference": "`fractions.Fraction`",
+      "reference_s": 2.3918515930174827e-06
+    },
+    {
+      "section": "Exact rationals and large integers",
+      "label": "`3^20000 * 3^20000`, large integers",
+      "er2_s": 0.0003854162216797019,
+      "reference": "`int`",
+      "reference_s": 0.0003240329833984479
+    },
+    {
+      "section": "Number theory",
+      "label": "phi(n), n ≈ 1.2e8",
+      "er2_s": 8.08452418518072e-06,
+      "reference": "cypari2",
+      "reference_s": 3.9877893981939486e-06
+    },
+    {
+      "section": "Number theory",
+      "label": "phi(n), n ≈ 1.2e8",
+      "er2_s": 8.08452418518072e-06,
+      "reference": "SymPy",
+      "reference_s": 0.00011013536279297353
+    },
+    {
+      "section": "Number theory",
+      "label": "sigma(n), n ≈ 1.2e8",
+      "er2_s": 8.425164260864731e-06,
+      "reference": "cypari2",
+      "reference_s": 3.5277449493414936e-06
+    },
+    {
+      "section": "Number theory",
+      "label": "sigma(n), n ≈ 1.2e8",
+      "er2_s": 8.425164260864731e-06,
+      "reference": "SymPy",
+      "reference_s": 0.0001205188835449178
+    },
+    {
+      "section": "Number theory",
+      "label": "isprime(2^127 - 1), proven",
+      "er2_s": 0.0005151402353515411,
+      "reference": "cypari2",
+      "reference_s": 0.00044114156347657696
+    },
+    {
+      "section": "Number theory",
+      "label": "ispseudoprime (BPSW), Mersenne primes",
+      "er2_s": 2.814761761474674e-05,
+      "reference": "cypari2",
+      "reference_s": 2.651344598388755e-05
+    },
+    {
+      "section": "Number theory",
+      "label": "ispseudoprime (BPSW), Mersenne primes",
+      "er2_s": 2.814761761474674e-05,
+      "reference": "SymPy",
+      "reference_s": 9.069551293945655e-05
+    },
+    {
+      "section": "Number theory",
+      "label": "factor(n), n ≈ 1e18 semiprime",
+      "er2_s": 0.000253457148437497,
+      "reference": "cypari2",
+      "reference_s": 0.0002297804931640779
+    },
+    {
+      "section": "Number theory",
+      "label": "factor(n), n ≈ 1e18 semiprime",
+      "er2_s": 0.000253457148437497,
+      "reference": "SymPy",
+      "reference_s": 0.014948595187497915
+    },
+    {
+      "section": "Polynomial factorization",
+      "label": "factor, degree 4",
+      "er2_s": 0.0003064799873047086,
+      "reference": "SymPy `factor`",
+      "reference_s": 0.0009311750585936363
+    },
+    {
+      "section": "Polynomial factorization",
+      "label": "factor, degree 9",
+      "er2_s": 0.000693974707031253,
+      "reference": "SymPy `factor`",
+      "reference_s": 0.002505519882812557
+    },
+    {
+      "section": "Polynomial factorization",
+      "label": "factor, degree 22",
+      "er2_s": 0.0016567158945310911,
+      "reference": "SymPy `factor`",
+      "reference_s": 0.010921276312499728
+    },
+    {
+      "section": "Polynomial factorization",
+      "label": "factor, degree 60",
+      "er2_s": 0.011203788312499796,
+      "reference": "SymPy `factor`",
+      "reference_s": 0.27974832600000354
+    },
+    {
+      "section": "Polynomials over F_p (M5)",
+      "label": "factor mod 7, degree 12",
+      "er2_s": 0.0003720350722656307,
+      "reference": "cypari2",
+      "reference_s": 2.1811504943847204e-05
+    },
+    {
+      "section": "Polynomials over F_p (M5)",
+      "label": "factor mod 7, degree 12",
+      "er2_s": 0.0003720350722656307,
+      "reference": "SymPy",
+      "reference_s": 0.0029212549140624766
+    },
+    {
+      "section": "Polynomials over F_p (M5)",
+      "label": "factor mod 7, degree 48",
+      "er2_s": 0.001576657910156154,
+      "reference": "cypari2",
+      "reference_s": 0.0006480539755859271
+    },
+    {
+      "section": "Polynomials over F_p (M5)",
+      "label": "factor mod 7, degree 48",
+      "er2_s": 0.001576657910156154,
+      "reference": "SymPy",
+      "reference_s": 0.02045154206249933
+    },
+    {
+      "section": "Linear algebra (M5)",
+      "label": "det, 10x10 over Z",
+      "er2_s": 9.054399633788568e-05,
+      "reference": "cypari2",
+      "reference_s": 1.3996240966797358e-05
+    },
+    {
+      "section": "Linear algebra (M5)",
+      "label": "det, 10x10 over Z",
+      "er2_s": 9.054399633788568e-05,
+      "reference": "SymPy",
+      "reference_s": 0.005708914499999551
+    },
+    {
+      "section": "Linear algebra (M5)",
+      "label": "kernel, 10x10 over Z",
+      "er2_s": 0.0002470868359375489,
+      "reference": "cypari2",
+      "reference_s": 2.4531366577148356e-05
+    },
+    {
+      "section": "Linear algebra (M5)",
+      "label": "kernel, 10x10 over Z",
+      "er2_s": 0.0002470868359375489,
+      "reference": "SymPy",
+      "reference_s": 0.000946424015624947
+    },
+    {
+      "section": "Linear algebra (M5)",
+      "label": "hermite_form, 10x10 over Z",
+      "er2_s": 0.000206826117919931,
+      "reference": "cypari2",
+      "reference_s": 3.884852954101625e-05
+    },
+    {
+      "section": "Linear algebra (M5)",
+      "label": "hermite_form, 10x10 over Z",
+      "er2_s": 0.000206826117919931,
+      "reference": "SymPy",
+      "reference_s": 0.0003679401513672076
+    },
+    {
+      "section": "Linear algebra (M5)",
+      "label": "smith_form, 10x10 over Z",
+      "er2_s": 0.00032342336914065184,
+      "reference": "cypari2",
+      "reference_s": 7.039134179687156e-05
+    },
+    {
+      "section": "Linear algebra (M5)",
+      "label": "smith_form, 10x10 over Z",
+      "er2_s": 0.00032342336914065184,
+      "reference": "SymPy",
+      "reference_s": 0.0010463745546875902
+    },
+    {
+      "section": "Linear algebra (M5)",
+      "label": "det, 20x20 over Z",
+      "er2_s": 0.0004280460410156506,
+      "reference": "cypari2",
+      "reference_s": 0.0001793608178710937
+    },
+    {
+      "section": "Linear algebra (M5)",
+      "label": "det, 20x20 over Z",
+      "er2_s": 0.0004280460410156506,
+      "reference": "SymPy",
+      "reference_s": 0.04905116556249922
+    },
+    {
+      "section": "Linear algebra (M5)",
+      "label": "kernel, 20x20 over Z",
+      "er2_s": 0.0008839125703126172,
+      "reference": "cypari2",
+      "reference_s": 0.0003875938359375053
+    },
+    {
+      "section": "Linear algebra (M5)",
+      "label": "kernel, 20x20 over Z",
+      "er2_s": 0.0008839125703126172,
+      "reference": "SymPy",
+      "reference_s": 0.0037702721250001403
+    },
+    {
+      "section": "Linear algebra (M5)",
+      "label": "hermite_form, 20x20 over Z",
+      "er2_s": 0.0007228835898437369,
+      "reference": "cypari2",
+      "reference_s": 0.00028036145996090944
+    },
+    {
+      "section": "Linear algebra (M5)",
+      "label": "hermite_form, 20x20 over Z",
+      "er2_s": 0.0007228835898437369,
+      "reference": "SymPy",
+      "reference_s": 0.0037123335156250548
+    },
+    {
+      "section": "Linear algebra (M5)",
+      "label": "smith_form, 20x20 over Z",
+      "er2_s": 0.0010496167773437204,
+      "reference": "cypari2",
+      "reference_s": 0.0006380196787109105
+    },
+    {
+      "section": "Linear algebra (M5)",
+      "label": "smith_form, 20x20 over Z",
+      "er2_s": 0.0010496167773437204,
+      "reference": "SymPy",
+      "reference_s": 0.0045943130000001275
+    },
+    {
+      "section": "Calculus and series",
+      "label": "expand((x + k)^20)",
+      "er2_s": 0.008473724171874863,
+      "reference": "SymPy `expand`",
+      "reference_s": 0.009026322171875378
+    },
+    {
+      "section": "Calculus and series",
+      "label": "diff, 5th derivative of x^k e^x sin(x)",
+      "er2_s": 0.04398284275000108,
+      "reference": "SymPy `diff`",
+      "reference_s": 0.04146818193749979
+    },
+    {
+      "section": "Calculus and series",
+      "label": "integrate x^k e^x",
+      "er2_s": 0.06545417643749829,
+      "reference": "SymPy `integrate`",
+      "reference_s": 0.07257375862499771
+    },
+    {
+      "section": "Calculus and series",
+      "label": "series of sin(x) e^(kx), order 10",
+      "er2_s": 0.15528434850000394,
+      "reference": "SymPy `series`",
+      "reference_s": 0.1515491099999906
+    },
+    {
+      "section": "Calculus and series",
+      "label": "limit of (sin(kx) - kx) / x^3 at 0",
+      "er2_s": 0.029694757125000137,
+      "reference": "SymPy `limit`",
+      "reference_s": 0.030878316437497944
+    },
+    {
+      "section": "Rational functions in PARI (D26, switch on)",
+      "label": "f + g (rational functions in x, y)",
+      "er2_s": 1.292662225341884e-05,
+      "reference": "SymPy `cancel(f + g)`",
+      "reference_s": 0.028383225812497415
+    },
+    {
+      "section": "Rational functions in PARI (D26, switch on)",
+      "label": "gcd of polynomials in x, y",
+      "er2_s": 6.18034963379005e-05,
+      "reference": "SymPy `gcd`",
+      "reference_s": 0.011564726968749994
+    },
+    {
+      "section": "Rational functions in PARI (D26, switch on)",
+      "label": "factor of a polynomial in x, y",
+      "er2_s": 0.0004999637763671849,
+      "reference": "SymPy `factor`",
+      "reference_s": 0.023893428249998294
+    },
+    {
+      "section": "Rational functions in PARI (D26, switch on)",
+      "label": "resultant in x",
+      "er2_s": 3.567374371337903e-05,
+      "reference": "SymPy `resultant`",
+      "reference_s": 0.0216168034374995
+    },
+    {
+      "section": "Rational functions in PARI (D26, switch on)",
+      "label": "diff of a rational function",
+      "er2_s": 1.7428012512206437e-05,
+      "reference": "SymPy `diff` + `cancel`",
+      "reference_s": 0.045639091249995545
+    },
+    {
+      "section": "Rational functions in PARI (D26, switch on)",
+      "label": "series of a rational function, order 20",
+      "er2_s": 0.00027574175000000256,
+      "reference": "SymPy `series`",
+      "reference_s": 0.15748058674999754
+    },
+    {
+      "section": "Rational functions in PARI (D26, switch on)",
+      "label": "solve, roots of degree <= 2",
+      "er2_s": 0.0004110927480468485,
+      "reference": "SymPy `solve`",
+      "reference_s": 0.03377594943749784
+    },
+    {
+      "section": "Rational functions in PARI (D26, switch on)",
+      "label": "collect by x",
+      "er2_s": 0.00041997705273438823,
+      "reference": "SymPy `collect`",
+      "reference_s": 0.0118255868124999
+    },
+    {
+      "section": "Rational functions in PARI (D26, switch on)",
+      "label": "solve(A, b), 3x3 polynomials in x, y",
+      "er2_s": 0.04570794274999912,
+      "reference": "SymPy `Matrix.solve`",
+      "reference_s": 3.7352692270000034
+    },
+    {
+      "section": "Rational functions in PARI (D26, switch on)",
+      "label": "det, 4x4 polynomials in x, y",
+      "er2_s": 0.008147721718749779,
+      "reference": "SymPy `det`",
+      "reference_s": 0.6569431420000456
+    },
+    {
+      "section": "Elementary functions in PARI (D27, D28, switch on)",
+      "label": "decide (sin x + cos x)^8 - (1 + sin 2x)^4 = 0",
+      "er2_s": 0.00031856958300779947,
+      "reference": "SymPy `trigsimp`",
+      "reference_s": 0.17166106524999236
+    },
+    {
+      "section": "Elementary functions in PARI (D27, D28, switch on)",
+      "label": "linearize and print sin^(k+2) x cos^2 x",
+      "er2_s": 0.0013301845781250599,
+      "reference": "SymPy `fu` (does not linearize)",
+      "reference_s": 0.030738327999998205
+    },
+    {
+      "section": "Elementary functions in PARI (D27, D28, switch on)",
+      "label": "diff of sin^(k+2) x cos^2 x",
+      "er2_s": 6.718614868161943e-05,
+      "reference": "SymPy `diff`",
+      "reference_s": 0.011325676078124403
+    },
+    {
+      "section": "Elementary functions in PARI (D27, D28, switch on)",
+      "label": "integrate x^k sin^2 x cos x",
+      "er2_s": 0.0003415962978515763,
+      "reference": "SymPy `integrate`",
+      "reference_s": 0.936328522249994
+    },
+    {
+      "section": "Elementary functions in PARI (D27, D28, switch on)",
+      "label": "decide cosh^2 x - sinh^2 x = 1",
+      "er2_s": 0.00012070118432616628,
+      "reference": "SymPy `simplify`",
+      "reference_s": 0.033437319937505094
+    },
+    {
+      "section": "Elementary functions in PARI (D27, D28, switch on)",
+      "label": "integrate x^k e^(-x) sin x",
+      "er2_s": 0.00032585002832030696,
+      "reference": "SymPy `integrate`",
+      "reference_s": 3.302046083999926
+    },
+    {
+      "section": "Elementary functions in PARI (D27, D28, switch on)",
+      "label": "series of tan x, order 12",
+      "er2_s": 0.0010667457773436695,
+      "reference": "SymPy `series`",
+      "reference_s": 0.026862968562497258
+    },
+    {
+      "section": "Elliptic curves (D29)",
+      "label": "torsion points of y^2 = x^3 + a x + b over Q",
+      "er2_s": 6.243107568359996e-05,
+      "reference": "SymPy `torsion_points`",
+      "reference_s": 0.10226096199997414
+    },
+    {
+      "section": "Elliptic curves (D29)",
+      "label": "number of points over F_1009",
+      "er2_s": 4.038529461670298e-05,
+      "reference": "SymPy `order` (enumeration)",
+      "reference_s": 0.7145443619999696
+    },
+    {
+      "section": "Conversions SymPy <-> PARI (§2.1)",
+      "label": "SymPy to PARI, 10x10 integer matrix",
+      "er2_s": 6.44972512207076e-05,
+      "reference": "PARI `matdet` on it",
+      "reference_s": 1.3577396728511881e-05
+    },
+    {
+      "section": "Conversions SymPy <-> PARI (§2.1)",
+      "label": "PARI to SymPy, 10x10 integer matrix",
+      "er2_s": 4.334230737304545e-05,
+      "reference": "PARI `mathnf` that made it",
+      "reference_s": 3.5208910034181806e-05
+    },
+    {
+      "section": "Conversions SymPy <-> PARI (§2.1)",
+      "label": "SymPy to PARI, 20x20 integer matrix",
+      "er2_s": 0.0002203963251953267,
+      "reference": "PARI `matdet` on it",
+      "reference_s": 0.00015958339990235215
+    },
+    {
+      "section": "Conversions SymPy <-> PARI (§2.1)",
+      "label": "PARI to SymPy, 20x20 integer matrix",
+      "er2_s": 0.00010683201831054867,
+      "reference": "PARI `mathnf` that made it",
+      "reference_s": 0.0002697528427735296
+    },
+    {
+      "section": "Conversions SymPy <-> PARI (§2.1)",
+      "label": "SymPy to PARI, polynomial of degree 12",
+      "er2_s": 8.52485229492217e-05,
+      "reference": "PARI `factormod` mod 7 on it",
+      "reference_s": 2.152644628906214e-05
+    },
+    {
+      "section": "Conversions SymPy <-> PARI (§2.1)",
+      "label": "SymPy to PARI, polynomial of degree 48",
+      "er2_s": 0.00023669619433586142,
+      "reference": "PARI `factormod` mod 7 on it",
+      "reference_s": 0.0006906900810547123
+    }
+  ]
+}

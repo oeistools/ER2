@@ -209,3 +209,7 @@ def test_exact_div_and_pow():
     assert exact_pow(Rational(2, 3), -1) == Rational(3, 2)
     assert exact_pow(2, 10) == 1024 and type(exact_pow(2, 10)) is int
     assert exact_pow(2.0, -1) == 0.5
+    # a non-integer power is Python's: a float, not a recursion
+    for base in (7, Rational(1, 4), 2):
+        assert exact_pow(base, Rational(1, 2)) == base ** Fraction(1, 2)
+    assert exact_pow(8, Rational(2, 3)) == 8 ** Fraction(2, 3)

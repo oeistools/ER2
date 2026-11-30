@@ -55,9 +55,16 @@ change that. The end-to-end figure is the one to quote, never the backend's.
 | D29: elliptic curves through PARI | points over F_1009 41.9 us against 776 ms (SymPy enumerates) |
 | A program with symbols that does not print | starts without SymPy: 0.11 s |
 
+## Done (2026-11-30)
+
+| Change | Effect |
+| --- | --- |
+| D32, phases 1 and 2: polynomials and fractions printed from PARI, without SymPy | `sym x; print((x + 1)^5)` from 0.62 to 0.09 s |
+
 ## Open, in order
 
-1. **Printing a symbolic value loads SymPy** (measured 2026-11-29). `RationalFunction` and
+1. **Printing a symbolic value loads SymPy** (measured 2026-11-29; rational functions done in D32
+   phases 1 and 2, 2026-11-30: `ElementaryFunction` is left). `RationalFunction` and
    `ElementaryFunction` print and give their LaTeX through their SymPy form, so `sym x` and
    `print(x^2 + 1)` take 0.62 s instead of 0.11 s, almost all of it importing SymPy. Writing
    the text and the LaTeX from PARI's object would keep such programs without SymPy; it must

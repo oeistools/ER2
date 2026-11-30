@@ -4,6 +4,10 @@ import subprocess
 import sys
 import textwrap
 
+import pytest
+
+from er2 import config
+
 ER2 = [sys.executable, "-m", "er2"]
 
 
@@ -53,6 +57,28 @@ def test_symbols_load_sympy_and_er2_printing(tmp_path):
         """,
     )
     assert out == "False\nt^2 (t - 1)*(t + 1) factorial(t)\n"
+
+
+@pytest.mark.skipif(
+    not config.rational_core, reason="symbols are SymPy's (D26 switch off)"
+)
+def test_printing_a_rational_function_does_not_load_sympy(tmp_path):
+    # D32: rational functions are printed from PARI
+    out = run(
+        tmp_path,
+        """
+        import sys
+        sym x, y
+        print((x + y)^2, 1 - x^2, x^3/3 - 2/5*x)
+        print(latex((x^2 + 1)/2), (x^2 + 1)/(2*y), latex(1/(x - y)))
+        print("sympy" in sys.modules)
+        """,
+    )
+    assert out.splitlines() == [
+        "x^2 + 2*x*y + y^2 1 - x^2 x^3/3 - 2*x/5",
+        r"\frac{x^{2}}{2} + \frac{1}{2} (x^2 + 1)/(2*y) \frac{1}{x - y}",
+        "False",
+    ]
 
 
 def test_prelude_sympy_names_are_there_when_used(tmp_path):

@@ -125,7 +125,7 @@ def _make(gen, scales):
         return rational._wrap(gen)  # no function left: rational
     value = ElementaryFunction.__new__(ElementaryFunction)
     value._scales = {k: scales[k] for k in present}
-    value._gen, value._sympy = None, None
+    value._gen, value._sympy, value._nodes = None, None, None
     if _backend().in_callback() and not _KEEP[0]:
         value._sympy = _to_sympy(gen, value._scales)  # D26c: not kept
     else:
@@ -193,7 +193,7 @@ def _binary(name, operation):
 class ElementaryFunction:
     """A rational expression in sin, cos, exp... of linear arguments."""
 
-    __slots__ = ("_gen", "_scales", "_sympy")
+    __slots__ = ("_gen", "_scales", "_sympy", "_nodes")
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         """Refuse direct creation: values come from sin, cos, exp..."""
@@ -323,8 +323,25 @@ class ElementaryFunction:
         _warn_slow(name, stacklevel=3)
         return getattr(self._sympy_(), name)
 
+    def _printed(self):
+        """Return the linearized form as nodes, without SymPy (D32)."""
+        if self._gen is None:
+            return None
+        if self._nodes is None:
+            self._nodes = printed_form(self._gen, self._scales) or False
+        return self._nodes or None
+
     def __repr__(self) -> str:
-        """Return mathematical notation, as ER2 prints SymPy expressions."""
+        """Return mathematical notation, as ER2 prints SymPy expressions.
+
+        Written from the PARI object without loading SymPy (D32), or
+        through the SymPy form if that cannot be done.
+        """
+        nodes = self._printed()
+        if nodes is not None:
+            from er2.backends import sympy_like
+
+            return sympy_like.text(nodes)
         from er2.printing import er2_str
 
         return er2_str(self._sympy_())
@@ -332,7 +349,18 @@ class ElementaryFunction:
     __str__ = __repr__
 
     def _latex(self, printer: Any) -> str:
-        """Return the LaTeX of the SymPy form (SymPy's printer protocol)."""
+        """Return the LaTeX, as SymPy writes it (its printer protocol).
+
+        With ER2's own ``latex()`` and no options, written without SymPy
+        (D32); otherwise SymPy's printer writes the SymPy form.
+        """
+        nodes = self._printed()
+        if nodes is not None and getattr(printer, "options", None) == {}:
+            from er2.backends import sympy_like
+
+            tex = sympy_like.latex(nodes)
+            if tex is not None:
+                return tex
         return printer._print(self._sympy_())
 
     def _repr_latex_(self) -> str:
@@ -393,9 +421,9 @@ def _exponential(coefficients, trig):
 
 def _head(name, arg):
     """Return ``name(arg)``: an ElementaryFunction in the fragment."""
-    sympy = _lazy.sympy()
     coefficients = _linear(arg) if config.elementary_core else None
     if coefficients is None:
+        sympy = _lazy.sympy()  # only here: sin(x) itself needs no SymPy
         if isinstance(arg, (rational.RationalFunction, ElementaryFunction)):
             arg = arg._sympy_()
         return getattr(sympy, name)(arg)
@@ -517,7 +545,68 @@ def _scalar_lead(g):
     return PARI.simplify(g)
 
 
+class _SympyBuilder:
+    """Builds the linearized form as SymPy objects."""
+
+    def __init__(self):
+        sympy = _lazy.sympy()
+        self.Rational, self.Symbol = sympy.Rational, sympy.Symbol  # noqa: N815
+        self.Add = sympy.Add  # noqa: N815
+        self.exp, self.cos, self.sin = sympy.exp, sympy.cos, sympy.sin
+        self.coefficient = _coefficient
+
+
+class _NodeBuilder:
+    """Builds it as ``er2.backends.sympy_like`` nodes (D32): no SymPy."""
+
+    def __init__(self):
+        from er2.backends import sympy_like
+
+        self.Rational = lambda p, q: sympy_like.Num(Fraction(p, q))  # noqa: N815
+        self.Symbol = sympy_like.Sym  # noqa: N815
+        self.Add = lambda *a: sympy_like.add(*map(sympy_like.as_node, a))  # noqa: N815
+        self.exp = lambda a: sympy_like.function("exp", a)
+        self.cos = lambda a: sympy_like.function("cos", a)
+        self.sin = lambda a: sympy_like.function("sin", a)
+        self.coefficient = _node_coefficient
+
+
+def _node_coefficient(c):
+    """Return a real coefficient (a polynomial in the symbols) as a node."""
+    from er2.backends import pari_printing, sympy_like
+
+    terms = pari_printing._lex_terms(_backend().PARI.simplify(c))
+    if terms is None:
+        raise sympy_like.Unsupported("not a polynomial coefficient")
+    return sympy_like.add(
+        sympy_like.Num(0),
+        *(
+            sympy_like.mul(
+                sympy_like.Num(coeff),
+                *(sympy_like.Pow(sympy_like.Sym(n), k) if k != 1
+                  else sympy_like.Sym(n) for n, k in monomial),
+            )
+            for coeff, monomial in terms
+        ),
+    )  # fmt: skip
+
+
+def printed_form(gen, scales):
+    """Return the linearized form as ``sympy_like`` nodes, or ``None``."""
+    from er2.backends import sympy_like
+
+    try:
+        return _linearized(gen, scales, _NodeBuilder())
+    except sympy_like.Unsupported:
+        return None
+
+
 def _to_sympy(gen, scales):
+    """Return ``gen`` linearized, as a SymPy expression (D27c, D28c)."""
+    return _linearized(gen, scales, _SympyBuilder())
+
+
+def _linearized(gen, scales, lib):
     """Return ``gen`` linearized: ``c exp(k.x) cos(m.x)`` and ``sin``.
 
     The exponents of the ``z`` (trigonometric) variables are centred so
@@ -526,7 +615,6 @@ def _to_sympy(gen, scales):
     so that the denominator's lowest power is ``e^0``.  Each pair
     ``z^m, z^-m`` with the same ``w`` part becomes ``cos`` and ``sin``.
     """
-    sympy = _lazy.sympy()
     PARI = _backend().PARI  # noqa: N806 (PARI's name)
     from er2.backends import pari_rational
 
@@ -563,12 +651,12 @@ def _to_sympy(gen, scales):
     num_lin, den_lin = _linearize(num, ntrig), _linearize(den, ntrig)
     lead = den_lin[max(den_lin)]
     scalar = _scalar_lead(lead[0] if lead[0] != 0 else lead[1])
-    symbols = [sympy.Symbol(_split(k)[1]) for k in keys]
+    symbols = [lib.Symbol(_split(k)[1]) for k in keys]
 
     def angle(exponents, part):
-        return sympy.Add(
+        return lib.Add(
             *[
-                sympy.Rational(e.numerator, e.denominator * scales[k]) * s
+                lib.Rational(e.numerator, e.denominator * scales[k]) * s
                 for (j, e), k, s in zip(
                     enumerate(exponents), keys, symbols, strict=True
                 )
@@ -579,16 +667,16 @@ def _to_sympy(gen, scales):
     def build(lin):
         out = []
         for k, (a, b) in lin.items():
-            a, b = _coefficient(a / scalar), _coefficient(b / scalar)
-            growth = sympy.exp(angle(k, False))
+            a, b = lib.coefficient(a / scalar), lib.coefficient(b / scalar)
+            growth = lib.exp(angle(k, False))
             turn = angle(k, True)
             if turn == 0:
                 out.append(a * growth)
             else:
                 # one term per head (D28c): exp(x)*sin(x) + exp(x)*cos(x)
-                out.append(a * growth * sympy.cos(turn))
-                out.append(b * growth * sympy.sin(turn))
-        return sympy.Add(*out)
+                out.append(a * growth * lib.cos(turn))
+                out.append(b * growth * lib.sin(turn))
+        return lib.Add(*out)
 
     bottom = build(den_lin)
     return build(num_lin) if bottom == 1 else build(num_lin) / bottom

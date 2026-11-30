@@ -1169,7 +1169,12 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   through SymPy as before. Phase 1: polynomials; phase 2: fractions, normalized as SymPy's
   `cancel` leaves them (integer coefficients without a common factor, the denominator's leading
   coefficient positive in the order SymPy's rings give the symbols: x, y, z, then p…w, then a…o);
-  both done on 2026-11-30. Phase 3, `ElementaryFunction`, is left.
+  both done on 2026-11-30. Phase 3, `ElementaryFunction` (also 2026-11-30): its linearized form
+  is built by the same code as the SymPy form, with a builder of nodes from
+  `er2/backends/sympy_like.py`, a small port of SymPy's expressions (sort keys, `as_ordered_terms`,
+  `could_extract_minus_sign`, `Mul.flatten`'s distribution, the str and LaTeX printers) limited to
+  what that form contains. The prelude no longer loads SymPy for ER2's own `sin`, `exp`… and
+  `_x`.
 
 ## 6.1 Code style: PEP 8
 

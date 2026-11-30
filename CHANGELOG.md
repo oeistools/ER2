@@ -42,8 +42,13 @@ What is stable already, and what is not:
   that only prints such values no longer loads SymPy, so `sym x; print((x + 1)^5)` takes about
   0.09 s instead of 0.62 s. The output is SymPy's, character for character, `cancel`'s
   normalization included (compared on 20000 random polynomials and 15000 fractions). The LaTeX
-  of names SymPy translates (`alpha`, `x1`) and `ElementaryFunction` values still go through
-  SymPy.
+  of names SymPy translates (`alpha`, `x1`) still goes through SymPy.
+- `ElementaryFunction` values (`sin`, `cos`, `exp`… of linear arguments) are printed without
+  SymPy too (D32, phase 3), through a small model of SymPy's expressions
+  (`er2/backends/sympy_like.py`: its sort keys, term and factor order and printers), equal to
+  SymPy's output on 1800 random values. And a program that uses ER2's own `sin`, `exp`… or
+  the symbols `_x`… no longer loads SymPy for them when it starts: `sym x; print(sin(x)^2)`
+  takes about 0.10 s instead of 0.66 s.
 - Benchmark tables print a ratio under 0.1 with two significant figures (`×0.00054`), not
   `×0.00`, so the rows where PARI is thousands of times faster than SymPy keep their value
   (`docs/BENCHMARKS.md` from the next run, `docs/PERFORMANCE.md` now).

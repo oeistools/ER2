@@ -81,6 +81,28 @@ def test_printing_a_rational_function_does_not_load_sympy(tmp_path):
     ]
 
 
+@pytest.mark.skipif(
+    not (config.rational_core and config.elementary_core),
+    reason="sin and exp are SymPy's (D26-D28 switches off)",
+)
+def test_sin_and_exp_do_not_load_sympy(tmp_path):
+    # D32: ER2's sin, exp... need no SymPy to be built or printed
+    out = run(
+        tmp_path,
+        """
+        import sys
+        sym x
+        print(sin(x)^2, cosh(x), latex(tan(x)))
+        print("sympy" in sys.modules)
+        """,
+    )
+    assert out.splitlines() == [
+        "1/2 - cos(2*x)/2 exp(x)/2 + exp(-x)/2 "
+        r"\frac{\sin{\left(x \right)}}{\cos{\left(x \right)}}",
+        "False",
+    ]
+
+
 def test_prelude_sympy_names_are_there_when_used(tmp_path):
     out = run(tmp_path, "print(pi.evalf(5), _x^2, sin(0))\n")
     assert out == "3.1416 x^2 0\n"

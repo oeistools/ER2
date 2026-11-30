@@ -98,22 +98,46 @@ def symbols(names: str) -> tuple[Any, ...]:
     return tuple(result)
 
 
+ELEMENTARY_NAMES = (
+    "sin", "cos", "tan", "cot", "sec", "csc",
+    "exp", "sinh", "cosh", "tanh", "coth", "sech", "csch",
+)  # fmt: skip
+
+
+def _elementary_core() -> bool:
+    return config.elementary_core and config.rational_core
+
+
 def sympy_names() -> set[str]:
-    """Return the prelude names whose values are SymPy objects."""
-    return {*SYMPY_NAMES, *(f"_{name}" for name in PREDEFINED_SYMBOLS)}
+    """Return the prelude names whose values are SymPy objects.
+
+    With ER2's own symbolic core (D26–D28), ``_x`` and ``sin``, ``exp``…
+    are ER2's, so using them does not load SymPy.
+    """
+    names = set(SYMPY_NAMES)
+    if _elementary_core():
+        names -= set(ELEMENTARY_NAMES)
+    if not config.rational_core:
+        names |= {f"_{name}" for name in PREDEFINED_SYMBOLS}
+    return names
+
+
+def _uses(code: types.CodeType, wanted: set[str]) -> bool:
+    """Whether compiled ``code`` (or a function in it) names ``wanted``."""
+    pending = [code]
+    while pending:
+        current = pending.pop()
+        if wanted & set(current.co_names):
+            return True
+        pending.extend(
+            c for c in current.co_consts if isinstance(c, types.CodeType)
+        )
+    return False
 
 
 def needs_sympy(code: types.CodeType) -> bool:
     """Whether compiled ``code`` may use a SymPy value of the prelude."""
-    names = set()
-    pending = [code]
-    while pending:
-        current = pending.pop()
-        names.update(current.co_names)
-        pending.extend(
-            c for c in current.co_consts if isinstance(c, types.CodeType)
-        )
-    return bool(names & (sympy_names() | _DYNAMIC_NAMES))
+    return _uses(code, sympy_names() | _DYNAMIC_NAMES)
 
 
 def namespace(code: types.CodeType | None = None) -> dict[str, Any]:
@@ -155,27 +179,18 @@ def namespace(code: types.CodeType | None = None) -> dict[str, Any]:
         sympy = _lazy.sympy()
         for name in SYMPY_NAMES:
             ns[name] = getattr(sympy, name)
-        if config.elementary_core and config.rational_core:
-            from er2.runtime import elementary as trig
-
-            ns.update(
-                sin=trig.sin,
-                cos=trig.cos,
-                tan=trig.tan,
-                cot=trig.cot,
-                sec=trig.sec,
-                csc=trig.csc,
-                exp=trig.exp,
-                sinh=trig.sinh,
-                cosh=trig.cosh,
-                tanh=trig.tanh,
-                coth=trig.coth,
-                sech=trig.sech,
-                csch=trig.csch,
-            )
         if not config.rational_core:
             for name in PREDEFINED_SYMBOLS:
                 ns[f"_{name}"] = sympy.Symbol(name)
+    if _elementary_core() and (
+        code is None or _uses(code, set(ELEMENTARY_NAMES) | _DYNAMIC_NAMES)
+    ):
+        # ER2's own sin, exp... (D27, D28): no SymPy needed (D32)
+        from er2.runtime import elementary
+
+        ns.update(
+            {name: getattr(elementary, name) for name in ELEMENTARY_NAMES}
+        )
     return ns
 
 

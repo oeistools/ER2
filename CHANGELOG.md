@@ -37,6 +37,13 @@ What is stable already, and what is not:
 
 ### Changed
 
+- A `RationalFunction` (a polynomial or a fraction of two) is printed, and its LaTeX written,
+  from its PARI object instead of its SymPy form (D32, phases 1 and 2): a program with symbols
+  that only prints such values no longer loads SymPy, so `sym x; print((x + 1)^5)` takes about
+  0.09 s instead of 0.62 s. The output is SymPy's, character for character, `cancel`'s
+  normalization included (compared on 20000 random polynomials and 15000 fractions). The LaTeX
+  of names SymPy translates (`alpha`, `x1`) and `ElementaryFunction` values still go through
+  SymPy.
 - Benchmark tables print a ratio under 0.1 with two significant figures (`×0.00054`), not
   `×0.00`, so the rows where PARI is thousands of times faster than SymPy keep their value
   (`docs/BENCHMARKS.md` from the next run, `docs/PERFORMANCE.md` now).

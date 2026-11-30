@@ -402,6 +402,8 @@ def startup_rows(quick):
         "integers and rationals only": "print(2^100 + 1/3)\n",
         "number theory only": "print(phi(10^6), factor(360))\n",
         "with symbols (loads SymPy)": "sym x\nprint(factor(x^2 - 1))\n",
+        # D32: a polynomial is printed from PARI, without SymPy
+        "with symbols, printing a polynomial": "sym x\nprint((x + 1)^5)\n",
     }
     python = _process_time([sys.executable, "-c", "print(1)"], runs)
     rows = []

@@ -328,7 +328,17 @@ class RationalFunction:
     # -- output ---------------------------------------------------------
 
     def __repr__(self) -> str:
-        """Return mathematical notation, as ER2 prints SymPy expressions."""
+        """Return mathematical notation, as ER2 prints SymPy expressions.
+
+        A polynomial is printed from its PARI object (D32), without
+        loading SymPy; anything else through its SymPy form.
+        """
+        if self._gen is not None:
+            from er2.backends import pari_printing
+
+            text = pari_printing.text(self._gen)
+            if text is not None:
+                return text
         from er2.printing import er2_str
 
         return er2_str(self._sympy_())
@@ -336,7 +346,18 @@ class RationalFunction:
     __str__ = __repr__
 
     def _latex(self, printer: Any) -> str:
-        """Return the LaTeX of the SymPy form (SymPy's printer protocol)."""
+        """Return the LaTeX, as SymPy writes it (its printer protocol).
+
+        With ER2's own ``latex()`` and no options, a polynomial is
+        written from its PARI object (D32); otherwise SymPy's printer
+        writes the SymPy form.
+        """
+        if self._gen is not None and getattr(printer, "options", None) == {}:
+            from er2.backends import pari_printing
+
+            tex = pari_printing.latex(self._gen)
+            if tex is not None:
+                return tex
         return printer._print(self._sympy_())
 
     def _repr_latex_(self) -> str:

@@ -1157,6 +1157,19 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   matter, `` ```{er2} `` cells run with ER2, one session per document. LANGUAGE.md §10 R2 now
   names it as the one exception, and the README and the site cite it. D9 stands for the kernel
   routes.
+- **D32 — Printing symbolic values without SymPy. ✅ Resolved (2026-11-30, the user).** Printing a
+  `RationalFunction` went through its SymPy form, so `sym x; print(x^2 + 1)` took 0.62 s instead
+  of 0.11 s, nearly all of it importing SymPy (PERFORMANCE_ROADMAP, open item 1). Importing only
+  SymPy's printer does not help: `import sympy.printing.str` runs `sympy/__init__` and loads 419
+  modules (0.46 s, the same as `import sympy`), and the printer walks SymPy trees anyway. Copying
+  its code would mean copying much of SymPy's core. ER2 instead writes the text and the LaTeX
+  from the PARI object itself (`er2/backends/pari_printing.py`), following SymPy's rules (terms
+  in lex order of the symbols by name, `2*x/5`, `x^{2}`), and the tests compare the output with
+  SymPy's on random input, as for every PARI route (§3.4). Anything it cannot print yet goes
+  through SymPy as before. Phase 1: polynomials; phase 2: fractions, normalized as SymPy's
+  `cancel` leaves them (integer coefficients without a common factor, the denominator's leading
+  coefficient positive in the order SymPy's rings give the symbols: x, y, z, then p…w, then a…o);
+  both done on 2026-11-30. Phase 3, `ElementaryFunction`, is left.
 
 ## 6.1 Code style: PEP 8
 

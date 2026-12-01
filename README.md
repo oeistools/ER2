@@ -303,7 +303,7 @@ after the syntax is stable.
 ```bash
 make install                    # uv sync + the ER2 kernel inside .venv
 make test-fast                  # the tests without Jupyter and Quarto
-make check                      # ruff + all tests, as in CI
+make check                      # ruff, mypy and all tests, as in CI
 make install-global             # the `er2` command for your user, editable (uv tool)
 make preview FILE=my_doc.qmd    # live Quarto preview with the ER2 kernel
 ```

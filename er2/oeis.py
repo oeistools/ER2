@@ -1,3 +1,4 @@
+# (c) ER2 2026
 r"""The On-Line Encyclopedia of Integer Sequences (ARCHITECTURE.md §10).
 
 ``oeis`` is in the prelude::

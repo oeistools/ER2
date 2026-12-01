@@ -1,3 +1,4 @@
+# (c) ER2 2026
 # Publish a release to PyPI through a trusted publisher (docs/RELEASING.md).
 #
 # Pushing a tag vX.Y.Z starts it.  Nothing reaches PyPI until:

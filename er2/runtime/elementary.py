@@ -1,3 +1,4 @@
+# (c) ER2 2026
 r"""Trigonometric and exponential expressions computed by PARI (D27, D28).
 
 With ``z = e^(ix)`` and ``w = e^x``::

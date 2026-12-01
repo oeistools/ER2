@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Dirichlet series and Euler products (M6, D19).
 
 Expected coefficients are the classical arithmetic functions, so the

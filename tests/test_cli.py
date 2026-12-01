@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """The ``er2`` command, the REPL and ``.er2`` imports (§3.2)."""
 
 import signal

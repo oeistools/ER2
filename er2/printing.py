@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Plain-text and LaTeX output (ARCHITECTURE.md §3.6, D11).
 
 * ``ER2StrPrinter`` prints SymPy expressions in ER2 notation (``x^2``).

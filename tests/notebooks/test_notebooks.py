@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """ER2 in Jupyter and Quarto (ARCHITECTURE.md §1.2).
 
 Route A is the ``er2`` kernel; route B is ``%load_ext er2`` in a standard

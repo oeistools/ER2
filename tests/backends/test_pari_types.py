@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """PARI types with ER2 semantics (M4): SymPy <-> PARI conversions.
 
 Expected values were computed with cypari2 (PARI 2.17.2).

@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """The SymPy backend and its conversion boundary (§3.4, §3.7).
 
 Expected values were computed with SymPy 1.14.

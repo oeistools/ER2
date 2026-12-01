@@ -1,3 +1,4 @@
+-- (c) ER2 2026
 -- Show ER2 cells as ER2 (ARCHITECTURE.md §1.2, D9).
 --
 -- Cells stay ```{python} in the source: that is what Quarto's Jupyter

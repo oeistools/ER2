@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Benchmark history: one graph per section, run after run.
 
 Every ``make bench-record`` saves a run in ``benchmarks/history/`` (all

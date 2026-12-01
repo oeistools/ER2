@@ -339,4 +339,5 @@ which ER2 builds on.
 
 ## License
 
+(c) Enrique Pérez Herrero.
 [MIT](https://github.com/oeistools/ER2/blob/main/LICENSE)

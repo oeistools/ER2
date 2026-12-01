@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Measurements for the D28 proposal (docs/EXP_PROPOSAL.md).
 
 Exponentials and hyperbolic functions through ``w = e^x``:

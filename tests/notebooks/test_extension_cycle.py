@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """``%load_ext er2`` and ``%unload_ext er2`` undo each other (review A-01)."""
 
 import sys

@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Linear algebra (M5, D12).  Expected values computed with cypari2's PARI.
 
 Matrices over Q go to PARI and the others to SymPy; both routes must give

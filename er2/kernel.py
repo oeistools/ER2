@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """The ER2 Jupyter kernel (ARCHITECTURE.md §1.2, D9).
 
 An IPython kernel with ER2 enabled.  Besides cells, it also preparses

@@ -1,3 +1,4 @@
+# (c) ER2 2026
 r"""Number fields: ``NumberField(x^2 + 5)`` (ARCHITECTURE.md §6, D14).
 
 A number field is ``Q[x]/(f)`` for an irreducible ``f``.  Its elements

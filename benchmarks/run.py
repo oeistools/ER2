@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Benchmarks: ER2 against raw cypari2, SymPy and plain Python (M4).
 
 Run ``uv run python benchmarks/run.py`` to print a Markdown report, or

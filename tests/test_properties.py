@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Mathematical invariants on generated input (PLAN backlog 13).
 
 Hypothesis draws the inputs; each test states a property any correct

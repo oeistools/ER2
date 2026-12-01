@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """The dispatch table (ARCHITECTURE.md §3.4)."""
 
 import pytest

@@ -1,3 +1,4 @@
+-- (c) ER2 2026
 --- Rewrite the repository's relative links for the site.
 ---
 --- The prose pages include `docs/*.md` verbatim with `{{< include >}}`,

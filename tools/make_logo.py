@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Generate the ER2 logo and icon into ``assets/``.
 
 The mark is ``ER`` beside a tile reading ``^2``: the line you would

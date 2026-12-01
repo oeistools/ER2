@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """The benchmark script runs (``--quick``), so it cannot rot unnoticed."""
 
 import json

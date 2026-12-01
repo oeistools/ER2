@@ -1,3 +1,4 @@
+# (c) ER2 2026
 # Build the documentation site and publish it to GitHub Pages.
 #
 # The site executes real ER2 as it renders (site/index.qmd runs on the

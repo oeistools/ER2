@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """The SymPy backend: computer algebra (ARCHITECTURE.md §3.7).
 
 Arguments are converted with ``to_sympy`` before calling SymPy, and

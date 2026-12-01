@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """``Factorization``: the result of ``factor`` on numbers."""
 
 from er2.printing import latex

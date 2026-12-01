@@ -1,3 +1,4 @@
+# (c) ER2 2026
 r"""A small model of SymPy expressions, to print them without SymPy (D32).
 
 An ``ElementaryFunction`` prints as the SymPy expression its linearized

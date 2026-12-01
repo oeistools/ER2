@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """The ``er2`` command.
 
 Usage::

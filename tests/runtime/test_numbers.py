@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Exact numbers and the compatibility contract (§1.1, D6)."""
 
 import json

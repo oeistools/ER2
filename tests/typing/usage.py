@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """What a type checker sees of ER2 from Python (``er2/py.typed``).
 
 Not a pytest module: CI runs ``mypy --strict`` on it against the

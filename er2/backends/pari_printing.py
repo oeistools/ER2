@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Text and LaTeX of PARI rational functions in SymPy's form (D32).
 
 Printing a ``RationalFunction`` through its SymPy form imports SymPy,

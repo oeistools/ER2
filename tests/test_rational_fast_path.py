@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Rational ``+ - * /`` fast path: same results as ``fractions.Fraction``."""
 
 import operator

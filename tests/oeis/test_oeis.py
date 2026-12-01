@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """``er2.oeis`` against recorded OEIS responses (no network).
 
 The fixtures in ``data/`` were recorded from oeis.org on 2026-09-19 (long

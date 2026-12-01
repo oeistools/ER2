@@ -1,3 +1,4 @@
+# (c) ER2 2026
 # ER2 development tasks.  Run `make` or `make help` to list them.
 #
 # Quarto runs its Jupyter bridge on QUARTO_PYTHON, which needs nbformat,

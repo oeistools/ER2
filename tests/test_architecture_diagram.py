@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """The Mermaid diagram in ARCHITECTURE.md §2 stays well formed.
 
 GitHub renders Mermaid; this repository has no JavaScript toolchain, so

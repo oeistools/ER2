@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """The public API surface (docs/STABILITY.md).
 
 The policy's subject is a list of names, so the list lives here and is

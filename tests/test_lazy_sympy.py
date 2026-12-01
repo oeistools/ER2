@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """SymPy is loaded only when a program needs it (``er2._lazy``)."""
 
 import subprocess

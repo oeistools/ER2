@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """RationalFunction: the rational fragment computed by PARI (D25, D26).
 
 Step 1: the type, its arithmetic, printing, LaTeX, pickling and the

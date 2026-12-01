@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Polynomials over a prime field (M5, task 4).
 
 ``factor(f, modulus=p)`` and ``gcd`` go to PARI, and must give exactly

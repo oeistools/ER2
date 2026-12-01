@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """ER2 → Python translation (ARCHITECTURE.md §3.1)."""
 
 import warnings

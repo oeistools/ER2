@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """``factor(f, extension=alpha)`` over Q(alpha) with PARI's ``nffactor``.
 
 The same answer as ``sympy.factor(f, extension=alpha)``, written the

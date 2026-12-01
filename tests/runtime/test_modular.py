@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """``Mod``: integers modulo n.  Expected values computed with cypari2."""
 
 import pytest

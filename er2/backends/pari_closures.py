@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """PARI functions that take a GP expression, called with Python functions.
 
 In GP, ``sum(n = 1, 10, 1/n^2)`` takes an expression in a loop variable.

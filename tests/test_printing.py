@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Plain-text printing (D11) and LaTeX output (§3.6)."""
 
 from fractions import Fraction

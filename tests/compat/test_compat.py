@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Python compatibility contract (ARCHITECTURE.md §1.1).
 
 Each snippet is plain Python whose behavior must be identical when it is

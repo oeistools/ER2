@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Gröbner bases and polynomial reduction (M5, task 6).
 
 PARI has no Gröbner bases, so these always go to SymPy.  ``groebner``

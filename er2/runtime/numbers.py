@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Exact numbers: ``Rational``, ``exact_div`` and ``Integer`` (D6, D22).
 
 Integers in ER2 are plain ``int``; the compiler turns ``/`` and ``**``

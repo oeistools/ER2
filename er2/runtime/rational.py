@@ -1,3 +1,4 @@
+# (c) ER2 2026
 r"""Rational functions over Q, computed by PARI (D25, D26).
 
 A ``RationalFunction`` is a value built only from symbols, exact numbers,

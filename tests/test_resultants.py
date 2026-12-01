@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Resultants and discriminants (M5, task 5).
 
 ``resultant`` and ``discriminant`` go to PARI for polynomials over Q and

@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """The documentation site (PLAN.md, M8).
 
 Rendering the site needs Quarto and takes a minute, so that is the

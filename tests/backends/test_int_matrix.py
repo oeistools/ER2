@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """D23: integer matrices reach PARI as GP text, and only integers do."""
 
 import random

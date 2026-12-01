@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Measurements for the D27 proposal (docs/TRIG_PROPOSAL.md).
 
 Trigonometric expressions through Euler's formula: with ``z = e^(ix)``,

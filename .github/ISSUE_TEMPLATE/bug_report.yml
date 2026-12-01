@@ -1,3 +1,4 @@
+# (c) ER2 2026
 name: Bug report
 description: ER2 gives a wrong result, an error, or behaves differently from Python.
 labels: [bug]

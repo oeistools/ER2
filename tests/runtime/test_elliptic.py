@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """EllipticCurve over Q on PARI (D29, step 1).
 
 Where SymPy's ``sympy.ntheory.elliptic_curve`` answers (discriminant,

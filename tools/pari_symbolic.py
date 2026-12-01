@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """How far native PARI/GP goes in symbolic algebra, against SymPy.
 
 Prints what PARI answers for one example per SymPy operation ER2 uses,

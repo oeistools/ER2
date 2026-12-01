@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Golden tests: ER2 programs and their expected output.
 
 Every ``examples/*.er2`` and ``tests/examples/*.er2`` program has a

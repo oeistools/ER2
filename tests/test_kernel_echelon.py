@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """The rational fast path of ``kernel`` gives SymPy's echelon basis."""
 
 import random

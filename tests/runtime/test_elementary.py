@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """ElementaryFunction: sin, cos, exp... of linear arguments in PARI.
 
 D27 step 1: the type, its arithmetic, the zero test, the linearized

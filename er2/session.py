@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Start and run ER2 sessions: files, the REPL, and IPython (§3.2).
 
 Every entry point goes through ``start()``, which enables what an ER2

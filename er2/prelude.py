@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """The initial namespace of every ER2 program (ARCHITECTURE.md §3.3).
 
 The helpers named in ``er2.preparser`` (``__er2_int__``, ``__er2_sym__``)

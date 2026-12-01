@@ -1,3 +1,4 @@
+# (c) ER2 2026
 r"""Binary quadratic forms: ``Qfb(a, b, c)`` is ``a*x^2 + b*x*y + c*y^2``.
 
 ``Qfb`` mirrors PARI's ``t_QFB``: ``*`` is Gauss composition and ``^``

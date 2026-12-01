@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """The PARI backend and its conversion boundary (§3.4, §3.5, §3.7).
 
 Expected values were computed with cypari2 (PARI 2.17.2).

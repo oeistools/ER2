@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """The release workflow (PLAN.md, M8; docs/RELEASING.md).
 
 The workflow only runs when a tag is pushed, so a mistake in it is

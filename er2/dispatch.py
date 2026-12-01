@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Public mathematical functions and their backends (ARCHITECTURE.md §3.4).
 
 This is the only place that knows which backend computes what.  Each

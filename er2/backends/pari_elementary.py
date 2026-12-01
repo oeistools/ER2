@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """PARI for ER2 elementary values: trigonometric and exponential (D27, D28).
 
 The dispatcher sends here the calls whose arguments are

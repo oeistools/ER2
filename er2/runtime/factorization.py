@@ -1,3 +1,4 @@
+# (c) ER2 2026
 r"""Factorizations of numbers: ``2^3 * 3^2`` (ARCHITECTURE.md §3.4).
 
 ``factor(n)`` on an integer or a rational returns a ``Factorization``.  It

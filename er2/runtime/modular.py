@@ -1,3 +1,4 @@
+# (c) ER2 2026
 r"""Residue classes: ``Mod(3, 7)`` and ``Mod(x, x^2 + 1)``.
 
 ``Mod`` follows PARI's ``Mod`` (ARCHITECTURE.md §3.6, §3.7):

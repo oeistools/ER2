@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Translate ER2 source code into plain Python (ARCHITECTURE.md §3.1).
 
 The translation works on tokens, never on raw text, so string literals

@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """The benchmark history draws one graph per section from the runs."""
 
 import json

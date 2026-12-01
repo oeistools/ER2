@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Integrity checks for the PARI -> ER2 name table (ARCHITECTURE.md §3.5)."""
 
 import builtins

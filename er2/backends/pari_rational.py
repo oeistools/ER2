@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """PARI for ER2 rational functions (D26, step 2).
 
 The dispatcher sends here the calls whose arguments are ER2

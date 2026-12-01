@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """ER2 — mathematical Python.
 
 Importing ``er2`` from Python has no side effects; ER2 printing and

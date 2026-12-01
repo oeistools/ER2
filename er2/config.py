@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Switches for features that are not the default yet.
 
 ``rational_core`` (D26, ARCHITECTURE.md §6): when true, ``sym x`` and the

@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Import ``.er2`` modules with the normal ``import`` statement (§3.2).
 
 ``install()`` adds a ``FileFinder`` path hook that knows Python's own

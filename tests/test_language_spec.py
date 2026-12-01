@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """The language specification (docs/LANGUAGE.md), rule by rule.
 
 Every test here cites the rule it pins.  The rules already covered

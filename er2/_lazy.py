@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Load SymPy only when it is needed.
 
 Importing SymPy takes about 0.3 s, most of an ER2 program's startup.  A

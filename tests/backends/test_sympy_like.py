@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """ElementaryFunction values printed without SymPy, as SymPy (D32)."""
 
 import random

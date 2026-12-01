@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Measurements for the D29 proposal (docs/ELLIPTIC_PROPOSAL.md).
 
 SymPy has a small ``EllipticCurve`` (``sympy.ntheory.elliptic_curve``):

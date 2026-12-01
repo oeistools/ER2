@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Synchronize the PARI -> ER2 function table with the bundled libpari.
 
 Reads PARI's own function table (``functions_basic``) from the libpari

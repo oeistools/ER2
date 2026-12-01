@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Arithmetic functions PARI lacks, and the user's own (D30).
 
 ``piltz_tau``, the generalized ``dedekind_psi``, ``liouville``,

@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """``er2.oeis`` against oeis.org; run with ``ER2_NETWORK_TESTS=1``."""
 
 import os

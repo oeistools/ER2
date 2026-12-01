@@ -268,7 +268,7 @@ ER2 does not introduce a new interpreter. It has three parts:
 
 ## Status and roadmap
 
-**Version 0.9.0, early development** (prepared 2026-11-29, not yet a release). Milestones M1–M7 are done (M3 was the MVP). Algebra
+**Version 0.9.1, early development** (prepared 2026-12-01, not yet a release). Milestones M1–M7 are done (M3 was the MVP). Algebra
 (matrices, finite fields, `F_p`, resultants, Gröbner bases, `NumberField`), series (power,
 Dirichlet, Euler products) and the language specification are all in.
 [docs/LANGUAGE.md](https://github.com/oeistools/ER2/blob/main/docs/LANGUAGE.md) now defines the language normatively, and

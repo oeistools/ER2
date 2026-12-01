@@ -27,6 +27,10 @@ What is stable already, and what is not:
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.9.1] — 2026-12-01
+
 ### Added
 
 - `er2.config.display_math` (`ER2_DISPLAY_MATH=0` to turn it off): Jupyter and Quarto show a

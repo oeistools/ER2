@@ -13,7 +13,7 @@ QUARTO := QUARTO_PYTHON=$(VENV_PYTHON) quarto
 FILE ?= examples/demo.qmd
 
 .DEFAULT_GOAL := help
-.PHONY: typecheck bench-baseline bench-compare bench-record help install install-global uninstall-global test test-fast lint \
+.PHONY: coverage typecheck bench-baseline bench-compare bench-record help install install-global uninstall-global test test-fast lint \
 	format check render preview site site-preview dist bench sync-pari clean
 
 help:  ## List the available targets
@@ -41,6 +41,9 @@ test-fast:  ## Run the tests without Jupyter and Quarto
 lint:  ## Check PEP 8 (ruff format --check and ruff check)
 	uv run ruff format --check
 	uv run ruff check
+
+coverage:  ## Test coverage per file, listing the lines no test runs
+	uv run --with pytest-cov pytest -q --cov=er2 --cov-report=term-missing:skip-covered
 
 typecheck:  ## Type-check ER2's own code with mypy (not --strict)
 	uv run --with mypy mypy

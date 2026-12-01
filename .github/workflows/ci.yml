@@ -68,6 +68,20 @@ jobs:
           uv pip install $pins
       - run: uv run --no-sync pytest --ignore=tests/notebooks
 
+  audit:
+    # Known vulnerabilities in what an install of ER2 pulls in: the
+    # runtime dependencies at the versions uv.lock pins.
+    name: Dependency audit (pip-audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          cache-suffix: ${{ github.job }}
+      - run: |
+          uv export --locked --no-dev --no-emit-project -o "$RUNNER_TEMP/req.txt"
+          uvx pip-audit --strict --disable-pip -r "$RUNNER_TEMP/req.txt"
+
   quarto:
     name: Jupyter and Quarto (HTML and PDF)
     runs-on: ubuntu-latest

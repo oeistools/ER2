@@ -177,7 +177,7 @@ def factor(f: Any) -> Any:
     A quotient is factored above and below.  The rational unit is kept
     in front, as ``sympy.factor`` writes it.
     """
-    from sympy.core.mul import _keep_coeff
+    from er2._sympy_internals import keep_coeff as _keep_coeff
 
     sympy = pari_backend.sympy
     PARI = pari_backend.PARI  # noqa: N806 (PARI's name)

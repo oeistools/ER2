@@ -19,7 +19,7 @@ import warnings
 from fractions import Fraction
 from pathlib import Path
 
-from er2 import _lazy
+from er2 import _lazy, _sympy_internals
 from er2.runtime.factorization import Factorization
 from er2.runtime.finite_field import FiniteField, FiniteFieldElement
 from er2.runtime.modular import Mod
@@ -344,15 +344,16 @@ def _matrix_to_pari(obj):
     of ER2's time on a matrix call (ARCHITECTURE §2.1), so this is where
     that time is.  Any other matrix takes the general route.
     """
-    domain = getattr(getattr(obj, "_rep", None), "domain", None)
+    rep = _sympy_internals.domain_matrix(obj)
+    domain = getattr(rep, "domain", None)
     if domain is not None and domain.is_ZZ:
-        entries = [int(v) for v in obj._rep.to_list_flat()]
+        entries = [int(v) for v in rep.to_list_flat()]
         if obj.rows and obj.cols:
             return _int_matrix(obj.rows, obj.cols, entries)
     elif domain is not None and domain.is_QQ:
         entries = [
             PARI(int(v.numerator)) / int(v.denominator)
-            for v in obj._rep.to_list_flat()
+            for v in rep.to_list_flat()
         ]
     else:
         entries = [to_pari(entry) for entry in obj.flat()]
@@ -813,7 +814,7 @@ def factor_extension(expr, extension):
     front.  SymPy gives the minimal polynomial of ``alpha``; PARI
     factors, 15 times faster than SymPy at degree 11 to 27.
     """
-    from sympy.core.mul import _keep_coeff
+    _keep_coeff = _sympy_internals.keep_coeff
 
     alpha = extension[0] if isinstance(extension, (list, tuple)) else extension
     alpha = sympy.sympify(alpha)
@@ -965,7 +966,7 @@ def factor_polynomial(expr):
     The result has SymPy's form, ``-(x - 1)*(x + 1)``: PARI's primitive
     factors with the rational unit kept in front.
     """
-    from sympy.core.mul import _keep_coeff
+    _keep_coeff = _sympy_internals.keep_coeff
 
     poly = to_pari(expr)
     matrix = PARI.factor(poly)
@@ -1204,7 +1205,7 @@ def _integer_coefficients(expr):
 
 def factor_polynomial_mod(expr, modulus):
     """Factor a univariate polynomial over ``F_p`` (PARI ``factormod``)."""
-    from sympy.core.mul import _keep_coeff
+    _keep_coeff = _sympy_internals.keep_coeff
 
     p = int(modulus)
     var = _polynomial_variable(expr)

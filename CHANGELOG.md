@@ -29,9 +29,10 @@ What is stable already, and what is not:
 
 ### Added
 
-- The ER2 badge, `assets/er2-badge.svg`, linked to the documentation, for
-  the README of ER2 and of the projects that use it (`assets/README.md`
-  has the Markdown to copy). It replaces the documentation badge here.
+- The ER2 badge, `assets/er2-badge.svg` ("ER2 · mathematical Python",
+  flat, in the rust colour), linked to the documentation, for the README
+  of ER2 and of the projects that use it (`assets/README.md` has the
+  Markdown to copy). It replaces the documentation badge here.
 
 ## [0.9.1] — 2026-12-01
 

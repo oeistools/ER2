@@ -84,19 +84,29 @@ glyphs to outlines for a mark like this; no font file is redistributed here.
 A project that uses or extends ER2 can show this badge in its README,
 linked to ER2's documentation:
 
-[![ER2](https://raw.githubusercontent.com/oeistools/ER2/main/assets/er2-badge.svg)](https://oeistools.github.io/ER2/)
+[![ER2 — mathematical Python](https://raw.githubusercontent.com/oeistools/ER2/main/assets/er2-badge.svg)](https://oeistools.github.io/ER2/)
 
 ```markdown
-[![ER2](https://raw.githubusercontent.com/oeistools/ER2/main/assets/er2-badge.svg)](https://oeistools.github.io/ER2/)
+[![ER2 — mathematical Python](https://raw.githubusercontent.com/oeistools/ER2/main/assets/er2-badge.svg)](https://oeistools.github.io/ER2/)
 ```
 
-It is a static SVG, the shields.io badge made once with the icon and the
-rust colour, so a README does not depend on shields.io to show it. To
-make it again (after a change to the icon):
+It identifies the project; it is not a status badge. A static, flat SVG
+(20 px high, like the other badges in a row; the icon and the rust
+colour), so a README does not depend on any service to show it. To make
+it again after a change to the icon: shields.io draws it, and the
+gradient it lays over a flat badge is removed.
 
 ```bash
 L=$(base64 -w0 assets/er2-icon.svg)
 curl -fsSL -o assets/er2-badge.svg \
-  "https://img.shields.io/badge/ER2-documentation-9E2F10?logo=data:image/svg%2Bxml;base64,$L"
+  "https://img.shields.io/badge/ER2-mathematical%20Python-9E2F10?logo=data:image/svg%2Bxml;base64,$L"
+python3 - <<'PY'
+import re
+p = "assets/er2-badge.svg"
+t = open(p).read()
+t = re.sub(r'<rect[^>]*fill="url\(#s\)"[^>]*/>', "", t)
+t = re.sub(r'<linearGradient id="s".*?</linearGradient>', "", t, flags=re.S)
+open(p, "w").write(t.replace("ER2: mathematical", "ER2 — mathematical"))
+PY
 ```
 

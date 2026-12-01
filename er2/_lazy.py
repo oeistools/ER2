@@ -15,8 +15,9 @@ this way, D11).
 import importlib.abc
 import importlib.machinery
 import sys
+from collections.abc import Callable
 
-_hooks = []
+_hooks: list[Callable[[], object]] = []
 
 
 def sympy_loaded():

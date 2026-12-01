@@ -13,7 +13,7 @@ QUARTO := QUARTO_PYTHON=$(VENV_PYTHON) quarto
 FILE ?= examples/demo.qmd
 
 .DEFAULT_GOAL := help
-.PHONY: bench-baseline bench-compare bench-record help install install-global uninstall-global test test-fast lint \
+.PHONY: typecheck bench-baseline bench-compare bench-record help install install-global uninstall-global test test-fast lint \
 	format check render preview site site-preview dist bench sync-pari clean
 
 help:  ## List the available targets
@@ -42,11 +42,14 @@ lint:  ## Check PEP 8 (ruff format --check and ruff check)
 	uv run ruff format --check
 	uv run ruff check
 
+typecheck:  ## Type-check ER2's own code with mypy (not --strict)
+	uv run --with mypy mypy
+
 format:  ## Format the code with ruff
 	uv run ruff format
 	uv run ruff check --fix
 
-check: lint test  ## Lint and test: what CI runs
+check: lint typecheck test  ## Lint, type-check and test: what CI runs
 
 render:  ## Render a Quarto document with the ER2 kernel (FILE=...)
 	$(QUARTO) render $(FILE) --execute-daemon-restart

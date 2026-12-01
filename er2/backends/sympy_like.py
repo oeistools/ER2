@@ -291,15 +291,19 @@ def sort_key(node: Node) -> tuple:
     expr = factors[0] if len(factors) == 1 else Mul(Fraction(1), factors)
     exp_key = _ONE_KEY
     if isinstance(expr, Pow):
-        expr, exp_key = expr.base, _number_key(Fraction(expr.exp))
+        exp_key = _number_key(Fraction(expr.exp))
+        expr = expr.base
+    args: tuple[Any, ...]
     if isinstance(expr, Sym):
         args = (expr.name,)
     elif isinstance(expr, Add):
         args = tuple(sort_key(t) for t in ordered_terms(expr))
     elif isinstance(expr, Mul):
         args = tuple(sort_key(f) for f in ordered_factors(expr))
-    else:
+    elif isinstance(expr, Fn):
         args = (sort_key(expr.arg),)
+    else:
+        raise TypeError(f"no sort key for {expr!r}")
     return _class_key(expr), (len(args), args), exp_key, coeff
 
 
@@ -350,11 +354,11 @@ def ordered_terms(node: Add) -> list[Node]:
             powers[base] = k
             gens.add(base)
         rows.append((term, coeff, powers))
-    gens = sorted(gens, key=sort_key)
+    ordered = sorted(gens, key=sort_key)
 
     def key(row):
         _, coeff, powers = row
-        monom = tuple(-powers.get(g, 0) for g in gens)
+        monom = tuple(-powers.get(g, 0) for g in ordered)
         return monom, (), ((False, 0.0), (float(coeff), 0.0))
 
     return [row[0] for row in sorted(rows, key=key)]

@@ -195,6 +195,8 @@ class ElementaryFunction:
     """A rational expression in sin, cos, exp... of linear arguments."""
 
     __slots__ = ("_gen", "_scales", "_sympy", "_nodes")
+    _gen: Any
+    _sympy: Any
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         """Refuse direct creation: values come from sin, cos, exp..."""

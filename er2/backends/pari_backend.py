@@ -136,8 +136,10 @@ class _Pending:
         return f"<PARI {self._name}, not started yet>"
 
 
-_STARTED = {}  # name -> real object, once PARI runs
-_GP_TEXT = {}  # module name -> its fixed GP text, compiled at start
+_STARTED: dict[str, object] = {}  # name -> real object, once PARI runs
+_GP_TEXT: dict[
+    str, str
+] = {}  # module name -> its fixed GP text, compiled at start
 PARI = _Pending("PARI")
 PariError = _NotStartedError
 # No object is a PARI object before PARI starts: ``isinstance(x, _Gen)``
@@ -185,7 +187,7 @@ def start():
 # (separated by ``os.pathsep``) is read when PARI starts, so programs that
 # never use PARI pay nothing.  Their functions are ``pari.<name>``, with
 # ER2's conversions; they are not stable API (STABILITY.md N1).
-USER_FUNCTIONS = {}  # name -> the .gp file that defines it
+USER_FUNCTIONS: dict[str, object] = {}  # name -> the .gp file that defines it
 _GP_DEFINITION = re.compile(r"^\s*([A-Za-z]\w*)\s*\([^()]*\)\s*=(?!=)", re.M)
 
 
@@ -367,10 +369,10 @@ _GP_FF_COEFFICIENTS = _gp("_GP_FF_COEFFICIENTS", "(x) -> Vecrev(x.pol)")
 _GP_FF_FIELD = _gp(
     "_GP_FF_FIELD", "(x) -> [x.p, Vecrev(lift(x.mod)), variable(x.mod)]"
 )
-_GP_INFINITY = {}  # filled when PARI starts
+_GP_INFINITY: dict[int, object] = {}  # filled when PARI starts
 _IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 # Names created with ``varhigher`` because GP reserves them.
-_CREATED = set()
+_CREATED: set[str] = set()
 
 # How many Python callbacks PARI is running now (pari_closures).  A PARI
 # object made inside one lives on PARI's temporary stack and must not be
@@ -1152,7 +1154,7 @@ def is_prime_number(n):
 # needs them again a moment later, in the same call.  The predicate leaves
 # it here and the function takes it if it gets the very same expression
 # (``is``), emptying the slot, so nothing is reused across calls.
-_HANDOFF = []
+_HANDOFF: list[object] = []
 
 
 def _take_coefficients(expr):

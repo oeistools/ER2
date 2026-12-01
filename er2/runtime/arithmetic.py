@@ -68,7 +68,7 @@ def multiplicative(f: Callable[[int, int], Any]) -> Callable[[int], Any]:
             result = result * f(int(matrix[i, 0]), int(matrix[i, 1]))
         return _normal(result)
 
-    g.prime_power = f
+    g.prime_power = f  # type: ignore[attr-defined]
     return g
 
 

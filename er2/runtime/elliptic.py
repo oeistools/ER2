@@ -172,11 +172,11 @@ class EllipticCurve:
         backend = _backend()
         e = self._ell()
         order, _, generators = backend.PARI.elltors(e)
-        points = {None}
-        frontier = [None]
+        points: set[Any] = {None}
+        frontier: list[Any] = [None]
         gens = [tuple(self._value(c) for c in g) for g in generators]
         while frontier:  # close the subgroup the generators span
-            new = []
+            new: list[Any] = []
             for p in frontier:
                 for g in gens:
                     q = self._add(p, g)

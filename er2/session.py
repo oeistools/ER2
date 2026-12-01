@@ -180,7 +180,7 @@ def _library_dirs():
     return [Path(p).resolve() for p in paths if p]
 
 
-_LIBRARY_DIRS = []
+_LIBRARY_DIRS: list[Path] = []
 
 
 def _is_internal(filename):

@@ -38,7 +38,7 @@ These come from the hard requirements in ARCHITECTURE.md §1.1, §1.2 and §6.1.
 | M7 (0.7)  | Language specification                        | ✅ done     |
 | M8 (1.0)  | Stable language and release                   | in progress |
 | Backlog   | From a review of 0.7.0 (16 items)             | 15 done; 5 waits on cypari2 |
-| Backlog   | From a review of the code (9 items)           | to do       |
+| Backlog   | From a review of the code (9 items)           | 1 done      |
 | — (2.0)  | Deep CPython integration                      | long term   |
 
 ---
@@ -1006,9 +1006,10 @@ and a project rule; performance work, item 16 and 2.0). Upper bounds on the depe
 rejected: in a library they break users' installs, and the lock file already makes development
 reproducible. CodeQL was rejected too: little to find in a mathematics library.
 
-1. **Type-check ER2 itself.** CI only checks that an outside program can use ER2's annotations
-   (`py.typed`). `mypy er2` finds 33 errors in 13 files today; fix them and run `mypy er2` in CI.
-   `--strict` (1585 errors) is not a goal.
+1. ✅ **Type-check ER2 itself.** Done 2026-12-01: the 33 errors are fixed, without changing
+   behaviour, and `make typecheck` (`[tool.mypy]` in `pyproject.toml`) runs in `make check` and in
+   CI's lint job. Before, CI only checked that an outside program can use ER2's annotations
+   (`py.typed`). `--strict` (1585 errors) is not a goal.
 2. **Test the minimum dependency versions.** `pyproject.toml` declares `sympy>=1.14` and
    `cypari2>=2.2`, but CI only tests the latest; add a job with `--resolution lowest-direct`.
 3. **Dependabot and pinned actions.** A `dependabot.yml` for pip and GitHub Actions, and the actions

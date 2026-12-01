@@ -38,7 +38,7 @@ These come from the hard requirements in ARCHITECTURE.md §1.1, §1.2 and §6.1.
 | M7 (0.7)  | Language specification                        | ✅ done     |
 | M8 (1.0)  | Stable language and release                   | in progress |
 | Backlog   | From a review of 0.7.0 (16 items)             | 15 done; 5 waits on cypari2 |
-| Backlog   | From a review of the code (9 items)           | 5 done      |
+| Backlog   | From a review of the code (9 items)           | 8 done      |
 | — (2.0)  | Deep CPython integration                      | long term   |
 
 ---
@@ -1020,15 +1020,19 @@ reproducible. CodeQL was rejected too: little to find in a mathematics library.
    thread-safe, as cypari2 is not, rather than adding locks.
 5. ✅ **Trusted `.gp` files.** Done 2026-12-01: the README, beside the GP functions. Say in the documentation that a `.gp` file loaded by ER2 runs as code in
    PARI, so it must come from a trusted source.
-6. **Coverage.** Measure it with `pytest-cov`, per module, to find the untested paths of the
-   dispatcher and of the PARI/SymPy conversions. No minimum percentage.
-7. **One module for private interfaces.** The 23 uses of third-party internals (`Matrix._rep`,
-   `DomainMatrix`, `Fraction._from_coprime_ints`) move to one compatibility module, so a change in
-   SymPy or Python is fixed in one place. Each keeps its slow fallback.
+6. ✅ **Coverage.** Done 2026-12-01: `make coverage` (`pytest-cov` through `uv run --with`, not a
+   new dependency) lists, per file, the lines no test runs. 89 % overall on 2026-12-01; the
+   lowest, `__main__.py`, `session.py` and `kernel.py`, are run by their tests in a subprocess,
+   which the measurement does not follow. No minimum percentage.
+7. ✅ **One module for private interfaces.** Done 2026-12-01: `er2/_sympy_internals.py` holds
+   SymPy's `Matrix._rep` (three call sites) and `_keep_coeff` (four), each with its fallback.
+   `Fraction`'s internals stay in `er2/runtime/numbers.py`: they are the hot path of rational
+   arithmetic, where one more call costs time.
 8. **Split the two largest modules.** `backends/pari_backend.py` (60 KB) and `dispatch.py` (36 KB)
    become packages by area, without changing the public API or the imports, with the benchmarks
    run before and after.
-9. **`pip-audit` in CI** for the published dependencies.
+9. ✅ **`pip-audit` in CI** for the published dependencies. Done 2026-12-01: the *Dependency
+   audit* job checks the runtime dependencies at the versions `uv.lock` pins.
 
 ## 2.0 — Deep CPython integration (long term)
 

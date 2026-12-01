@@ -14,7 +14,7 @@ import sys
 from collections.abc import Callable
 from fractions import Fraction
 
-from er2 import _lazy
+from er2 import _lazy, _sympy_internals
 from er2.backends import pari_backend
 from er2.runtime.finite_field import FiniteField, FiniteFieldElement
 from er2.runtime.modular import Mod
@@ -123,9 +123,9 @@ def matrix_domain(matrix, names):
     not in ``names`` therefore proves nothing, and the caller scans.
     That is also why reading the private ``_rep`` is safe here: should
     SymPy rename it, this returns False and the scan still gives the
-    right answer, only slower.
+    right answer, only slower (``er2._sympy_internals``).
     """
-    domain = getattr(getattr(matrix, "_rep", None), "domain", None)
+    domain = _sympy_internals.matrix_domain(matrix)
     return domain is not None and any(getattr(domain, n) for n in names)
 
 
@@ -716,7 +716,7 @@ def _rational_echelon(vectors):
     sympy = _lazy.sympy()
     rows = []
     for v in vectors:
-        rep = getattr(v, "_rep", None)
+        rep = _sympy_internals.domain_matrix(v)
         domain = getattr(rep, "domain", None)
         if domain is None or not (domain.is_ZZ or domain.is_QQ):
             return None

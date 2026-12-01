@@ -27,7 +27,9 @@ make test-fast        # the tests without Jupyter and Quarto (~15 s)
 | Command | What it does |
 |---------|--------------|
 | `make test-fast` | All tests except the notebook and Quarto ones. Run it while you work. |
-| `make check` | `ruff` + the full test suite: exactly what CI runs. Run it before a pull request. |
+| `make check` | `ruff`, `mypy` and the full test suite: exactly what CI runs. Run it before a pull request. |
+| `make typecheck` | Type-check ER2's own code with `mypy` (not `--strict`). |
+| `make coverage` | Test coverage per file, with the lines no test runs. |
 | `make format` | Format the code (`ruff format`, then `ruff check --fix`). |
 | `uv run er2 --show-python file.er2` | Show the Python the preparser generates. |
 | `make bench-record NOTE="…"` | Keep this run in the performance history and redraw its graphs (`docs/PERFORMANCE.md`); goals and how a speed change is accepted: `docs/PERFORMANCE_ROADMAP.md`. |
@@ -59,7 +61,7 @@ value, say where the expected value comes from (GP, SageMath, SymPy, the OEIS, a
 2. Work on a branch and keep each pull request to one topic.
 3. Before you open the pull request, check:
 
-   - [ ] `make check` passes (ruff format, ruff check, all tests).
+   - [ ] `make check` passes (ruff format, ruff check, mypy, all tests).
    - [ ] New behavior has tests. Expected mathematical values come from PARI (through cypari2) or
          SymPy and are **hard-coded** in the test, with a comment saying how they were computed.
    - [ ] Every new mathematical type has `latex()` support, a `_repr_latex_` method that calls

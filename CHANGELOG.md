@@ -37,6 +37,9 @@ What is stable already, and what is not:
 
 ### Changed
 
+- ER2 needs cypari2 2.2.3 or later (it said 2.2). Older cypari2 releases bundle PARI 2.15, with
+  which some results come out with the opposite sign and some PARI functions are missing; CI now
+  tests the lowest versions `pyproject.toml` allows.
 - The README shows five badges (PyPI, CI, Python, licence, documentation) instead of thirteen:
   no badges for the project name, the release and Pages workflows, the technologies or the
   development tools, which the text already explains.

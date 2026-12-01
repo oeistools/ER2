@@ -37,6 +37,9 @@ What is stable already, and what is not:
 
 ### Changed
 
+- The README shows five badges (PyPI, CI, Python, licence, documentation) instead of thirteen:
+  no badges for the project name, the release and Pages workflows, the technologies or the
+  development tools, which the text already explains.
 - A `RationalFunction` (a polynomial or a fraction of two) is printed, and its LaTeX written,
   from its PARI object instead of its SymPy form (D32, phases 1 and 2): a program with symbols
   that only prints such values no longer loads SymPy, so `sym x; print((x + 1)^5)` takes about

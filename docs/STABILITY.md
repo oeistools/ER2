@@ -102,6 +102,10 @@ not a promise.
 `RationalFunction` and `ElementaryFunction` values in notebooks. Part of the printed form, it may
 still change name or scope before 1.0.
 
+**N9. Threads.** ER2 is not thread-safe, and nothing promises it will be. PARI's state (its stack,
+its variables, the user's GP functions) is global, as in cypari2, and nothing locks it: run ER2
+from one thread, and use processes for parallel work.
+
 ## 4. Deprecation
 
 From 1.0, a stable name is removed only like this:

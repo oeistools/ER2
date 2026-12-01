@@ -294,7 +294,8 @@ stability policy. What remains is 1.0 itself, which freezes the syntax and the p
 Beyond the table, every PARI function is available as `pari.<name>`, and PARI's sums and integrals
 take Python functions (`pari.sum(lambda n: 1/n^2, 1, 10)`). Your own GP functions too: put `.gp`
 files in `~/.config/er2/gp/` (or in the directories of `ER2_GP_PATH`) and ER2 reads them when
-PARI starts, so `jordantot(n,k)=...` in a file is `pari.jordantot(10, 2)`. Deeper CPython integration comes only
+PARI starts, so `jordantot(n,k)=...` in a file is `pari.jordantot(10, 2)`. A `.gp` file runs as
+PARI code when it is read, so keep there only files you trust. Deeper CPython integration comes only
 after the syntax is stable.
 
 ## Development

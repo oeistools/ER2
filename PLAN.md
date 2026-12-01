@@ -38,6 +38,7 @@ These come from the hard requirements in ARCHITECTURE.md §1.1, §1.2 and §6.1.
 | M7 (0.7)  | Language specification                        | ✅ done     |
 | M8 (1.0)  | Stable language and release                   | in progress |
 | Backlog   | From a review of 0.7.0 (16 items)             | 15 done; 5 waits on cypari2 |
+| Backlog   | From a review of the code (9 items)           | to do       |
 | — (2.0)  | Deep CPython integration                      | long term   |
 
 ---
@@ -995,6 +996,36 @@ and the README has a platform table (CHANGELOG, Unreleased).
   item. Only on the user's decision.
 - *A "mathematical API" layer between ER2 and its backends*: it exists; it is `er2/dispatch.py`
   and the rule that the backend is unobservable (ARCHITECTURE §3).
+
+## Backlog — from an outside review of the code (2026-12-01)
+
+An outside review of `main` at `ce5e332` proposed five improvement milestones. Checked against the
+repository, nine items are kept; the rest were already done (benchmarks in CI with
+`continue-on-error` on purpose, item 14; property-based and PARI/SymPy differential tests, item 13
+and a project rule; performance work, item 16 and 2.0). Upper bounds on the dependencies were
+rejected: in a library they break users' installs, and the lock file already makes development
+reproducible. CodeQL was rejected too: little to find in a mathematics library.
+
+1. **Type-check ER2 itself.** CI only checks that an outside program can use ER2's annotations
+   (`py.typed`). `mypy er2` finds 33 errors in 13 files today; fix them and run `mypy er2` in CI.
+   `--strict` (1585 errors) is not a goal.
+2. **Test the minimum dependency versions.** `pyproject.toml` declares `sympy>=1.14` and
+   `cypari2>=2.2`, but CI only tests the latest; add a job with `--resolution lowest-direct`.
+3. **Dependabot and pinned actions.** A `dependabot.yml` for pip and GitHub Actions, and the actions
+   of `release.yml`, which publishes to PyPI, pinned by full commit SHA.
+4. **Threads.** The PARI state is global and nothing locks it. Document that ER2 is not
+   thread-safe, as cypari2 is not, rather than adding locks.
+5. **Trusted `.gp` files.** Say in the documentation that a `.gp` file loaded by ER2 runs as code in
+   PARI, so it must come from a trusted source.
+6. **Coverage.** Measure it with `pytest-cov`, per module, to find the untested paths of the
+   dispatcher and of the PARI/SymPy conversions. No minimum percentage.
+7. **One module for private interfaces.** The 23 uses of third-party internals (`Matrix._rep`,
+   `DomainMatrix`, `Fraction._from_coprime_ints`) move to one compatibility module, so a change in
+   SymPy or Python is fixed in one place. Each keeps its slow fallback.
+8. **Split the two largest modules.** `backends/pari_backend.py` (60 KB) and `dispatch.py` (36 KB)
+   become packages by area, without changing the public API or the imports, with the benchmarks
+   run before and after.
+9. **`pip-audit` in CI** for the published dependencies.
 
 ## 2.0 — Deep CPython integration (long term)
 

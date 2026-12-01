@@ -6,6 +6,7 @@
 | `er2-logo-dark.svg` | The same on a dark background. |
 | `er2-icon.svg` | The tile on its own: favicon, avatar, app icon. |
 | `er2-badge.svg` | The ER2 badge, linked to the documentation (below). |
+| `er2-badge.png` | The same at twice the size, for READMEs that refuse SVG (VS Code extensions). |
 
 **These three files are generated.** Do not edit them by hand; edit
 [tools/make_logo.py](../tools/make_logo.py) and run it:
@@ -90,6 +91,13 @@ linked to ER2's documentation:
 [![ER2 — mathematical Python](https://raw.githubusercontent.com/oeistools/ER2/main/assets/er2-badge.svg)](https://oeistools.github.io/ER2/)
 ```
 
+A VS Code extension cannot use it: `vsce` refuses SVG images in its
+README. It takes the PNG, drawn at twice the size and shown 20 px high:
+
+```html
+<a href="https://oeistools.github.io/ER2/"><img src="https://raw.githubusercontent.com/oeistools/ER2/main/assets/er2-badge.png" alt="ER2 — mathematical Python" height="20"></a>
+```
+
 It identifies the project; it is not a status badge. A static, flat SVG
 (20 px high, like the other badges in a row; the icon and the rust
 colour), so a README does not depend on any service to show it. To make
@@ -108,5 +116,6 @@ t = re.sub(r'<rect[^>]*fill="url\(#s\)"[^>]*/>', "", t)
 t = re.sub(r'<linearGradient id="s".*?</linearGradient>', "", t, flags=re.S)
 open(p, "w").write(t.replace("ER2: mathematical", "ER2 — mathematical"))
 PY
+rsvg-convert -z 2 assets/er2-badge.svg -o assets/er2-badge.png
 ```
 

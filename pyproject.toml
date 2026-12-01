@@ -39,7 +39,9 @@ classifiers = [
 ]
 dependencies = [
     "sympy>=1.14",
-    "cypari2>=2.2",
+    # 2.2.3 is the first cypari2 with PARI 2.17; older ones give other
+    # signs and lack functions (CI job "Minimum dependency versions").
+    "cypari2>=2.2.3",
 ]
 
 [project.optional-dependencies]

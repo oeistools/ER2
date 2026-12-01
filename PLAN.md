@@ -38,7 +38,7 @@ These come from the hard requirements in ARCHITECTURE.md §1.1, §1.2 and §6.1.
 | M7 (0.7)  | Language specification                        | ✅ done     |
 | M8 (1.0)  | Stable language and release                   | in progress |
 | Backlog   | From a review of 0.7.0 (16 items)             | 15 done; 5 waits on cypari2 |
-| Backlog   | From a review of the code (9 items)           | 3 done      |
+| Backlog   | From a review of the code (9 items)           | 5 done      |
 | — (2.0)  | Deep CPython integration                      | long term   |
 
 ---
@@ -1016,9 +1016,9 @@ reproducible. CodeQL was rejected too: little to find in a mathematics library.
 3. ✅ **Dependabot and pinned actions.** Done 2026-12-01: `.github/dependabot.yml` updates GitHub
    Actions and `uv` (pyproject.toml and uv.lock) weekly, and the five actions of `release.yml`,
    which publishes to PyPI, are pinned by commit SHA with their version in a comment.
-4. **Threads.** The PARI state is global and nothing locks it. Document that ER2 is not
+4. ✅ **Threads.** Done 2026-12-01: `docs/STABILITY.md` N9. The PARI state is global and nothing locks it. Document that ER2 is not
    thread-safe, as cypari2 is not, rather than adding locks.
-5. **Trusted `.gp` files.** Say in the documentation that a `.gp` file loaded by ER2 runs as code in
+5. ✅ **Trusted `.gp` files.** Done 2026-12-01: the README, beside the GP functions. Say in the documentation that a `.gp` file loaded by ER2 runs as code in
    PARI, so it must come from a trusted source.
 6. **Coverage.** Measure it with `pytest-cov`, per module, to find the untested paths of the
    dispatcher and of the PARI/SymPy conversions. No minimum percentage.

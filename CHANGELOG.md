@@ -37,6 +37,8 @@ What is stable already, and what is not:
 
 ### Changed
 
+- The documentation says that ER2 is not thread-safe (`docs/STABILITY.md`, N9) and that a `.gp`
+  file of the user's GP functions runs as PARI code, so it must be trusted (README).
 - ER2 needs cypari2 2.2.3 or later (it said 2.2). Older cypari2 releases bundle PARI 2.15, with
   which some results come out with the opposite sign and some PARI functions are missing; CI now
   tests the lowest versions `pyproject.toml` allows.

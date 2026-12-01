@@ -11,6 +11,7 @@ exposes them all.
 """
 
 import sys
+from collections.abc import Callable
 from fractions import Fraction
 
 from er2 import _lazy
@@ -340,7 +341,7 @@ def polynomial_mod(args, kwargs):
 
 sympy_backend = _SympyBackend  # TABLE entries: sympy_backend("factor")
 
-TABLE = {
+TABLE: dict[str, list[tuple[Callable[..., object], object]]] = {
     "expand": [
         (series_product, pari_backend.expand_series),
         (anything, sympy_backend("expand")),

@@ -61,7 +61,9 @@ def _warn_slow(name, stacklevel=3):
         )
 
 
-_STARTED = []  # the PARI backend once started: every operation needs it
+_STARTED: list[
+    Any
+] = []  # the PARI backend once started: every operation needs it
 
 
 def _backend():
@@ -154,6 +156,8 @@ class RationalFunction:
     """A polynomial or rational function over Q (see the module docstring)."""
 
     __slots__ = ("_gen", "_sympy")
+    _gen: Any
+    _sympy: Any
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         """Refuse direct creation: values come from symbols and arithmetic."""

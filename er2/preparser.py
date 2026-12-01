@@ -74,7 +74,7 @@ def preparse(source: str, filename: str = "<er2>") -> str:
         message, (lineno, offset) = exc.args
         error = IncompleteSourceError if "EOF" in message else SyntaxError
         raise error(message, (filename, lineno, offset + 1, None)) from None
-    edits = []
+    edits: list[tuple[tuple[int, int], tuple[int, int], str]] = []
     _power_and_xor(tokens, edits, lines, filename)
     _sym_statements(tokens, edits, filename)
     _debug_fstrings(tokens, edits, lines)

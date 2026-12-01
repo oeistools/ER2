@@ -80,7 +80,7 @@ def _adapter(f, arity, loop=False):
 
     else:
 
-        def adapter(a, b):
+        def adapter(a, b):  # type: ignore[misc]
             return call(a, b)
 
     return PARI(adapter)

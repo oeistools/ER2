@@ -94,7 +94,7 @@ def unchanged(f: Any, *args: Any, **kwargs: Any) -> Any:
 
 def diff(f: Any, *symbols: Any) -> Any:
     """Differentiate: ``diff(f, x)``, ``diff(f, x, 2)``, ``diff(f, x, y)``."""
-    order = []
+    order: list[tuple[Any, int]] = []
     for item in symbols:
         if isinstance(item, int) and not isinstance(item, bool):
             if not order:
@@ -348,6 +348,8 @@ def interpolate(data: Any, x: Any) -> Any:
     """
     if not (is_symbol(x) and isinstance(data, (list, tuple)) and data):
         return NotImplemented
+    xs: Any
+    ys: Any
     if all(isinstance(d, (list, tuple)) and len(d) == 2 for d in data):
         xs, ys = zip(*data, strict=True)
     else:

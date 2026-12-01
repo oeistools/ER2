@@ -110,6 +110,22 @@ select = ["E", "W", "F", "I", "N", "D"]
 # already met it when pep257 was set.
 convention = "numpy"
 
+[tool.mypy]
+# ``make typecheck``: ER2's own code, not --strict (PLAN.md, backlog of
+# 2026-12-01, item 1).  These libraries ship no type information.
+files = ["er2"]
+
+[[tool.mypy.overrides]]
+module = [
+    "cypari2.*",
+    "sympy.*",
+    "IPython.*",
+    "ipykernel.*",
+    "jupyter_client.*",
+    "oeis_tools.*",
+]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # a deprecated feature in a test must say so (pytest.mark.filterwarnings)

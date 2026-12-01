@@ -38,7 +38,7 @@ These come from the hard requirements in ARCHITECTURE.md §1.1, §1.2 and §6.1.
 | M7 (0.7)  | Language specification                        | ✅ done     |
 | M8 (1.0)  | Stable language and release                   | in progress |
 | Backlog   | From a review of 0.7.0 (16 items)             | 15 done; 5 waits on cypari2 |
-| Backlog   | From a review of the code (9 items)           | 2 done      |
+| Backlog   | From a review of the code (9 items)           | 3 done      |
 | — (2.0)  | Deep CPython integration                      | long term   |
 
 ---
@@ -1013,8 +1013,9 @@ reproducible. CodeQL was rejected too: little to find in a mathematics library.
 2. ✅ **Test the minimum dependency versions.** Done 2026-12-01: the CI job *Minimum dependency
    versions* installs the lower bounds of `pyproject.toml` over the locked environment. It found
    that cypari2 2.2.0–2.2.2 (PARI 2.15.4) fail 13 tests, so the bound is now `cypari2>=2.2.3`.
-3. **Dependabot and pinned actions.** A `dependabot.yml` for pip and GitHub Actions, and the actions
-   of `release.yml`, which publishes to PyPI, pinned by full commit SHA.
+3. ✅ **Dependabot and pinned actions.** Done 2026-12-01: `.github/dependabot.yml` updates GitHub
+   Actions and `uv` (pyproject.toml and uv.lock) weekly, and the five actions of `release.yml`,
+   which publishes to PyPI, are pinned by commit SHA with their version in a comment.
 4. **Threads.** The PARI state is global and nothing locks it. Document that ER2 is not
    thread-safe, as cypari2 is not, rather than adding locks.
 5. **Trusted `.gp` files.** Say in the documentation that a `.gp` file loaded by ER2 runs as code in

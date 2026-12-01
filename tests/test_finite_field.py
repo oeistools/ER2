@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Finite fields (M5, D13).  Expected values computed with cypari2's PARI.
 
 GF(9) is ``F_3[a] / (a^2 + a + 2)``, PARI's ``ffinit(3, 2)``, so

@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Does SymPy's ``nroots`` give correctly rounded values? (ARCHITECTURE §3.4).
 
 For random polynomials, compares each real and imaginary part that

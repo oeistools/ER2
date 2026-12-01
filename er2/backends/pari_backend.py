@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """The PARI backend: number theory through cypari2 (ARCHITECTURE.md §3.7).
 
 There is a single ``cypari2.Pari()`` instance.  Arguments are converted

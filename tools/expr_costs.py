@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """What it costs to keep symbolic values in each representation.
 
 Measures, for a few rational-function operations, SymPy alone, PARI

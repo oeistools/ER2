@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """Polynomials read straight from their terms match SymPy's Poly."""
 
 import random

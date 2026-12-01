@@ -1,3 +1,4 @@
+# (c) ER2 2026
 r"""Finite fields: ``GF(9)`` and its elements (ARCHITECTURE.md §6, D13).
 
 ``GF(q)`` (or ``GF(p, k)``) is the field with ``q = p^k`` elements.  Its
@@ -35,7 +36,7 @@ def _backend():
     return pari_backend
 
 
-def GF(order: int, degree: int | None = None, name: str = "a") -> FiniteField:  # noqa: N802 (the usual notation)
+def GF(order: int, degree: int | None = None, name: str = "a") -> FiniteField:
     """Return the finite field with ``order`` elements.
 
     ``GF(9)`` and ``GF(3, 2)`` are the same field; ``GF(9, "t")`` names

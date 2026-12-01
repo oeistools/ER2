@@ -384,7 +384,8 @@ class Rational(Fraction):
 
     def __neg__(self) -> Rational:
         """Exact version of ``__neg__``."""
-        return _number(-self._numerator, self._denominator)  # type: ignore[return-value]  # d > 1
+        value = _number(-self._numerator, self._denominator)
+        return value  # type: ignore[return-value]  # d > 1
 
     def __pos__(self) -> Rational:
         """Return the number itself: ER2 rationals are immutable."""
@@ -394,7 +395,8 @@ class Rational(Fraction):
         """Exact version of ``__abs__``."""
         if self._numerator >= 0:
             return self
-        return _number(-self._numerator, self._denominator)  # type: ignore[return-value]  # d > 1
+        value = _number(-self._numerator, self._denominator)
+        return value  # type: ignore[return-value]  # d > 1
 
     # ``math.floor``, ``math.ceil``, ``math.trunc`` and ``round``.
     __floor__ = _exact(Fraction.__floor__)

@@ -13,8 +13,9 @@ QUARTO := QUARTO_PYTHON=$(VENV_PYTHON) quarto
 FILE ?= examples/demo.qmd
 
 .DEFAULT_GOAL := help
-.PHONY: coverage typecheck bench-baseline bench-compare bench-record help install install-global uninstall-global test test-fast lint \
-	format check render preview site site-preview dist bench sync-pari clean
+.PHONY: coverage typecheck bench-baseline bench-compare bench-record help \
+	install install-global uninstall-global test test-fast lint format \
+	check render preview site site-preview dist bench sync-pari clean
 
 help:  ## List the available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) \
@@ -43,7 +44,8 @@ lint:  ## Check PEP 8 (ruff format --check and ruff check)
 	uv run ruff check
 
 coverage:  ## Test coverage per file, listing the lines no test runs
-	uv run --with pytest-cov pytest -q --cov=er2 --cov-report=term-missing:skip-covered
+	uv run --with pytest-cov pytest -q --cov=er2 \
+		--cov-report=term-missing:skip-covered
 
 typecheck:  ## Type-check ER2's own code with mypy (not --strict)
 	uv run --with mypy mypy
@@ -75,13 +77,13 @@ dist:  ## Build the sdist and wheel into dist/ (does not publish)
 bench:  ## Run the benchmarks and update docs/BENCHMARKS.md
 	uv run python benchmarks/run.py --write
 
-bench-baseline:  ## Save the benchmark times as the reference (benchmarks/baseline.json)
+bench-baseline:  ## Save the benchmark times as benchmarks/baseline.json
 	uv run python benchmarks/run.py --json benchmarks/baseline.json --write
 
 bench-compare:  ## Measure again and compare with benchmarks/baseline.json
 	uv run python benchmarks/run.py --compare benchmarks/baseline.json
 
-bench-record:  ## Keep a run in benchmarks/history/ and redraw docs/PERFORMANCE.md (NOTE="what changed")
+bench-record:  ## Keep a run and redraw docs/PERFORMANCE.md (NOTE="…")
 	uv run python benchmarks/run.py --record --note "$(NOTE)" --write
 	uv run python benchmarks/history.py
 

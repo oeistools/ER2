@@ -565,9 +565,15 @@ class _NodeBuilder:
     def __init__(self):
         from er2.backends import sympy_like
 
-        self.Rational = lambda p, q: sympy_like.Num(Fraction(p, q))  # noqa: N815
+        def rational(p, q):
+            return sympy_like.Num(Fraction(p, q))
+
+        def add(*a):
+            return sympy_like.add(*map(sympy_like.as_node, a))
+
+        self.Rational = rational  # noqa: N815
         self.Symbol = sympy_like.Sym  # noqa: N815
-        self.Add = lambda *a: sympy_like.add(*map(sympy_like.as_node, a))  # noqa: N815
+        self.Add = add  # noqa: N815
         self.exp = lambda a: sympy_like.function("exp", a)
         self.cos = lambda a: sympy_like.function("cos", a)
         self.sin = lambda a: sympy_like.function("sin", a)

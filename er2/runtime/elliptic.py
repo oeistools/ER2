@@ -1,3 +1,4 @@
+# (c) ER2 2026
 r"""Elliptic curves over Q and over F_p, computed by PARI (D29).
 
 ``EllipticCurve([a1, a2, a3, a4, a6])`` (or ``EllipticCurve(a4, a6)``)

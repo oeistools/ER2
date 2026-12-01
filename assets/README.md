@@ -5,6 +5,7 @@
 | `er2-logo.svg` | The wordmark on a light background (README, docs, slides). |
 | `er2-logo-dark.svg` | The same on a dark background. |
 | `er2-icon.svg` | The tile on its own: favicon, avatar, app icon. |
+| `er2-badge.svg` | The ER2 badge, linked to the documentation (below). |
 
 **These three files are generated.** Do not edit them by hand; edit
 [tools/make_logo.py](../tools/make_logo.py) and run it:
@@ -77,3 +78,25 @@ why the palette is a warm near-black with rust.
 [SIL Open Font License 1.1](https://openfontlicense.org/): ExtraBold (800)
 for the wordmark, SemiBold (600) for the tagline. The OFL allows converting
 glyphs to outlines for a mark like this; no font file is redistributed here.
+
+## The ER2 badge
+
+A project that uses or extends ER2 can show this badge in its README,
+linked to ER2's documentation:
+
+[![ER2](https://raw.githubusercontent.com/oeistools/ER2/main/assets/er2-badge.svg)](https://oeistools.github.io/ER2/)
+
+```markdown
+[![ER2](https://raw.githubusercontent.com/oeistools/ER2/main/assets/er2-badge.svg)](https://oeistools.github.io/ER2/)
+```
+
+It is a static SVG, the shields.io badge made once with the icon and the
+rust colour, so a README does not depend on shields.io to show it. To
+make it again (after a change to the icon):
+
+```bash
+L=$(base64 -w0 assets/er2-icon.svg)
+curl -fsSL -o assets/er2-badge.svg \
+  "https://img.shields.io/badge/ER2-documentation-9E2F10?logo=data:image/svg%2Bxml;base64,$L"
+```
+

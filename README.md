@@ -9,7 +9,7 @@
 [![CI](https://github.com/oeistools/ER2/actions/workflows/ci.yml/badge.svg)](https://github.com/oeistools/ER2/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/pypi/pyversions/er2)](https://pypi.org/project/er2/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/oeistools/ER2/blob/main/LICENSE)
-[![Documentation](https://img.shields.io/badge/docs-Quarto-blue)](https://oeistools.github.io/ER2/)
+[![ER2](https://raw.githubusercontent.com/oeistools/ER2/main/assets/er2-badge.svg)](https://oeistools.github.io/ER2/)
 
 **ER2** is Python with mathematics built in: symbolic syntax, exact arithmetic by default, and
 computational number theory powered by [PARI/GP](https://pari.math.u-bordeaux.fr/).

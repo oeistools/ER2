@@ -39,6 +39,7 @@ These come from the hard requirements in ARCHITECTURE.md §1.1, §1.2 and §6.1.
 | M8 (1.0)  | Stable language and release                   | in progress |
 | Backlog   | From a review of 0.7.0 (16 items)             | 15 done; 5 waits on cypari2 |
 | Backlog   | From a review of the code (9 items)           | 8 done      |
+| Backlog   | From a second review (3 items)                | to do       |
 | — (2.0)  | Deep CPython integration                      | long term   |
 
 ---
@@ -1034,10 +1035,33 @@ reproducible. CodeQL was rejected too: little to find in a mathematics library.
 9. ✅ **`pip-audit` in CI** for the published dependencies. Done 2026-12-01: the *Dependency
    audit* job checks the runtime dependencies at the versions `uv.lock` pins.
 
+## Backlog — from a second outside review (2026-12-02)
+
+Kept from a review of the code and the benchmarks. Already in place or decided, and so left
+out: splitting the two largest modules (the review of 2026-12-01, item 8), property-based and
+PARI/SymPy differential tests (items 13 above and a project rule), removing `5r` and `Integer`
+from the prelude in 1.0 (M8, decided 2026-11-27), faster matrix conversion (measured and left
+as it is, PERFORMANCE_ROADMAP), and a rule object for the dispatch table (no measured problem).
+
+1. **Startup misses its target.** PERFORMANCE_ROADMAP sets "under 3 times `python -c pass`" for
+   a program without symbols, and BENCHMARKS measures 97.9 ms against 24.8 ms (×3.95). List it
+   under *Open*, then find what `import er2` loads that the first statement does not need.
+2. **`er2 --trace-backend`**, a diagnostic option: for each dispatched call, which backend ran
+   it (PARI or SymPy) and how long the conversions and the computation took. A debugging aid
+   only: routing stays outside the language (LANGUAGE.md §7 R2, STABILITY N4).
+3. **Test the sdist too.** CI and the release workflow install the wheel only; install the
+   `.tar.gz` in a clean environment as well and run ER2 on it.
+
+
 ## 2.0 — Deep CPython integration (long term)
 
 Only once the syntax is stable: a fork of CPython with native `sym` and `^` in the PEG grammar.
 Revisit this only if the preparser shows real limits.
+
+Ideas for 2.0 from the review of 2026-12-02, not planned work: an intermediate representation of
+ER2's own between the language and the backends (fewer conversions, room for other engines); a
+common protocol for the mathematical values (`to_pari`, `to_sympy`, `latex`…); and FLINT or NumPy
+as backends where they are measured to help.
 
 ---
 

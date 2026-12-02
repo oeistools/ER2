@@ -46,7 +46,7 @@ environment. A fork or another workflow cannot publish, and there is no secret t
 
 Run it by hand from **Actions → Release → Run workflow** on `main`, or with
 `gh workflow run release.yml --ref main`. It does everything the tag would do (the suite,
-the build, `twine check`, the wheel on 3.12, 3.13 and 3.14) except the tag check, and then
+the build, `twine check`, the wheel on 3.12, 3.13 and 3.14, the sdist on 3.14) except the tag check, and then
 stops: the publish job runs only for a pushed `v*` tag, so nothing can reach PyPI.
 
 ## The checklist
@@ -89,7 +89,9 @@ stops: the publish job runs only for a pushed `v*` tag, so nothing can reach PyP
    /tmp/er2-check/bin/er2 /tmp/first.er2
    ```
 
-   Expected: `1024 1/3 (x - 1)*(x + 1)*(x^2 + 1)` and `True`.
+   Expected: `1024 1/3 (x - 1)*(x + 1)*(x^2 + 1)` and `True`. Do the same with the sdist,
+   `uv pip install --no-binary er2 dist/er2-*.tar.gz`: it is what pip builds from when no
+   wheel fits.
 
 8. **Publish**, with the workflow or by hand.
 
@@ -102,7 +104,7 @@ stops: the publish job runs only for a pushed `v*` tag, so nothing can reach PyP
 
    The *Release* run first checks the tag against `pyproject.toml` and checks that the commit is
    on `main`. It then runs ruff and the full suite, builds, runs `twine check`, and runs the
-   built wheel in clean 3.12, 3.13 and 3.14 environments (steps 1 and 5–7 again, on a clean machine). Only
+   built wheel in clean 3.12, 3.13 and 3.14 environments and the sdist in 3.14 (steps 1 and 5–7 again, on a clean machine). Only
    then does it stop and wait at the `pypi` environment. **Approving that deployment is the
    publication.** If anything fails before that point, nothing has been uploaded: delete the tag
    (`git push --delete origin v0.7.0`, then `git tag -d v0.7.0`), fix the problem, and tag again.

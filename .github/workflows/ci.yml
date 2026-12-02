@@ -149,6 +149,15 @@ jobs:
           printf '1024 1/3 (x - 1)*(x + 1)*(x^2 + 1)\nTrue\n' > "$RUNNER_TEMP/expected"
           "$venv/bin/er2" "$RUNNER_TEMP/first.er2" > "$RUNNER_TEMP/actual"
           diff "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
+      - name: The sdist builds and runs ER2 in a clean environment too
+        # Distributions and pip without a usable wheel build from the
+        # .tar.gz: a file left out of it fails here, not for them.
+        run: |
+          sdist="$RUNNER_TEMP/sdist"
+          uv venv "$sdist" --python "${{ matrix.python-version }}"
+          uv pip install --python "$sdist/bin/python" --no-binary er2 dist/er2-*.tar.gz
+          "$sdist/bin/er2" "$RUNNER_TEMP/first.er2" > "$RUNNER_TEMP/actual"
+          diff "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
       - name: A type checker reads the wheel's annotations (py.typed)
         run: |
           venv="$RUNNER_TEMP/clean"

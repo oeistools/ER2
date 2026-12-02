@@ -1050,7 +1050,7 @@ as it is, PERFORMANCE_ROADMAP), and a rule object for the dispatch table (no mea
 2. ✅ **`er2 --trace-backend`** (done 2026-12-02, `er2/_trace.py`), a diagnostic option: for each dispatched call, which backend ran
    it (PARI or SymPy) and how long the conversions and the computation took. A debugging aid
    only: routing stays outside the language (LANGUAGE.md §7 R2, STABILITY N4).
-3. **Test the sdist too.** CI and the release workflow install the wheel only; install the
+3. ✅ **Test the sdist too** (done 2026-12-02: the `wheel` job of CI and the release build). CI and the release workflow install the wheel only; install the
    `.tar.gz` in a clean environment as well and run ER2 on it.
 
 

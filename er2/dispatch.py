@@ -469,7 +469,15 @@ def implementation(name, args, kwargs=None):
     raise TypeError(f"{name}() does not support {kind} arguments")
 
 
+# er2._trace while ``er2 --trace-backend`` runs, else None
+_trace = None
+
+
 def _call(name, *args, **kwargs):
+    if _trace is not None:
+        return _trace.call(
+            name, lambda: implementation(name, args, kwargs), args, kwargs
+        )
     return implementation(name, args, kwargs)(*args, **kwargs)
 
 
@@ -1052,7 +1060,10 @@ def _pari_route(name, args, kwargs):
         target = TRIG.get(name)
         if target is None or not all(map(pari_elementary.accepts, args)):
             return NotImplemented
-        return getattr(pari_elementary, target)(*args, **kwargs)
+        function = getattr(pari_elementary, target)
+        if _trace is not None:
+            return _trace.routed(name, function, args, kwargs)
+        return function(*args, **kwargs)
     target = RATIONAL.get(name)
     if target is None:
         return NotImplemented
@@ -1062,7 +1073,10 @@ def _pari_route(name, args, kwargs):
     if any(isinstance(a, kind) for a in args) and all(
         map(_rational_argument, args)
     ):
-        return getattr(pari_rational, target)(*args, **kwargs)
+        function = getattr(pari_rational, target)
+        if _trace is not None:
+            return _trace.routed(name, function, args, kwargs)
+        return function(*args, **kwargs)
     return NotImplemented
 
 

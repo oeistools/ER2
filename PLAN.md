@@ -1047,7 +1047,7 @@ as it is, PERFORMANCE_ROADMAP), and a rule object for the dispatch table (no mea
    in every program; made only for code that names them, a program of plain numbers takes 63 ms
    (×2.81, was 97.9 ms, ×3.95). A program that calls PARI stays at ×4.24 (PERFORMANCE_ROADMAP,
    *Open* 3).
-2. **`er2 --trace-backend`**, a diagnostic option: for each dispatched call, which backend ran
+2. ✅ **`er2 --trace-backend`** (done 2026-12-02, `er2/_trace.py`), a diagnostic option: for each dispatched call, which backend ran
    it (PARI or SymPy) and how long the conversions and the computation took. A debugging aid
    only: routing stays outside the language (LANGUAGE.md §7 R2, STABILITY N4).
 3. **Test the sdist too.** CI and the release workflow install the wheel only; install the

@@ -29,6 +29,10 @@ What is stable already, and what is not:
 
 ### Added
 
+- `er2 --trace-backend FILE.er2`, a debugging aid: for each call that ER2 dispatches it prints to
+  stderr the backend that ran it (PARI, SymPy or ER2's own Python) and how long choosing it, the
+  PARI conversions and the computation took. Routing stays out of the language (LANGUAGE.md §7
+  R2), and the format of these lines may change in any release.
 - The ER2 badge, `assets/er2-badge.svg` ("ER2 · mathematical Python",
   flat, in the rust colour), linked to the documentation, for the README
   of ER2 and of the projects that use it (`assets/README.md` has the

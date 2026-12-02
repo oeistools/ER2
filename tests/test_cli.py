@@ -242,6 +242,48 @@ def test_repl_in_a_terminal_keeps_its_history(tmp_path):
     assert "x = 2^5" in history and "print(x)" in history
 
 
+def test_trace_backend(tmp_path):
+    """Each dispatched call names its backend on stderr; stdout is as is."""
+    program = write(
+        tmp_path / "p.er2",
+        """
+        sym x
+        print(factor(360))
+        print(factor(x^4 - 1))
+        """,
+    )
+    traced = er2("--trace-backend", program, "arg")
+    assert traced.returncode == 0
+    assert traced.stdout == er2(program).stdout
+    lines = traced.stderr.splitlines()
+    assert len(lines) == 2
+    assert all(
+        line.startswith("er2 trace: factor -> PARI (") for line in lines
+    )
+    assert all("dispatch" in line and "convert" in line for line in lines)
+    assert er2("--trace-backend").returncode == 2
+
+
+def test_trace_backend_can_be_turned_off():
+    """``disable`` puts the converters back and silences the trace."""
+    import io
+
+    from er2 import _trace, dispatch
+    from er2.backends import pari_backend, pari_closures
+
+    original = pari_backend.to_pari, pari_closures.from_pari
+    stream = io.StringIO()
+    _trace.enable(stream)
+    try:
+        assert dispatch.FUNCTIONS["factor"](12) == dispatch.factor(12)
+        assert pari_backend.to_pari is not original[0]
+    finally:
+        _trace.disable()
+    assert stream.getvalue().count("er2 trace: factor -> PARI") == 2
+    assert (pari_backend.to_pari, pari_closures.from_pari) == original
+    assert dispatch._trace is None
+
+
 def test_version_and_bad_option():
     assert er2("--version").stdout.startswith("er2 ")
     assert er2("--nope").returncode == 2

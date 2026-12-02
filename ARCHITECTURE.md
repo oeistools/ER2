@@ -801,7 +801,7 @@ The layout below is the target. The files marked ✅ exist (M1–M4).
 ```text
 er2/
   __init__.py          # ✅ %load_ext er2 entry point; no side effects on import
-  __main__.py          # ✅ CLI: er2 file.er2 | er2 (REPL) | er2 --show-python | er2 kernel install
+  __main__.py          # ✅ CLI: er2 file.er2 | er2 (REPL) | er2 --show-python | er2 --trace-backend | er2 kernel install
   preparser.py         # ✅
   prelude.py           # ✅
   session.py           # ✅ session start, file runner, REPL, IPython extension

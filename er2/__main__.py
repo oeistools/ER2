@@ -6,6 +6,9 @@ Usage::
     er2                          start the interactive console
     er2 FILE.er2 [ARGS...]       run an ER2 program
     er2 --show-python FILE.er2   print the Python generated for FILE
+    er2 --trace-backend FILE.er2 [ARGS...]
+                                 run FILE, printing to stderr which
+                                 backend ran each call and its times
     er2 kernel install [--user | --sys-prefix | --prefix DIR]
                                  install the ER2 Jupyter kernel
     er2 --version
@@ -38,6 +41,8 @@ def main(argv=None):
         return _info()
     if first == "--show-python":
         return _show_python(args[1:])
+    if first == "--trace-backend":
+        return _trace_backend(args[1:])
     if first == "kernel":
         return _kernel(args[1:])
     if first.startswith("-"):
@@ -87,6 +92,18 @@ def _show_python(args):
     with open(args[0], encoding="utf-8") as fh:
         print(er2.preparse(fh.read(), args[0]), end="")
     return 0
+
+
+def _trace_backend(args):
+    """Run an ER2 program with the backend trace on (``er2._trace``)."""
+    if not args:
+        print("usage: er2 --trace-backend FILE.er2 [ARGS...]", file=sys.stderr)
+        return 2
+    from er2 import _trace
+    from er2.session import run_file
+
+    _trace.enable()
+    return run_file(args[0], args[1:])
 
 
 def _kernel(args):

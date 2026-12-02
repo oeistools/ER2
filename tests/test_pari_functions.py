@@ -33,6 +33,20 @@ def exposed(rows):
     return [r for r in rows if r["status"] in EXPOSED]
 
 
+def test_fast_reader_matches_csv(rows):
+    """The backend splits four columns by hand; the csv module agrees."""
+    from er2.backends.pari_backend import _read_table, _summary
+
+    fast = _read_table()
+    assert len(fast) == len(rows)
+    for got, want in zip(fast, rows, strict=True):
+        for key in ("pari_name", "section", "er2_name", "status"):
+            assert got[key] == want[key]
+            assert "," not in got[key] and '"' not in got[key]
+        assert _summary(got) == want["summary"]
+        assert got["note"] == want["note"]
+
+
 def test_statuses_are_known(rows):
     """Every row has one of the documented statuses."""
     assert {r["status"] for r in rows} <= STATUSES

@@ -39,6 +39,9 @@ What is stable already, and what is not:
 - A program of plain numbers no longer starts PARI: the predefined symbols `_x`, `_y`… are
   made only when the program names them (or uses `eval`, `exec`…). `er2` on such a program
   starts in 63 ms instead of 98 ms, under three times Python's own start.
+- The PARI backend reads only the four short columns of its name table at import; a row's
+  note and summary are parsed when a docstring or a GP closure needs them. A program that
+  calls PARI (`phi`, `factor`) starts in 88 ms instead of 95 ms.
 
 ## [0.9.1] — 2026-12-01
 

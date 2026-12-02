@@ -1529,8 +1529,8 @@ def _function(row):
 
     function.__name__ = function.__qualname__ = er2_name
     function.__doc__ = (
-        f"{row['summary']}\n\nPARI function ``{pari_name}``."
-        if row["summary"]
+        f"{_summary(row)}\n\nPARI function ``{pari_name}``."
+        if _summary(row)
         else f"PARI function ``{pari_name}``."
     )
     return function
@@ -1555,12 +1555,37 @@ def _parameters(method):
 
 
 def _read_table():
-    with TABLE_PATH.open(newline="", encoding="utf-8") as fh:
-        rows = csv.reader(fh)
-        header = next(rows)
-        # a fifth faster than ``csv.DictReader``, which rebuilds the
-        # header lookup for every row
-        return [dict(zip(header, row)) for row in rows]
+    """Read the PARI table's first four columns; the text ones on demand.
+
+    ``pari_name``, ``section``, ``er2_name`` and ``status`` never hold
+    a comma or a quote, so a plain split reads them; ``note`` and
+    ``summary`` (quoted, with commas) stay as the rest of the line and
+    are parsed by ``_summary`` only for the rows that need it. Startup
+    reads 1168 rows, of which a few dozen need their summary.
+    """
+    text = TABLE_PATH.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    rows = []
+    for line in lines[1:]:
+        pari_name, section, er2_name, status, rest = line.split(",", 4)
+        rows.append(
+            {
+                "pari_name": pari_name,
+                "section": section,
+                "er2_name": er2_name,
+                "status": status,
+                "_rest": rest,
+            }
+        )
+    return rows
+
+
+def _summary(row):
+    """Return the ``summary`` column of a row of ``_read_table``."""
+    if "summary" not in row:
+        note, summary = next(csv.reader([row["_rest"]]))
+        row["note"], row["summary"] = note, summary
+    return row["summary"]
 
 
 _TABLE = _read_table()
@@ -1620,7 +1645,7 @@ class PariNamespace:
         if row["status"] == "wrapper":
             from er2.backends import pari_closures
 
-            function = pari_closures.function(name, row["summary"])
+            function = pari_closures.function(name, _summary(row))
         else:
             function = PRELUDE.get(name) or _function(row)
         setattr(self, name, function)

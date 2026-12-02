@@ -67,6 +67,7 @@ change that. The end-to-end figure is the one to quote, never the backend's.
 | Change | Effect |
 | --- | --- |
 | The predefined symbols `_x`, `_y`… made only for code that names them (they start PARI) | a program of plain numbers from 97.9 to 63 ms, ×2.81 against Python: the startup target is met |
+| The PARI name table read by its four short columns; note and summary parsed on demand | reading it from 4.1 to 1.5 ms; a program that calls PARI from 94.9 to 87.9 ms, ×3.93 |
 
 ## Open, in order
 
@@ -79,7 +80,8 @@ change that. The end-to-end figure is the one to quote, never the backend's.
    program needs it.
 3. **Startup with PARI** (2026-12-02). A program that calls PARI (`phi`, `factor`) takes 95 ms,
    ×4.24 against Python: about 20 ms is importing cypari2 and starting PARI, which such a program
-   needs. What is left is ER2's own modules loaded before the first PARI call.
+   needs. What is left is ER2's own modules loaded before the first PARI call. The name table
+   now costs 1.5 ms (×3.93); the rest is spread over many small imports.
 
 ## Measured and left as they are
 

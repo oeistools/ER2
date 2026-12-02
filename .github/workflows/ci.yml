@@ -38,6 +38,11 @@ jobs:
         # and stay on Linux.
         os: [ubuntu-latest, macos-latest, macos-15-intel]
         python-version: ["3.12", "3.13", "3.14"]
+        # Apple Silicon runners are scarce and jobs queue until GitHub
+        # cancels them: there, the oldest and newest Python only.
+        exclude:
+          - os: macos-latest
+            python-version: "3.13"
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7

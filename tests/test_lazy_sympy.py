@@ -141,6 +141,19 @@ def test_programs_of_plain_numbers_never_load_pari(tmp_path):
     assert out.splitlines()[-1] == "False False"
 
 
+def test_running_a_program_does_not_load_pathlib(tmp_path):
+    # pathlib costs 2.7 ms of startup; only error reports need it
+    out = run(
+        tmp_path,
+        """
+        import sys
+        print(phi(10^6), factor(360))
+        print("pathlib" in sys.modules)
+        """,
+    )
+    assert out.splitlines()[-1] == "False"
+
+
 def test_predefined_symbols_when_the_program_names_them(tmp_path):
     out = run(
         tmp_path,

@@ -39,7 +39,7 @@ These come from the hard requirements in ARCHITECTURE.md §1.1, §1.2 and §6.1.
 | M8 (1.0)  | Stable language and release                   | in progress |
 | Backlog   | From a review of 0.7.0 (16 items)             | 15 done; 5 waits on cypari2 |
 | Backlog   | From a review of the code (9 items)           | 8 done      |
-| Backlog   | From a second review (3 items)                | 1 done      |
+| Backlog   | From a second review (3 items)                | 3 done      |
 | — (2.0)  | Deep CPython integration                      | long term   |
 
 ---

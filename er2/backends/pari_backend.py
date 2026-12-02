@@ -18,7 +18,6 @@ import os
 import re
 import warnings
 from fractions import Fraction
-from pathlib import Path
 
 from er2 import _lazy, _sympy_internals
 from er2.runtime.factorization import Factorization
@@ -86,7 +85,12 @@ __all__ = [
     "variable",
 ]
 
-TABLE_PATH = Path(__file__).resolve().parent.parent / "data/pari_functions.csv"
+# os.path, not pathlib: pathlib costs 2.7 ms of startup (PERFORMANCE_ROADMAP)
+TABLE_PATH = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.realpath(__file__))),
+    "data",
+    "pari_functions.csv",
+)
 
 
 class _SympyOnDemand:
@@ -1563,7 +1567,8 @@ def _read_table():
     are parsed by ``_summary`` only for the rows that need it. Startup
     reads 1168 rows, of which a few dozen need their summary.
     """
-    text = TABLE_PATH.read_text(encoding="utf-8")
+    with open(TABLE_PATH, encoding="utf-8") as fh:
+        text = fh.read()
     lines = text.splitlines()
     rows = []
     for line in lines[1:]:

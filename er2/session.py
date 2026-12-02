@@ -14,7 +14,6 @@ import os
 import re
 import signal
 import sys
-from pathlib import Path
 
 from er2 import _lazy, importer, prelude, printing
 from er2.preparser import (
@@ -27,10 +26,11 @@ from er2.preparser import (
 TYPE_CHECKING = False
 if TYPE_CHECKING:  # annotations only: ``typing`` costs startup
     from collections.abc import Iterable
+    from pathlib import Path
     from typing import Any
 
-_PACKAGE_DIR = Path(__file__).resolve().parent
-_FRACTIONS = Path(fractions.__file__).resolve()
+# pathlib is imported where an error is shown, not at startup: it
+# costs 2.7 ms (PERFORMANCE_ROADMAP)
 
 
 def start() -> None:
@@ -52,7 +52,7 @@ def run_file(path: str | os.PathLike[str], argv: Iterable[str] = ()) -> int:
     sys.argv = [str(path), *argv]
     # Like ``python script.py``: the script's directory comes first on
     # sys.path, so modules next to it can be imported.
-    sys.path[0:1] = [str(Path(path).resolve().parent)]
+    sys.path[0:1] = [os.path.dirname(os.path.realpath(path))]
     try:
         compiled = compile_er2(_preparse_file(source, path), str(path), "exec")
         prelude.inject(namespace, compiled)
@@ -163,6 +163,8 @@ def _is_user(filename):
     """Return True for the user's code: not ER2, a library or stdlib."""
     if filename.endswith(".er2") or filename.startswith("<"):
         return True
+    from pathlib import Path
+
     path = Path(filename)
     if not path.is_absolute() or not path.exists():
         return False  # e.g. cypari2's "cypari2/auto_instance.pxi"
@@ -174,6 +176,7 @@ def _is_user(filename):
 def _library_dirs():
     """Return the standard library and site-packages directories."""
     import sysconfig
+    from pathlib import Path
 
     names = ("stdlib", "platstdlib", "purelib", "platlib")
     paths = {sysconfig.get_path(name) for name in names}
@@ -185,8 +188,14 @@ _LIBRARY_DIRS: list[Path] = []
 
 def _is_internal(filename):
     """Return True for files of the ER2 package or of ``fractions``."""
+    from pathlib import Path
+
     path = Path(filename).resolve()
-    return path.is_relative_to(_PACKAGE_DIR) or path == _FRACTIONS
+    package = Path(__file__).resolve().parent
+    return (
+        path.is_relative_to(package)
+        or path == Path(fractions.__file__).resolve()
+    )
 
 
 def _console_class():
@@ -275,6 +284,8 @@ def history_path() -> Path:
     state = os.environ.get("XDG_STATE_HOME") or os.path.join(
         os.path.expanduser("~"), ".local", "state"
     )
+    from pathlib import Path
+
     return Path(state) / "er2" / "history"
 
 

@@ -78,6 +78,7 @@ SYMPY_NAMES = (
 
 # Predefined symbols (D3): ``_x`` is the symbol ``x``, and so on.
 PREDEFINED_SYMBOLS = ("x", "y", "z", "n", "k", "p")
+_PREDEFINED_NAMES = {f"_{name}" for name in PREDEFINED_SYMBOLS}
 
 
 # Names through which code can reach globals it does not name.
@@ -171,7 +172,11 @@ def namespace(code: types.CodeType | None = None) -> dict[str, Any]:
         "show": show,
     }
     ns.update(dispatch.FUNCTIONS)
-    if config.rational_core:
+    if config.rational_core and (
+        code is None or _uses(code, _PREDEFINED_NAMES | _DYNAMIC_NAMES)
+    ):
+        # Making a symbol starts PARI: only for code that names one, so a
+        # program of plain numbers starts without it (D24)
         from er2.runtime import rational
 
         for name in PREDEFINED_SYMBOLS:

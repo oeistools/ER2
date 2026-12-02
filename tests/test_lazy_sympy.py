@@ -125,3 +125,28 @@ def test_er2_modules_get_the_names_they_use(tmp_path):
     )
     out = run(tmp_path, "import helper\nprint(helper.area(2))\n")
     assert out == "4*pi\n"
+
+
+def test_programs_of_plain_numbers_never_load_pari(tmp_path):
+    # The predefined symbols _x, _y... start PARI, so they are made only
+    # for code that names them (D24: numbers alone load neither engine).
+    out = run(
+        tmp_path,
+        """
+        import sys
+        print(2^100 + 1/3, 7 // 2, 10^-2)
+        print("cypari2" in sys.modules, "sympy" in sys.modules)
+        """,
+    )
+    assert out.splitlines()[-1] == "False False"
+
+
+def test_predefined_symbols_when_the_program_names_them(tmp_path):
+    out = run(
+        tmp_path,
+        """
+        print(_x^2 + _y)
+        print(eval("_z") + 1)
+        """,
+    )
+    assert out == "x^2 + y\nz + 1\n"

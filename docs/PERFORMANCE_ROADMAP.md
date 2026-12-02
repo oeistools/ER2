@@ -62,6 +62,12 @@ change that. The end-to-end figure is the one to quote, never the backend's.
 | D32, phases 1 and 2: polynomials and fractions printed from PARI, without SymPy | `sym x; print((x + 1)^5)` from 0.62 to 0.09 s |
 | D32, phase 3: `sin`, `exp`… built and printed without SymPy | `sym x; print(sin(x)^2)` from 0.66 to 0.10 s |
 
+## Done (2026-12-02)
+
+| Change | Effect |
+| --- | --- |
+| The predefined symbols `_x`, `_y`… made only for code that names them (they start PARI) | a program of plain numbers from 97.9 to 63 ms, ×2.81 against Python: the startup target is met |
+
 ## Open, in order
 
 1. ~~**Printing a symbolic value loads SymPy**~~ (measured 2026-11-29; done in D32, 2026-11-30). `RationalFunction` and
@@ -71,6 +77,9 @@ change that. The end-to-end figure is the one to quote, never the backend's.
    print exactly what ER2 prints now (term order with several symbols), which the tests check.
 2. **Startup with SymPy.** About 400 ms is importing SymPy itself; ER2 loads it only when a
    program needs it.
+3. **Startup with PARI** (2026-12-02). A program that calls PARI (`phi`, `factor`) takes 95 ms,
+   ×4.24 against Python: about 20 ms is importing cypari2 and starting PARI, which such a program
+   needs. What is left is ER2's own modules loaded before the first PARI call.
 
 ## Measured and left as they are
 

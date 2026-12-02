@@ -39,7 +39,7 @@ These come from the hard requirements in ARCHITECTURE.md §1.1, §1.2 and §6.1.
 | M8 (1.0)  | Stable language and release                   | in progress |
 | Backlog   | From a review of 0.7.0 (16 items)             | 15 done; 5 waits on cypari2 |
 | Backlog   | From a review of the code (9 items)           | 8 done      |
-| Backlog   | From a second review (3 items)                | to do       |
+| Backlog   | From a second review (3 items)                | 1 done      |
 | — (2.0)  | Deep CPython integration                      | long term   |
 
 ---
@@ -1043,9 +1043,10 @@ PARI/SymPy differential tests (items 13 above and a project rule), removing `5r`
 from the prelude in 1.0 (M8, decided 2026-11-27), faster matrix conversion (measured and left
 as it is, PERFORMANCE_ROADMAP), and a rule object for the dispatch table (no measured problem).
 
-1. **Startup misses its target.** PERFORMANCE_ROADMAP sets "under 3 times `python -c pass`" for
-   a program without symbols, and BENCHMARKS measures 97.9 ms against 24.8 ms (×3.95). List it
-   under *Open*, then find what `import er2` loads that the first statement does not need.
+1. ✅ **Startup misses its target.** Done 2026-12-02: the predefined symbols `_x`… started PARI
+   in every program; made only for code that names them, a program of plain numbers takes 63 ms
+   (×2.81, was 97.9 ms, ×3.95). A program that calls PARI stays at ×4.24 (PERFORMANCE_ROADMAP,
+   *Open* 3).
 2. **`er2 --trace-backend`**, a diagnostic option: for each dispatched call, which backend ran
    it (PARI or SymPy) and how long the conversions and the computation took. A debugging aid
    only: routing stays outside the language (LANGUAGE.md §7 R2, STABILITY N4).

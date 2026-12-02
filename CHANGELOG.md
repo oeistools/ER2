@@ -34,6 +34,12 @@ What is stable already, and what is not:
   of ER2 and of the projects that use it (`assets/README.md` has the
   Markdown to copy). It replaces the documentation badge here.
 
+### Changed
+
+- A program of plain numbers no longer starts PARI: the predefined symbols `_x`, `_y`… are
+  made only when the program names them (or uses `eval`, `exec`…). `er2` on such a program
+  starts in 63 ms instead of 98 ms, under three times Python's own start.
+
 ## [0.9.1] — 2026-12-01
 
 ### Added

@@ -518,7 +518,12 @@ Canonical integer type: **exactly one** on the ER2 side (see D6; must satisfy th
 contract in §1.1). Requirements: `__index__` (so that `range`, indexing, and slicing keep working),
 lossless conversion to/from `cypari2.gen` and to/from `int`.
 
-### 3.4 Dispatch (`er2/dispatch.py`)
+### 3.4 Dispatch (`er2/dispatch/`)
+
+A package (2026-12-02): `_predicates` and `_predicates_matrix` hold the predicates on arguments,
+`_table` the table, `_route` the call and the PARI route for ER2 values, and `_algebra`,
+`_numbers`, `_matrices` and `_series` the public functions. `er2.dispatch` re-exports every name,
+so imports did not change.
 
 Public functions are generic and choose a backend by type:
 
@@ -751,7 +756,12 @@ show(*objs)
 ### 3.7 Backends (`er2/backends/`)
 
 - `sympy_backend.py` — CAS: `expand, factor, simplify, collect, cancel, diff, integrate, limit, solve, series`.
-- `pari_backend.py` — number theory. A single `cypari2.Pari()` instance.
+- `pari_backend/` — number theory. A single `cypari2.Pari()` instance. A package (2026-12-02):
+  `_start` (PARI on first use, settings, the user's GP files), `_input` and `_output` (the
+  conversions), `_numbers`, `_polynomials`, `_modular`, `_fields`, `_matrices`, `_series`, and
+  `_table` (`pari.<name>` and the prelude). `er2.backends.pari_backend` re-exports every name;
+  `start()` puts the real PARI objects in every module of the package (`register`), so they read
+  `PARI` as a plain global.
   - **Stack.** PARI's default maximum stack is only ~8 MB. ER2 reserves up to 1 GiB, which is
     address space that the stack grows into only when needed. `pari.set_stack(size, max_size)`
     changes it.
@@ -805,7 +815,7 @@ er2/
   preparser.py         # ✅
   prelude.py           # ✅
   session.py           # ✅ session start, file runner, REPL, IPython extension
-  dispatch.py          # ✅
+  dispatch/            # ✅ public functions and the backend table
   printing.py          # ✅
   importer.py          # ✅ .er2 path hook
   kernel.py            # ✅ er2 Jupyter kernel + `er2 kernel install` (also preparses user_expressions)
@@ -813,7 +823,7 @@ er2/
                        #        FiniteField and FiniteFieldElement ✅ (M5), …
   backends/
     sympy_backend.py   # ✅
-    pari_backend.py    # ✅
+    pari_backend/      # ✅
     pari_closures.py   # ✅ PARI functions that take Python callables
 tests/
   preparser/           # .er2 → expected .py pairs

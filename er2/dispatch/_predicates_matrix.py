@@ -1,0 +1,176 @@
+# (c) ER2 2026
+"""Predicates on matrices, linear systems and polynomials mod n."""
+
+import sys
+
+from er2 import _lazy
+from er2.backends import pari_backend
+from er2.runtime.finite_field import FiniteFieldElement
+from er2.runtime.modular import Mod
+
+from ._predicates import matrix_domain
+
+
+def _matrix_of(args, entry_test=None, domains=()):
+    """Whether ``args[0]`` is a SymPy matrix whose entries pass the test.
+
+    ``matrix.flat()`` rather than ``for e in matrix``: SymPy's
+    ``__iter__`` costs about twice as much per entry.
+    """
+    if not args or not _lazy.sympy_loaded():
+        return False
+    matrix = args[0]
+    if not isinstance(matrix, sys.modules["sympy"].MatrixBase):
+        return False
+    if entry_test is None or matrix_domain(matrix, domains):
+        return True
+    return all(map(entry_test, matrix.flat()))
+
+
+def matrix(args, kwargs):
+    """Whether the first argument is a matrix."""
+    return _matrix_of(args)
+
+
+def rational_matrix(args, kwargs):
+    """Whether the first argument is a matrix over Q (PARI's domain)."""
+    return _matrix_of(args, lambda e: e.is_Rational, ("is_ZZ", "is_QQ"))
+
+
+def square_rational_matrix(args, kwargs):
+    """Whether the first argument is a square matrix over Q.
+
+    Shape first: it is O(1), while the entry scan is O(n^2).
+    """
+    if not args or not _lazy.sympy_loaded():
+        return False
+    return getattr(args[0], "is_square", False) and rational_matrix(
+        args, kwargs
+    )
+
+
+def _rational_function_entry(entry):
+    """Whether a SymPy entry is a rational function over Q."""
+    return all(a.is_Symbol or a.is_Rational for a in entry.atoms()) and (
+        entry.is_rational_function()
+    )
+
+
+_RATIONAL_DET_SIZE = 4  # measured crossover (rational_function_matrix)
+
+
+def rational_function_matrix(args, kwargs):
+    """Whether ``args[0]`` is a square matrix of rational functions over Q.
+
+    Only with ``er2.config.rational_core`` (D26), and from 4x4: the
+    time is in converting the SymPy entries (0.5 ms each), so SymPy wins
+    at 3x3 (0.4 ms against 5 ms), PARI from 4x4 (9 ms against 0.5 s for
+    polynomials in two variables; 22 ms against 9 s at 6x6).
+    """
+    from er2 import config
+
+    matrix = args[0] if args else None
+    return (
+        config.rational_core
+        and not kwargs
+        and getattr(matrix, "is_square", False)
+        and matrix.rows >= _RATIONAL_DET_SIZE
+        and _matrix_of(args, _rational_function_entry)
+    )
+
+
+def rational_function_system(args, kwargs):
+    """Whether ``args`` is ``(A, b)`` over Q(x, y, ...), A square.
+
+    Only with ``er2.config.rational_core`` (D26).  PARI wins from 2x2:
+    10 ms against 220 ms for polynomials in two variables, 0.2 s against
+    147 s at 4x4 (SymPy's fraction-free elimination grows the entries).
+    """
+    from er2 import config
+
+    return (
+        config.rational_core
+        and linear_system(args, kwargs)
+        and getattr(args[0], "is_square", False)
+        and args[0].rows >= 2
+        and _matrix_of(args, _rational_function_entry)
+        and _matrix_of(args[1:], _rational_function_entry)
+    )
+
+
+def _pari_rational(name):
+    """Return ``pari_rational.<name>``, imported when first called."""
+
+    def call(*args, **kwargs):
+        from er2.backends import pari_rational
+
+        return getattr(pari_rational, name)(*args, **kwargs)
+
+    call.__name__ = name
+    return call
+
+
+def integer_matrix(args, kwargs):
+    """Whether the first argument is a matrix over Z."""
+    return _matrix_of(args, lambda e: e.is_Integer, ("is_ZZ",))
+
+
+def linear_system(args, kwargs):
+    """Whether ``args`` is ``(A, b)``, two matrices: ``solve(A, b)``.
+
+    ``b`` must be a ``Matrix``: with a list, ``solve`` keeps SymPy's
+    meaning (``solve([x + y - 1, x - y], [x, y])``).
+    """
+    return len(args) == 2 and not kwargs and _matrix_of(args[1:])
+
+
+def rational_linear_system(args, kwargs):
+    """Whether ``args`` is a square regular-sized linear system over Q."""
+    return (
+        linear_system(args, kwargs)
+        and square_rational_matrix(args, kwargs)
+        and _matrix_of(args[1:], lambda e: e.is_Rational)
+    )
+
+
+def modular_polynomials(args, kwargs):
+    """Whether ``args`` are polynomials over Z and ``kwargs`` is ``modulus=p``.
+
+    That is the case PARI's ``factormod`` handles, ×40 faster than SymPy
+    at degree 49.
+    """
+    modulus = kwargs.get("modulus")
+    if list(kwargs) != ["modulus"] or not args:
+        return False
+    if isinstance(modulus, bool) or not isinstance(modulus, int):
+        return False
+    if modulus < 2 or not _lazy.sympy_loaded():
+        return False
+    return pari_backend.is_prime_number(modulus) and all(
+        pari_backend.is_modular_polynomial(arg, modulus) for arg in args
+    )
+
+
+def rational_polynomials(args, kwargs):
+    """Whether every argument but the last is a polynomial over Q.
+
+    ``resultant`` and ``discriminant`` pass ``(f, g, x)`` and ``(f, x)``,
+    with the variable resolved; PARI takes the polynomials in ``x``
+    alone, and symbolic coefficients stay with SymPy.
+    """
+    if not _lazy.sympy_loaded():
+        return False
+    *polynomials, var = args
+    return all(
+        pari_backend.is_rational_polynomial(p, var) for p in polynomials
+    )
+
+
+def finite_field_element(args, kwargs):
+    """Whether the first argument is an element of a finite field."""
+    return bool(args) and isinstance(args[0], FiniteFieldElement)
+
+
+def polynomial_mod(args, kwargs):
+    """Whether the first argument is a ``Mod`` with a polynomial modulus."""
+    return bool(args) and isinstance(args[0], Mod) and args[0].is_polynomial

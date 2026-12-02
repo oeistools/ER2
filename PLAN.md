@@ -38,7 +38,7 @@ These come from the hard requirements in ARCHITECTURE.md §1.1, §1.2 and §6.1.
 | M7 (0.7)  | Language specification                        | ✅ done     |
 | M8 (1.0)  | Stable language and release                   | in progress |
 | Backlog   | From a review of 0.7.0 (16 items)             | 15 done; 5 waits on cypari2 |
-| Backlog   | From a review of the code (9 items)           | 8 done      |
+| Backlog   | From a review of the code (9 items)           | ✅ done     |
 | Backlog   | From a second review (3 items)                | 3 done      |
 | — (2.0)  | Deep CPython integration                      | long term   |
 
@@ -995,7 +995,7 @@ and the README has a platform table (CHANGELOG, Unreleased).
   support itself is item 5.
 - *Make `_x` the preferred symbol syntax*: a language change (LANGUAGE.md §3), not a backlog
   item. Only on the user's decision.
-- *A "mathematical API" layer between ER2 and its backends*: it exists; it is `er2/dispatch.py`
+- *A "mathematical API" layer between ER2 and its backends*: it exists; it is `er2/dispatch/`
   and the rule that the backend is unobservable (ARCHITECTURE §3).
 
 ## Backlog — from an outside review of the code (2026-12-01)
@@ -1029,7 +1029,9 @@ reproducible. CodeQL was rejected too: little to find in a mathematics library.
    SymPy's `Matrix._rep` (three call sites) and `_keep_coeff` (four), each with its fallback.
    `Fraction`'s internals stay in `er2/runtime/numbers.py`: they are the hot path of rational
    arithmetic, where one more call costs time.
-8. **Split the two largest modules.** `backends/pari_backend.py` (60 KB) and `dispatch.py` (36 KB)
+8. ✅ **Split the two largest modules.** Done 2026-12-02: `er2/backends/pari_backend/` (10
+   modules) and `er2/dispatch/` (8 modules), none over 330 lines; each package re-exports every
+   name, so no import changed. Benchmarks before and after: see the CHANGELOG. `backends/pari_backend.py` (60 KB) and `dispatch.py` (36 KB)
    become packages by area, without changing the public API or the imports, with the benchmarks
    run before and after.
 9. ✅ **`pip-audit` in CI** for the published dependencies. Done 2026-12-01: the *Dependency

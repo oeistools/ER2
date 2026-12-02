@@ -91,8 +91,8 @@ the **runtime** provides the types and public functions, and the **backends** do
 |------|-------|-------|-------|
 | Preparser | `er2/preparser.py` | `tests/preparser/`, `tests/compat/` | Work on tokens (`tokenize`), never with regular expressions over the text. Never change strings, comments or f-string text. Keep line numbers identical. **New syntax needs a new row in the [docs/LANGUAGE.md](docs/LANGUAGE.md) §3 table and the maintainer's agreement**, because Python compatibility is a hard requirement. |
 | Numbers and types | `er2/runtime/` | `tests/runtime/`, `tests/compat/` | `Integer` must keep behaving like `int` everywhere (`range`, indexing, NumPy, `json`). Results stay exact ER2 numbers. |
-| Public functions | `er2/dispatch.py` | `tests/test_dispatch.py` | This is the only place that chooses a backend. |
-| PARI backend | `er2/backends/pari_backend.py`, `er2/data/pari_functions.csv` | `tests/backends/`, `tests/test_pari_functions.py` | Convert only at the boundary (`to_pari`/`from_pari`): users never get a raw `cypari2` object. Do not reimplement what PARI already does. Edit the CSV by hand, then run `make sync-pari`; never edit `docs/PARI_FUNCTIONS.md`. |
+| Public functions | `er2/dispatch/` | `tests/test_dispatch.py` | This is the only place that chooses a backend. |
+| PARI backend | `er2/backends/pari_backend/`, `er2/data/pari_functions.csv` | `tests/backends/`, `tests/test_pari_functions.py` | Convert only at the boundary (`to_pari`/`from_pari`): users never get a raw `cypari2` object. Do not reimplement what PARI already does. Edit the CSV by hand, then run `make sync-pari`; never edit `docs/PARI_FUNCTIONS.md`. |
 | SymPy backend | `er2/backends/sympy_backend.py` | `tests/backends/` | Never `import sympy` at module level in `er2/`; use `er2._lazy` (`tests/test_lazy_sympy.py` checks it). |
 | Printing | `er2/printing.py` | `tests/test_printing.py`, `tests/test_latex_coverage.py` | ER2 notation (`x^2`), and LaTeX for everything. Never use PARI's `Strtex`. |
 | Notebooks | `er2/session.py`, `er2/kernel.py` | `tests/notebooks/` | After changing the kernel, restart Quarto's daemon: `quarto render --execute-daemon-restart`. |

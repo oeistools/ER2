@@ -290,8 +290,8 @@ def test_a_refused_certification_raises(monkeypatch):
         def bnfcertify(self, *args, **kwargs):
             return 0
 
-    monkeypatch.setattr(
-        pari_backend, "PARI", RefusesToCertify(pari_backend.PARI)
-    )
+    # the module of number_field_class_group, which calls bnfcertify
+    fields = pari_backend._fields
+    monkeypatch.setattr(fields, "PARI", RefusesToCertify(fields.PARI))
     with pytest.raises(ValueError, match="could not certify"):
         NumberField(QI5).class_number(certify=True)

@@ -1,0 +1,161 @@
+# (c) ER2 2026
+"""The dispatch table: ``(predicate, implementation)`` pairs per name."""
+
+from collections.abc import Callable
+
+from er2.backends import pari_backend
+
+from ._predicates import (
+    _SympyBackend,
+    anything,
+    extension_univariate,
+    number,
+    rational_univariate,
+    rational_univariate_digits,
+    series_product,
+    symbolic,
+    sympy_backend,
+    truncated_series,
+)
+from ._predicates_matrix import (
+    _pari_rational,
+    finite_field_element,
+    integer_matrix,
+    linear_system,
+    matrix,
+    modular_polynomials,
+    polynomial_mod,
+    rational_function_matrix,
+    rational_function_system,
+    rational_linear_system,
+    rational_matrix,
+    rational_polynomials,
+    square_rational_matrix,
+)
+
+TABLE: dict[str, list[tuple[Callable[..., object], object]]] = {
+    "expand": [
+        (series_product, pari_backend.expand_series),
+        (anything, sympy_backend("expand")),
+    ],
+    "factor": [
+        (modular_polynomials, pari_backend.factor_polynomial_mod),
+        (rational_univariate, pari_backend.factor_polynomial),
+        (extension_univariate, pari_backend.factor_extension),
+        (symbolic, sympy_backend("factor")),
+        (number, pari_backend.factor),
+    ],
+    "simplify": [(anything, sympy_backend("simplify"))],
+    "collect": [(anything, sympy_backend("collect"))],
+    "cancel": [(anything, sympy_backend("cancel"))],
+    "diff": [(anything, sympy_backend("diff"))],
+    "integrate": [(anything, sympy_backend("integrate"))],
+    "limit": [(anything, sympy_backend("limit"))],
+    "interpolate": [(anything, sympy_backend("interpolate"))],
+    "summation": [(anything, sympy_backend("summation"))],
+    "nroots": [
+        (rational_univariate_digits, pari_backend.nroots),
+        (anything, sympy_backend("nroots")),
+    ],
+    "solve": [
+        (rational_linear_system, pari_backend.solve_linear),
+        (rational_function_system, _pari_rational("solve_linear")),
+        (linear_system, sympy_backend("solve_linear")),
+        (anything, sympy_backend("solve")),
+    ],
+    "series": [(anything, sympy_backend("series"))],
+    # Exact: PARI's ``n!`` for integers, SymPy for symbols (``factorial``
+    # in PARI returns a real number).
+    "factorial": [
+        (number, pari_backend.factorial),
+        (anything, sympy_backend("factorial")),
+    ],
+    "dedekind_psi": [(anything, pari_backend.dedekind_psi)],
+    "piltz_tau": [(anything, pari_backend.piltz_tau)],
+    "liouville": [(anything, pari_backend.liouville)],
+    "carmichael": [(anything, pari_backend.carmichael)],
+    "unitary_sigma": [(anything, pari_backend.unitary_sigma)],
+    "jordan_totient": [(anything, pari_backend.jordan_totient)],
+    "radical": [(anything, pari_backend.radical)],
+    # Linear algebra (M5, D12): PARI over Q, SymPy for other entries.
+    "det": [
+        (square_rational_matrix, pari_backend.det),
+        (rational_function_matrix, _pari_rational("det")),
+        (matrix, sympy_backend("det")),
+    ],
+    "inverse": [
+        (square_rational_matrix, pari_backend.inverse),
+        (matrix, sympy_backend("inverse")),
+    ],
+    "rank": [
+        (rational_matrix, pari_backend.rank),
+        (matrix, sympy_backend("rank")),
+    ],
+    "kernel": [
+        (rational_matrix, pari_backend.kernel),
+        (matrix, sympy_backend("kernel")),
+    ],
+    "charpoly": [
+        (finite_field_element, pari_backend.ff_charpoly),
+        (square_rational_matrix, pari_backend.charpoly),
+        (matrix, sympy_backend("charpoly")),
+    ],
+    "minpoly": [
+        (finite_field_element, pari_backend.ff_minpoly),
+        (square_rational_matrix, pari_backend.minpoly),
+        (polynomial_mod, pari_backend.minpoly),
+        (anything, sympy_backend("minimal_polynomial")),
+    ],
+    "isirreducible": [
+        (modular_polynomials, pari_backend.isirreducible),
+        (rational_univariate, pari_backend.isirreducible),
+        (anything, sympy_backend("isirreducible")),
+    ],
+    # Resultants (M5, task 5): PARI over Q, SymPy for symbolic
+    # coefficients.  Both follow the standard sign (ARCHITECTURE §3.4).
+    "resultant": [
+        (rational_polynomials, pari_backend.resultant),
+        (anything, sympy_backend("resultant")),
+    ],
+    "discriminant": [
+        (rational_polynomials, pari_backend.discriminant),
+        (anything, sympy_backend("discriminant")),
+    ],
+    # Gröbner bases (M5, task 6): SymPy only, PARI has none.
+    "groebner": [(anything, sympy_backend("groebner"))],
+    "reduce": [(anything, sympy_backend("reduce_polynomial"))],
+    "echelon_form": [(matrix, sympy_backend("echelon_form"))],
+    "hadamard_product": [
+        (truncated_series, pari_backend.hadamard_product),
+    ],
+    "generating_function": [
+        (anything, sympy_backend("generating_function")),
+    ],
+    "series_reverse": [
+        (truncated_series, pari_backend.series_reverse),
+    ],
+    "series_laplace": [
+        (truncated_series, pari_backend.series_laplace),
+    ],
+    "hermite_form": [(integer_matrix, pari_backend.hermite_form)],
+    "smith_form": [(integer_matrix, pari_backend.smith_form)],
+}
+# The other PARI prelude functions; gcd and lcm of expressions use SymPy.
+for _name, _function in pari_backend.PRELUDE.items():
+    if _name not in TABLE:
+        TABLE[_name] = [(anything, _function)]
+for _name in ("gcd", "lcm"):
+    TABLE[_name].insert(0, (symbolic, sympy_backend(_name)))
+TABLE["gcd"].insert(0, (modular_polynomials, pari_backend.gcd_mod))
+
+
+def implementation(name, args, kwargs=None):
+    """Return the implementation of ``name`` for these arguments."""
+    kwargs = kwargs or {}
+    for accepts, function in TABLE[name]:
+        if accepts(args, kwargs):
+            if isinstance(function, _SympyBackend):
+                return function.resolve()
+            return function
+    kind = type(args[0]).__name__ if args else "no"
+    raise TypeError(f"{name}() does not support {kind} arguments")

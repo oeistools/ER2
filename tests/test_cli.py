@@ -134,7 +134,7 @@ def test_error_messages_show_only_the_program(
     assert result.returncode == 1
     assert f'bad.er2", line {line}' in result.stderr
     assert expected in result.stderr
-    for internal in ("preparser.py", "ast.py", "dispatch.py", "sympy", "pxi"):
+    for internal in ("preparser.py", "ast.py", "dispatch", "sympy", "pxi"):
         assert internal not in result.stderr
 
 
@@ -183,7 +183,7 @@ def test_repl_errors_show_only_the_input():
     )
     assert 'File "<console>", line 2, in f' in result.stderr
     assert "TypeError: phi() takes exactly 1" in result.stderr
-    for internal in ("code.py", "dispatch.py", "numbers.py", "pari_backend"):
+    for internal in ("code.py", "dispatch", "numbers.py", "pari_backend"):
         assert internal not in result.stderr
 
 
@@ -281,7 +281,7 @@ def test_trace_backend_can_be_turned_off():
         _trace.disable()
     assert stream.getvalue().count("er2 trace: factor -> PARI") == 2
     assert (pari_backend.to_pari, pari_closures.from_pari) == original
-    assert dispatch._trace is None
+    assert dispatch._route._trace is None
 
 
 def test_version_and_bad_option():

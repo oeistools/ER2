@@ -27,6 +27,12 @@ What is stable already, and what is not:
 
 ## [Unreleased]
 
+### Changed
+
+- The two largest modules are now packages, split by area: `er2/backends/pari_backend/` (10
+  modules) and `er2/dispatch/` (8). Each re-exports every name it had, so no import changes.
+  The benchmarks before and after agree (geometric mean of the changes ×1.01, within noise).
+
 ### Added
 
 - `er2 --trace-backend FILE.er2`, a debugging aid: for each call that ER2 dispatches it prints to

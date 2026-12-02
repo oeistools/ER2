@@ -106,24 +106,32 @@ def _report(name, function, choose, convert, compute):
 
 def enable(stream=None):
     """Start tracing dispatched calls to ``stream`` (stderr by default)."""
-    from er2 import dispatch
     from er2.backends import pari_backend, pari_closures
+    from er2.dispatch import _route
 
     _state["stream"] = sys.stderr if stream is None else stream
-    if dispatch._trace is None:
-        for module in (pari_backend, pari_closures):
+    if _route._trace is None:
+        # every module that calls a converter by its global name
+        modules = [pari_closures, pari_backend] + [
+            m
+            for name, m in sorted(sys.modules.items())
+            if name.startswith(pari_backend.__name__ + ".")
+        ]
+        for module in modules:
             for attr in _CONVERTERS:
-                original = getattr(module, attr)
+                original = getattr(module, attr, None)
+                if original is None:
+                    continue
                 _state["saved"].append((module, attr, original))
                 setattr(module, attr, _timed_converter(original))
-        dispatch._trace = sys.modules[__name__]
+        _route._trace = sys.modules[__name__]
 
 
 def disable():
     """Stop tracing and put the converters back."""
-    from er2 import dispatch
+    from er2.dispatch import _route
 
-    dispatch._trace = None
+    _route._trace = None
     _state["stream"] = None
     while _state["saved"]:
         module, attr, original = _state["saved"].pop()

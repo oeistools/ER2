@@ -47,8 +47,8 @@ flowchart LR
 | `er2/kernel.py` | the `er2` Jupyter kernel |
 | `er2/importer.py` | `import module` of `.er2` files |
 | `er2/prelude.py` | the names a program starts with |
-| `er2/dispatch.py` | the public functions and the backend table |
-| `er2/backends/pari_backend.py` | PARI: conversions, the generated `pari.<name>` functions, `start()` (D24) |
+| `er2/dispatch/` | the public functions and the backend table |
+| `er2/backends/pari_backend/` | PARI: conversions, the generated `pari.<name>` functions, `start()` (D24) |
 | `er2/backends/pari_closures.py` | PARI functions that take a GP expression, called with Python functions |
 | `er2/backends/pari_rational.py` | PARI for `RationalFunction` values: `factor`, `gcd`, `solve`, `series`… (D26) |
 | `er2/backends/pari_elementary.py` | PARI for `ElementaryFunction` values: `diff`, `integrate`, `series`, `subs` (D27, D28) |
@@ -64,7 +64,7 @@ flowchart LR
 
 - **A new PARI function** in the prelude or in `pari.`: one row in `er2/data/pari_functions.csv`,
   then `uv run python tools/sync_pari_functions.py` to regenerate `docs/PARI_FUNCTIONS.md`.
-- **A function both backends can compute**: an entry in the table of `er2/dispatch.py`, PARI's
+- **A function both backends can compute**: an entry in the table of `er2/dispatch/_table.py`, PARI's
   case first, SymPy's as the fallback, and a test that compares the two on random input.
 - **A new public name**: a golden LaTeX sample in `tests/test_latex_coverage.py` and its name in
   `PRELUDE_NAMES` of `tests/test_stability.py`, which is the public API.

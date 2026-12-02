@@ -126,7 +126,7 @@ class TestTheFallback:
         def explode(node):
             raise TypeError("no PARI type for this")
 
-        monkeypatch.setattr(pari_backend, "_series_tree", explode)
+        monkeypatch.setattr(pari_backend._polynomials, "_series_tree", explode)
         s, t = series(sympy.exp(x), 6), series(1 / (1 - x), 6)
         assert pari_backend.expand_series(s * t) == sympy.expand(s * t)
 

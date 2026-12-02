@@ -1185,6 +1185,12 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   `could_extract_minus_sign`, `Mul.flatten`'s distribution, the str and LaTeX printers) limited to
   what that form contains. The prelude no longer loads SymPy for ER2's own `sin`, `exp`… and
   `_x`.
+- **D33 — What the dispatcher shows and checks. Open (proposed 2026-12-02).** The table already
+  separates an operation from the implementations that compute it (§3.4); missing are a list of
+  them outside the code and a way for a user to compare backends on their own input.
+  `docs/DISPATCH_PROPOSAL.md` proposes a generated `docs/DISPATCH.md` and an `er2
+  --check-backends` diagnostic (D33a–D33d), without changing the language or how the backend is
+  chosen. Waits for the user.
 
 ## 6.1 Code style: PEP 8
 

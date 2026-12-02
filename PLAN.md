@@ -1094,6 +1094,7 @@ as backends where they are measured to help.
 | D19 | representation of a Dirichlet series | M6        | ✅ resolved: a `DirichletSeries` type, not a bare list |
 | D20 | scope of M6                          | M6        | ✅ resolved: series, generating functions, Dirichlet and Euler; no L-functions |
 | D21 | `expand` of a quotient of series     | M6        | ✅ resolved: PARI divides; ER2's `expand` beats SymPy's here |
+| D33 | what the dispatcher shows and checks | —         | proposed (`docs/DISPATCH_PROPOSAL.md`), waits for the user |
 
 ## Risks
 

@@ -29,6 +29,9 @@ What is stable already, and what is not:
 
 ### Fixed
 
+- On Python 3.12 and 3.13 every program loaded `pathlib` at startup (about 3 ms), through
+  `importlib.abc`; the hook that notices `import sympy` no longer needs it. This was the one test
+  that failed in CI on those versions.
 - `er2 --trace-backend` named the PARI route for matrices and systems of rational functions
   (`det`, `solve`) "ER2"; it now names `PARI` and the `er2.backends.pari_rational` function.
 

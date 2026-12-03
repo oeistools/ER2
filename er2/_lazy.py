@@ -12,7 +12,6 @@ runs ``hook`` as soon as SymPy is imported (ER2's printer is installed
 this way, D11).
 """
 
-import importlib.abc
 import importlib.machinery
 import sys
 from collections.abc import Callable
@@ -88,8 +87,12 @@ def _run_hooks():
         _hooks.pop(0)()
 
 
-class _SympyFinder(importlib.abc.MetaPathFinder):
-    """Run the hooks after ``import sympy``, whoever imports it."""
+class _SympyFinder:
+    """Run the hooks after ``import sympy``, whoever imports it.
+
+    A plain class: ``sys.meta_path`` only needs ``find_spec``, and
+    ``importlib.abc`` imports ``pathlib`` on Python 3.12 and 3.13.
+    """
 
     def find_spec(self, name, path=None, target=None):
         """Wrap the loader of the top-level ``sympy`` package."""

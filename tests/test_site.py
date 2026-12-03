@@ -29,6 +29,7 @@ FILTER = SITE / "doc-links.lua"
 INCLUDED = (
     "LANGUAGE.md",
     "STABILITY.md",
+    "QUARTO.md",
     "PARI_FUNCTIONS.md",
     "BENCHMARKS.md",
     "PERFORMANCE.md",

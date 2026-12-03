@@ -49,6 +49,10 @@ What is stable already, and what is not:
 
 ### Added
 
+- `docs/QUARTO.md`, also a page of the site: the two ways to run ER2 in Quarto (the kernel with
+  `{python}` cells, ER2-ENGINE with `{er2}` cells), side by side, and which ER2-ENGINE release
+  was tested with which ER2. CI renders ER2-ENGINE's examples with every commit (the `engine`
+  job), so a change that breaks the engine fails here.
 - `er2 --check-backends FILE.er2` (D33b): runs the program as usual and, for each call that ER2
   dispatches, also computes it with every other implementation that accepts the arguments (and
   an ER2 rational or trigonometric value in its SymPy form), printing to stderr each

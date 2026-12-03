@@ -1,0 +1,10 @@
+---
+title: "Quarto"
+---
+
+::: {.callout-note appearance="simple"}
+The two ways to run ER2 in Quarto documents, and which versions of
+ER2-ENGINE go with which ER2.
+:::
+
+{{< include ../docs/QUARTO.md >}}

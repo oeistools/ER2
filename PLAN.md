@@ -1084,9 +1084,10 @@ PERF-008. Measured before acting (2026-12-03, Python 3.14):
    `unitary_sigma`, `jordan_totient`). Open: measure against the current Python loops.
 7. **PERF-005 to PERF-008** (polynomial conversions, a selective cache, compiled numeric
    evaluation, a native backend): not planned until a benchmark shows the need.
-8. **ER2-ENGINE in this repository's docs** (`docs/integrations/quarto.md`, a compatibility
-   table, cross-repository CI): proposed, waits for the maintainer. The engine stays in its own
-   repository either way.
+8. ✅ **ER2-ENGINE in this repository's docs** (accepted by the maintainer, done 2026-12-03):
+   `docs/QUARTO.md` and the site's Quarto page (the docs folder is flat, so not
+   `docs/integrations/`), with the compatibility table, and the `engine` job of CI, which
+   renders the engine's examples with each commit. The engine stays in its own repository.
 9. **Regenerate `docs/BENCHMARKS.md`** after these changes (`make bench`).
 
 

@@ -31,6 +31,8 @@ website:
         text: Compared
       - href: reference.qmd
         text: PARI reference
+      - href: quarto.qmd
+        text: Quarto
       - href: stability.qmd
         text: Stability
       - href: benchmarks.qmd

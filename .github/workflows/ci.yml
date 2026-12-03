@@ -110,6 +110,32 @@ jobs:
         env:
           ER2_REQUIRE_QUARTO: "1"
 
+  engine:
+    # ER2-ENGINE (docs/QUARTO.md) runs ```{er2} cells with the `er2`
+    # command; render its examples with the ER2 of this commit, so a
+    # change that breaks the engine fails here, not after a release.
+    name: ER2-ENGINE examples
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: oeistools/ER2-ENGINE
+          path: engine
+      - uses: astral-sh/setup-uv@v7
+        with:
+          cache-suffix: ${{ github.job }}
+      - uses: quarto-dev/quarto-actions/setup@v2
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: uv sync --locked
+      - run: echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      # An error in a cell makes quarto render exit with 1.
+      - run: |
+          for f in hello 01-syntax 02-number-theory 03-algebra 04-series; do
+            quarto render "engine/examples/$f.qmd" --to html
+          done
+
   pari-table:
     name: PARI function table in sync
     runs-on: ubuntu-latest

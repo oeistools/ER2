@@ -75,6 +75,26 @@ def _int_matrix(rows, cols, entries):
     return PARI(f"Mat([{text}])" if rows == 1 else f"[{text}]")
 
 
+def _rational_matrix(rows, cols, pairs):
+    """Build a PARI matrix over Q from ``(numerator, denominator)`` ints.
+
+    The same GP text as ``_int_matrix``, with ``n/d`` entries: one call
+    instead of a PARI division per entry.  Safe for the same reason:
+    both numbers are checked to be exactly ``int`` before GP sees them.
+    """
+    if not set(map(type, (v for pair in pairs for v in pair))) <= {int}:
+        raise TypeError("_rational_matrix() takes Python ints only")
+    if any(d <= 0 for _, d in pairs):
+        raise ValueError("_rational_matrix() needs positive denominators")
+    entries = [str(n) if d == 1 else f"{n}/{d}" for n, d in pairs]
+    if len(entries) != rows * cols or not rows or not cols:
+        raise ValueError("_rational_matrix() needs rows * cols entries")
+    text = ";".join(
+        ",".join(entries[i * cols : (i + 1) * cols]) for i in range(rows)
+    )
+    return PARI(f"Mat([{text}])" if rows == 1 else f"[{text}]")
+
+
 def _matrix_to_pari(obj):
     """Convert a SymPy matrix.
 
@@ -93,9 +113,11 @@ def _matrix_to_pari(obj):
             return _int_matrix(obj.rows, obj.cols, entries)
     elif domain is not None and domain.is_QQ:
         entries = [
-            PARI(int(v.numerator)) / int(v.denominator)
-            for v in rep.to_list_flat()
+            (int(v.numerator), int(v.denominator)) for v in rep.to_list_flat()
         ]
+        if obj.rows and obj.cols:
+            return _rational_matrix(obj.rows, obj.cols, entries)
+        entries = [PARI(n) / d for n, d in entries]
     else:
         entries = [to_pari(entry) for entry in obj.flat()]
     return PARI.matrix(obj.rows, obj.cols, entries)

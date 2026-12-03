@@ -54,3 +54,33 @@ def test_matrices_come_back_from_their_text():
     ):
         size = PARI.matsize(other)
         assert _rational_entries(other, int(size[0]) * int(size[1])) is None
+
+
+@pytest.mark.parametrize(
+    "shape", [(1, 1), (1, 4), (4, 1), (3, 3), (2, 5), (0, 0), (0, 3), (3, 0)]
+)
+def test_rational_matrices_same_as_entry_by_entry(shape):
+    """PERF-001: Q matrices go as ``n/d`` text, signs and big denominators."""
+    rows, cols = shape
+    rng = random.Random(rows * 10 + cols + 7)
+    q = sympy.Matrix(
+        rows,
+        cols,
+        lambda i, j: sympy.Rational(
+            rng.randint(-(10**30), 10**30), rng.randint(1, 10**25)
+        ),
+    )
+    entries = [PARI(int(v.p)) / int(v.q) for v in q.flat()]
+    expected = PARI.matrix(rows, cols, entries)
+    assert to_pari(q) == expected
+
+
+def test_only_ints_reach_the_rational_text():
+    from er2.backends.pari_backend._input import _rational_matrix
+
+    with pytest.raises(TypeError):
+        _rational_matrix(1, 1, [('1); system("x"', 1)])
+    with pytest.raises(TypeError):
+        _rational_matrix(1, 1, [(1, 2.0)])
+    with pytest.raises(ValueError):
+        _rational_matrix(1, 1, [(1, -2)])

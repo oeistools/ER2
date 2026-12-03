@@ -1059,6 +1059,36 @@ as it is, PERFORMANCE_ROADMAP), and a rule object for the dispatch table (no mea
    --check-backends`, which compares every implementation that accepts a call. All the
    examples run with no disagreement.
 
+## Backlog — from a third outside review (2026-12-03)
+
+A review of the conversions, the dispatch and the matrix code, with proposals PERF-001 to
+PERF-008. Measured before acting (2026-12-03, Python 3.14):
+
+1. ✅ **CI failed on Python 3.12 and 3.13** since 2026-12-02: `importlib.abc` loads `pathlib`
+   there, so `test_running_a_program_does_not_load_pathlib` failed. `_lazy` no longer imports it.
+2. ✅ **PERF-002, dispatch of symbolic matrices.** The review blamed the scan of the entries;
+   measured, the place of the symbol changes nothing: the time was `atoms()` and
+   `is_rational_function()` on every number. Numbers and symbols now answer at once: `det`
+   dispatch 575 → 40 us at 10x10, 5.1 → 0.3 ms at 30x30.
+3. ✅ **PERF-001, Q matrices to PARI** as one GP text: 151 → 127 us at 10x10 (the review
+   expected more; the rest is reading SymPy's entries). Tested against entry-by-entry
+   conversion with signs, 30-digit numerators, 25-digit denominators and empty shapes.
+4. ✅ **Edge cases of the review's risk table**, run through `er2 --check-backends`: empty
+   matrices (0x0, 0xn, nx0), negative fractions, large denominators, rank-deficient matrices.
+   No disagreement once kernel bases are compared echelonized, as `kernel()` returns them (the
+   check compared raw bases; fixed).
+5. **PERF-003, kernel without the second echelon pass.** `kernel()` echelonizes PARI's basis in
+   Python (`_rational_echelon`). Open: measure the share of that pass first; PARI's `matker`
+   basis is not echelonized, so any change must keep ARCHITECTURE §3.4's basis.
+6. **PERF-004, number-theory functions in one GP call** (`dedekind_psi`, `piltz_tau`,
+   `unitary_sigma`, `jordan_totient`). Open: measure against the current Python loops.
+7. **PERF-005 to PERF-008** (polynomial conversions, a selective cache, compiled numeric
+   evaluation, a native backend): not planned until a benchmark shows the need.
+8. **ER2-ENGINE in this repository's docs** (`docs/integrations/quarto.md`, a compatibility
+   table, cross-repository CI): proposed, waits for the maintainer. The engine stays in its own
+   repository either way.
+9. **Regenerate `docs/BENCHMARKS.md`** after these changes (`make bench`).
+
 
 ## 2.0 — Deep CPython integration (long term)
 

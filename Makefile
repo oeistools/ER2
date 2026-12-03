@@ -15,7 +15,7 @@ FILE ?= examples/demo.qmd
 .DEFAULT_GOAL := help
 .PHONY: coverage typecheck bench-baseline bench-compare bench-record help \
 	install install-global uninstall-global test test-fast lint format \
-	check render preview site site-preview dist bench sync-pari clean
+	check render preview site site-preview dist bench sync-pari sync-dispatch clean
 
 help:  ## List the available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) \
@@ -89,6 +89,9 @@ bench-record:  ## Keep a run and redraw docs/PERFORMANCE.md (NOTE="…")
 
 sync-pari:  ## Regenerate docs/PARI_FUNCTIONS.md from the PARI table
 	uv run python tools/sync_pari_functions.py
+
+sync-dispatch:  ## Regenerate docs/DISPATCH.md from the dispatch table
+	uv run python tools/dispatch_table.py
 
 logo:  ## Regenerate the logo and icon in assets/
 	uv run --with fonttools python tools/make_logo.py

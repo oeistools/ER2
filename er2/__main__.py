@@ -9,6 +9,10 @@ Usage::
     er2 --trace-backend FILE.er2 [ARGS...]
                                  run FILE, printing to stderr which
                                  backend ran each call and its times
+    er2 --check-backends FILE.er2 [ARGS...]
+                                 run FILE, computing each call with
+                                 the other backends too and printing
+                                 to stderr where they disagree
     er2 kernel install [--user | --sys-prefix | --prefix DIR]
                                  install the ER2 Jupyter kernel
     er2 --version
@@ -43,6 +47,8 @@ def main(argv=None):
         return _show_python(args[1:])
     if first == "--trace-backend":
         return _trace_backend(args[1:])
+    if first == "--check-backends":
+        return _check_backends(args[1:])
     if first == "kernel":
         return _kernel(args[1:])
     if first.startswith("-"):
@@ -104,6 +110,28 @@ def _trace_backend(args):
 
     _trace.enable()
     return run_file(args[0], args[1:])
+
+
+def _check_backends(args):
+    """Run an ER2 program comparing the backends (``er2._check``).
+
+    Exit code 1 when a run that succeeded found a disagreement.
+    """
+    if not args:
+        print(
+            "usage: er2 --check-backends FILE.er2 [ARGS...]", file=sys.stderr
+        )
+        return 2
+    from er2 import _check
+    from er2.session import run_file
+
+    _check.enable()
+    try:
+        code = run_file(args[0], args[1:])
+    finally:
+        print(_check.summary(), file=sys.stderr)
+        disagreements = _check.disable()
+    return 1 if code == 0 and disagreements else code
 
 
 def _kernel(args):

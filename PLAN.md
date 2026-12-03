@@ -1054,6 +1054,10 @@ as it is, PERFORMANCE_ROADMAP), and a rule object for the dispatch table (no mea
    only: routing stays outside the language (LANGUAGE.md §7 R2, STABILITY N4).
 3. ✅ **Test the sdist too** (done 2026-12-02: the `wheel` job of CI and the release build). CI and the release workflow install the wheel only; install the
    `.tar.gz` in a clean environment as well and run ER2 on it.
+4. ✅ **D33: what the dispatcher shows and checks** (done 2026-12-03,
+   `docs/DISPATCH_PROPOSAL.md`): `docs/DISPATCH.md` generated from the table, and `er2
+   --check-backends`, which compares every implementation that accepts a call. All the
+   examples run with no disagreement.
 
 
 ## 2.0 — Deep CPython integration (long term)
@@ -1094,7 +1098,7 @@ as backends where they are measured to help.
 | D19 | representation of a Dirichlet series | M6        | ✅ resolved: a `DirichletSeries` type, not a bare list |
 | D20 | scope of M6                          | M6        | ✅ resolved: series, generating functions, Dirichlet and Euler; no L-functions |
 | D21 | `expand` of a quotient of series     | M6        | ✅ resolved: PARI divides; ER2's `expand` beats SymPy's here |
-| D33 | what the dispatcher shows and checks | —         | proposed (`docs/DISPATCH_PROPOSAL.md`), waits for the user |
+| D33 | what the dispatcher shows and checks | 0.9.x     | ✅ resolved: generated `docs/DISPATCH.md`, `er2 --check-backends` |
 
 ## Risks
 

@@ -106,7 +106,9 @@ def _pari_rational(name):
 
         return getattr(pari_rational, name)(*args, **kwargs)
 
-    call.__name__ = name
+    # named after the PARI function it runs, for the trace and the docs
+    call.__name__ = call.__qualname__ = name
+    call.__module__ = "er2.backends.pari_rational"
     return call
 
 

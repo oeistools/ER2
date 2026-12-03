@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | **Proposed** 2026-12-02; waits for the maintainer's decisions D33a–D33d (§4) |
+| Status | **Accepted** 2026-12-03: D33a–D33d as proposed (§4); steps 1-3 of §5 done |
 | Follows | The idea of 2026-11-27 (separate *what* is computed from *who* computes it: one operation, several implementations chosen by capability and speed, and a way to compare their results) |
 | Measurements | `er2/dispatch/` at `da2d81f`; PARI 2.17.2, cypari2 2.2.4, SymPy 1.14.0 |
 

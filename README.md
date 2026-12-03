@@ -66,7 +66,9 @@ True
 
 Then try the REPL (`er2`) or open a notebook: see [Jupyter and Quarto](#jupyter-and-quarto).
 `er2 --show-python hello.er2` shows the Python that ER2 generates, and `er2 --trace-backend
-hello.er2` runs it showing on stderr which backend (PARI or SymPy) computed each call. To work on ER2 itself, clone
+hello.er2` runs it showing on stderr which backend (PARI or SymPy) computed each call;
+`er2 --check-backends hello.er2` computes each call with the other backends too and reports any
+disagreement. To work on ER2 itself, clone
 the repository instead: see [Development](#development).
 
 ## A taste of ER2

@@ -53,7 +53,7 @@ ordinary bindings and may be shadowed.
 accepts. A function may gain optional keyword arguments in a minor release; it may not change
 what it returns for arguments that already worked.
 
-**S6. The `er2` command**: `er2 file.er2`, `er2 --show-python`, `er2 --trace-backend`, the REPL, and
+**S6. The `er2` command**: `er2 file.er2`, `er2 --show-python`, `er2 --trace-backend`, `er2 --check-backends`, the REPL, and
 `er2 kernel install`.
 
 **S7. `.er2` files are importable** with a plain `import`, and a `.py` module of the same name
@@ -84,8 +84,9 @@ Do not assert on them outside ER2's own tests.
 
 **N4. Backend routing.** Which of PARI and SymPy computes a given call is deliberately
 unobservable (LANGUAGE.md §7 R2), so it is free to change for speed. The one recorded exception
-is D21. `er2 --trace-backend` shows the routing on stderr as a debugging aid; the option is
-covered by S6, but what it prints is not stable.
+is D21. `er2 --trace-backend` shows the routing on stderr as a debugging aid, and `er2
+--check-backends` compares the backends on a program's calls; the options are covered by S6, but
+what they print is not stable.
 
 **N5. Everything private.** Any module, class, function or attribute whose name begins with `_`,
 plus `er2.dispatch`, `er2.preparser`, `er2.backends`, `er2.prelude`, `er2.session`,

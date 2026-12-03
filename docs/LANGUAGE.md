@@ -539,6 +539,11 @@ expansion, where `sympy.expand` returns nested fractions and does not answer at 
 constant added, which may differ from SymPy's by a constant (`∫ sin x cos x dx` is
 `-cos(2*x)/4`; SymPy gives `sin(x)^2/2`); the test checks that its derivative is the integrand.
 
+Three tools look at the routing without making it part of the language (their output is not
+stable): [DISPATCH.md](DISPATCH.md) lists every implementation of every operation; `er2
+--trace-backend` shows which one ran each call; and `er2 --check-backends` runs the others too
+and reports where an answer differs, so a user can check R2 on their own input.
+
 **R4.** Conversion between representations MUST happen only at the backend boundary. A user MUST
 NOT receive a raw `cypari2.gen`, and MUST NOT need to know that PARI was involved.
 

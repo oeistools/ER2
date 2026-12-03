@@ -243,7 +243,7 @@ ER2 is the language; three sibling repositories of the
 | Repository | What it is | Install |
 |---|---|---|
 | [ER2](https://github.com/oeistools/ER2) | The language: preparser, runtime, PARI and SymPy backends, the `er2` kernel | `pip install er2` |
-| [ER2-ENGINE](https://github.com/oeistools/ER2-ENGINE) | Quarto engine: `` ```{er2} `` cells with `engine: er2` (LANGUAGE.md §10 R2, D31; [the two ways to use Quarto](docs/QUARTO.md)) | `quarto add oeistools/ER2-ENGINE` |
+| [ER2-ENGINE](https://github.com/oeistools/ER2-ENGINE) | Quarto engine: `` ```{er2} `` cells with `engine: er2` (LANGUAGE.md §10 R2, D31; [the two ways to use Quarto](https://github.com/oeistools/ER2/blob/main/docs/QUARTO.md)) | `quarto add oeistools/ER2-ENGINE` |
 | [ER2-VSCODE](https://github.com/oeistools/ER2-VSCODE) | VS Code language support: highlighting of `.er2` files | the `.vsix` of its repository |
 | [PARI-GP-ENGINE](https://github.com/oeistools/PARI-GP-ENGINE) | The same Quarto engine for PARI/GP code, ER2-ENGINE's sibling | `quarto add oeistools/PARI-GP-ENGINE` |
 

@@ -45,6 +45,10 @@ E.lseries(1)                              # L(E, 1)
 E.change_ring(GF(10007)).order()          # over a finite field
 ```
 
+As implemented (steps 1 and 2), two names differ from this sketch: `E.torsion_points()` for
+`E.torsion()`, and `E.reduce(p)` for `E.change_ring(GF(p))`. The docstrings of
+`er2/runtime/elliptic.py` are the reference.
+
 ## 4. Decisions for the maintainer
 
 | ID | Question | Options | Proposal |

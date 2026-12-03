@@ -9,7 +9,8 @@ implementations that can compute it, in the order they are tried. The
 first whose predicate accepts the arguments runs. Which one runs cannot
 be observed from the language (LANGUAGE.md §7 R2): `er2 --trace-backend`
 shows it, and `er2 --check-backends` runs the others too and reports
-any disagreement.
+any disagreement. `pari.<name>` is PARI's function of that name,
+called through the PARI table (`er2/data/pari_functions.csv`).
 
 69 operations; 16 have more than one implementation.
 
@@ -17,16 +18,16 @@ any disagreement.
 
 | Operation | Accepts | Backend | Implementation |
 |-----------|---------|---------|----------------|
-| `bigomega` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.bigomega` |
-| `binomial` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.binomial` |
+| `bigomega` | `anything`: Accept any arguments | PARI | `pari.bigomega` |
+| `binomial` | `anything`: Accept any arguments | PARI | `pari.binomial` |
 | `cancel` | `anything`: Accept any arguments | SymPy | `sympy.polys.polytools.cancel` |
 | `carmichael` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._numbers.carmichael` |
 | `charpoly` | `finite_field_element`: Whether the first argument is an element of a finite field | PARI | `er2.backends.pari_backend._fields.ff_charpoly` |
 |  | `square_rational_matrix`: Whether the first argument is a square matrix over Q | PARI | `er2.backends.pari_backend._matrices.charpoly` |
 |  | `matrix`: Whether the first argument is a matrix | SymPy | `er2.backends.sympy_backend.charpoly` |
-| `chinese` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.chinese` |
+| `chinese` | `anything`: Accept any arguments | PARI | `pari.chinese` |
 | `collect` | `anything`: Accept any arguments | SymPy | `sympy.simplify.radsimp.collect` |
-| `core` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.core` |
+| `core` | `anything`: Accept any arguments | PARI | `pari.core` |
 | `dedekind_psi` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._numbers.dedekind_psi` |
 | `det` | `square_rational_matrix`: Whether the first argument is a square matrix over Q | PARI | `er2.backends.pari_backend._matrices.det` |
 |  | `rational_function_matrix`: Whether ``args[0]`` is a square matrix of rational functions over Q | PARI | `er2.backends.pari_rational.det` |
@@ -34,7 +35,7 @@ any disagreement.
 | `diff` | `anything`: Accept any arguments | SymPy | `sympy.core.function.diff` |
 | `discriminant` | `rational_polynomials`: Whether every argument but the last is a polynomial over Q | PARI | `er2.backends.pari_backend._modular.discriminant` |
 |  | `anything`: Accept any arguments | SymPy | `er2.backends.sympy_backend.discriminant` |
-| `divisors` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.divisors` |
+| `divisors` | `anything`: Accept any arguments | PARI | `pari.divisors` |
 | `echelon_form` | `matrix`: Whether the first argument is a matrix | SymPy | `er2.backends.sympy_backend.echelon_form` |
 | `expand` | `series_product`: Whether ``expand`` was given arithmetic on truncated series | PARI | `er2.backends.pari_backend._polynomials.expand_series` |
 |  | `anything`: Accept any arguments | SymPy | `sympy.core.function.expand` |
@@ -45,10 +46,10 @@ any disagreement.
 |  | `number`: Whether the first argument is an exact number | PARI | `er2.backends.pari_backend._numbers.factor` |
 | `factorial` | `number`: Whether the first argument is an exact number | PARI | `er2.backends.pari_backend._numbers.factorial` |
 |  | `anything`: Accept any arguments | SymPy | `sympy.functions.combinatorial.factorials.factorial` |
-| `fibonacci` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.fibonacci` |
+| `fibonacci` | `anything`: Accept any arguments | PARI | `pari.fibonacci` |
 | `gcd` | `modular_polynomials`: Whether ``args`` are polynomials over Z and ``kwargs`` is ``modulus=p`` | PARI | `er2.backends.pari_backend._modular.gcd_mod` |
 |  | `symbolic`: Whether an argument is a symbolic (non-numeric) SymPy object | SymPy | `sympy.polys.polytools.gcd` |
-|  | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.gcd` |
+|  | `anything`: Accept any arguments | PARI | `pari.gcd` |
 | `generating_function` | `anything`: Accept any arguments | SymPy | `er2.backends.sympy_backend.generating_function` |
 | `groebner` | `anything`: Accept any arguments | SymPy | `er2.backends.sympy_backend.groebner` |
 | `hadamard_product` | `truncated_series`: Whether every argument is a univariate series around 0 | PARI | `er2.backends.pari_backend._series.hadamard_product` |
@@ -60,36 +61,36 @@ any disagreement.
 | `isirreducible` | `modular_polynomials`: Whether ``args`` are polynomials over Z and ``kwargs`` is ``modulus=p`` | PARI | `er2.backends.pari_backend._modular.isirreducible` |
 |  | `rational_univariate`: Whether ``args`` is one univariate polynomial over Q, no options | PARI | `er2.backends.pari_backend._modular.isirreducible` |
 |  | `anything`: Accept any arguments | SymPy | `er2.backends.sympy_backend.isirreducible` |
-| `ispower` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.ispower` |
-| `isprime` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.isprime` |
-| `isprimepower` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.isprimepower` |
-| `ispseudoprime` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.ispseudoprime` |
-| `issquare` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.issquare` |
-| `issquarefree` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.issquarefree` |
+| `ispower` | `anything`: Accept any arguments | PARI | `pari.ispower` |
+| `isprime` | `anything`: Accept any arguments | PARI | `pari.isprime` |
+| `isprimepower` | `anything`: Accept any arguments | PARI | `pari.isprimepower` |
+| `ispseudoprime` | `anything`: Accept any arguments | PARI | `pari.ispseudoprime` |
+| `issquare` | `anything`: Accept any arguments | PARI | `pari.issquare` |
+| `issquarefree` | `anything`: Accept any arguments | PARI | `pari.issquarefree` |
 | `jordan_totient` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._numbers.jordan_totient` |
 | `kernel` | `rational_matrix`: Whether the first argument is a matrix over Q (PARI's domain) | PARI | `er2.backends.pari_backend._matrices.kernel` |
 |  | `matrix`: Whether the first argument is a matrix | SymPy | `er2.backends.sympy_backend.kernel` |
-| `kronecker` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.kronecker` |
+| `kronecker` | `anything`: Accept any arguments | PARI | `pari.kronecker` |
 | `lcm` | `symbolic`: Whether an argument is a symbolic (non-numeric) SymPy object | SymPy | `sympy.polys.polytools.lcm` |
-|  | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.lcm` |
+|  | `anything`: Accept any arguments | PARI | `pari.lcm` |
 | `limit` | `anything`: Accept any arguments | SymPy | `sympy.series.limits.limit` |
 | `liouville` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._numbers.liouville` |
 | `minpoly` | `finite_field_element`: Whether the first argument is an element of a finite field | PARI | `er2.backends.pari_backend._fields.ff_minpoly` |
 |  | `square_rational_matrix`: Whether the first argument is a square matrix over Q | PARI | `er2.backends.pari_backend._matrices.minpoly` |
 |  | `polynomial_mod`: Whether the first argument is a ``Mod`` with a polynomial modulus | PARI | `er2.backends.pari_backend._matrices.minpoly` |
 |  | `anything`: Accept any arguments | SymPy | `sympy.polys.numberfields.minpoly.minimal_polynomial` |
-| `mu` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.mu` |
-| `nextprime` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.nextprime` |
+| `mu` | `anything`: Accept any arguments | PARI | `pari.moebius` |
+| `nextprime` | `anything`: Accept any arguments | PARI | `pari.nextprime` |
 | `nroots` | `rational_univariate_digits`: Whether ``nroots(f, n=...)`` has a polynomial over Q, no options | PARI | `er2.backends.pari_backend._polynomials.nroots` |
 |  | `anything`: Accept any arguments | SymPy | `sympy.polys.polytools.nroots` |
-| `numdiv` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.numdiv` |
-| `omega` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.omega` |
-| `phi` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.phi` |
+| `numdiv` | `anything`: Accept any arguments | PARI | `pari.numdiv` |
+| `omega` | `anything`: Accept any arguments | PARI | `pari.omega` |
+| `phi` | `anything`: Accept any arguments | PARI | `pari.eulerphi` |
 | `piltz_tau` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._numbers.piltz_tau` |
-| `precprime` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.precprime` |
-| `prime` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.prime` |
-| `primepi` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.primepi` |
-| `primes` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.primes` |
+| `precprime` | `anything`: Accept any arguments | PARI | `pari.precprime` |
+| `prime` | `anything`: Accept any arguments | PARI | `pari.prime` |
+| `primepi` | `anything`: Accept any arguments | PARI | `pari.primepi` |
+| `primes` | `anything`: Accept any arguments | PARI | `pari.primes` |
 | `radical` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._numbers.radical` |
 | `rank` | `rational_matrix`: Whether the first argument is a matrix over Q (PARI's domain) | PARI | `er2.backends.pari_backend._matrices.rank` |
 |  | `matrix`: Whether the first argument is a matrix | SymPy | `er2.backends.sympy_backend.rank` |
@@ -99,20 +100,20 @@ any disagreement.
 | `series` | `anything`: Accept any arguments | SymPy | `sympy.series.series.series` |
 | `series_laplace` | `truncated_series`: Whether every argument is a univariate series around 0 | PARI | `er2.backends.pari_backend._series.series_laplace` |
 | `series_reverse` | `truncated_series`: Whether every argument is a univariate series around 0 | PARI | `er2.backends.pari_backend._series.series_reverse` |
-| `sigma` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.sigma` |
+| `sigma` | `anything`: Accept any arguments | PARI | `pari.sigma` |
 | `simplify` | `anything`: Accept any arguments | SymPy | `sympy.simplify.simplify.simplify` |
 | `smith_form` | `integer_matrix`: Whether the first argument is a matrix over Z | PARI | `er2.backends.pari_backend._matrices.smith_form` |
 | `solve` | `rational_linear_system`: Whether ``args`` is a square regular-sized linear system over Q | PARI | `er2.backends.pari_backend._matrices.solve_linear` |
 |  | `rational_function_system`: Whether ``args`` is ``(A, b)`` over Q(x, y, ...), A square | PARI | `er2.backends.pari_rational.solve_linear` |
 |  | `linear_system`: Whether ``args`` is ``(A, b)``, two matrices: ``solve(A, b)`` | SymPy | `er2.backends.sympy_backend.solve_linear` |
 |  | `anything`: Accept any arguments | SymPy | `sympy.solvers.solvers.solve` |
-| `sqrtint` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.sqrtint` |
+| `sqrtint` | `anything`: Accept any arguments | PARI | `pari.sqrtint` |
 | `summation` | `anything`: Accept any arguments | SymPy | `sympy.concrete.summations.summation` |
 | `unitary_sigma` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._numbers.unitary_sigma` |
-| `valuation` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.valuation` |
-| `znlog` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.znlog` |
-| `znorder` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.znorder` |
-| `znprimroot` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._table.znprimroot` |
+| `valuation` | `anything`: Accept any arguments | PARI | `pari.valuation` |
+| `znlog` | `anything`: Accept any arguments | PARI | `pari.znlog` |
+| `znorder` | `anything`: Accept any arguments | PARI | `pari.znorder` |
+| `znprimroot` | `anything`: Accept any arguments | PARI | `pari.znprimroot` |
 
 ## ER2 values
 

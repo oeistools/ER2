@@ -70,6 +70,19 @@ change that. The end-to-end figure is the one to quote, never the backend's.
 | The PARI name table read by its four short columns; note and summary parsed on demand | reading it from 4.1 to 1.5 ms; a program that calls PARI from 94.9 to 87.9 ms, ×3.93 |
 | `pathlib` imported only to show an error (it was loaded by `er2.session` and the PARI backend) | 2.7 ms less: a program that calls PARI 86.8 ms (×3.74), plain numbers 56.7 ms (×2.44) |
 
+## Done (2026-12-03, 0.9.2)
+
+Measured on the same machine before and after each change (the machine was loaded, so the
+figures are ratios of runs made side by side, not `benchmarks/run.py` rows).
+
+| Change | Effect |
+| --- | --- |
+| PERF-002: the dispatch of a matrix of rational functions no longer asks SymPy about plain numbers and symbols | choosing the backend for `det` of a 10x10 matrix with one symbol from 575 to 40 us (30x30: 5.1 to 0.3 ms) |
+| PERF-001: a matrix over Q reaches PARI as one GP text | 10x10 from 151 to 127 us |
+| PERF-003: `kernel` asks PARI for the echelonized basis | 20x20 of rank 10 from 5.2 to 2.0 ms |
+| PERF-004: `dedekind_psi`, `piltz_tau`, `unitary_sigma`, `jordan_totient` in one GP call each | two to four times faster for small `n` (`dedekind_psi(720720, 3)` from 22.7 to 5.3 us) |
+| PERF-005: `factor` and `gcd` mod p read the symbol once and build the factors directly | degree 12 mod 7 from 434 to 218 us |
+
 ## Open, in order
 
 1. ~~**Printing a symbolic value loads SymPy**~~ (measured 2026-11-29; done in D32, 2026-11-30). `RationalFunction` and
@@ -91,7 +104,12 @@ change that. The end-to-end figure is the one to quote, never the backend's.
   reading SymPy's entries, 15 us writing the GP text, 29 us for GP to read it. The fastest route
   cypari2 offers from Python (each entry converted with `integer_to_gen`, then `PARI.matrix`)
   takes 45 us, so the gain left is small and not worth a second code path. Going lower needs
-  C (Cython) or a shared integer matrix type such as python-flint's.
+  C (Cython) or a shared integer matrix type such as python-flint's. Measured again on
+  2026-12-03: packing the entries into one integer, which PARI reads without parsing, and
+  unpacking it with a GP loop takes 44 us against 50 us for the text; not worth it either.
+- **`phi`, `sigma` and other one-call functions** (2026-12-03). About 5 us over cypari2 per
+  call, spread over the dispatch layers (the public function, the table, the conversions), none
+  more than 1 us. Nothing large is left to remove.
 - **Benchmarks in CI** (2026-11-26): the `benchmarks` job of `ci.yml` runs `--quick` and puts
   the report in the job summary. It reports and never blocks a pull request.
 - **SymEngine** (2026-11-26). Much faster than SymPy where it has the function (five

@@ -12,6 +12,7 @@ Run with::
     make sync-dispatch
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -30,7 +31,8 @@ implementations that can compute it, in the order they are tried. The
 first whose predicate accepts the arguments runs. Which one runs cannot
 be observed from the language (LANGUAGE.md §7 R2): `er2 --trace-backend`
 shows it, and `er2 --check-backends` runs the others too and reports
-any disagreement.
+any disagreement. `pari.<name>` is PARI's function of that name,
+called through the PARI table (`er2/data/pari_functions.csv`).
 """
 
 
@@ -49,6 +51,11 @@ def _implementation(function):
         function = function.resolve()
     module = getattr(function, "__module__", "?")
     name = getattr(function, "__qualname__", repr(function))
+    if module == "er2.backends.pari_backend._table":
+        # made from a row of the PARI table, not importable by this name
+        pari = re.search(r"PARI function ``(\w+)``", function.__doc__ or "")
+        if pari:
+            return _trace._backend(function), f"pari.{pari.group(1)}"
     return _trace._backend(function), f"{module}.{name}"
 
 

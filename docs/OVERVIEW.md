@@ -1,7 +1,7 @@
 # ER2 in two pages: an overview for contributors
 
 What happens to an ER2 program, which module does what, and where a change goes. The reasons
-behind each design choice, and every decision D1–D28, are in
+behind each design choice, and every decision D1–D33, are in
 [ARCHITECTURE.md](../ARCHITECTURE.md); the language itself is specified in
 [LANGUAGE.md](LANGUAGE.md).
 
@@ -43,6 +43,7 @@ flowchart LR
 | Module | Role |
 | --- | --- |
 | `er2/preparser.py` | tokens → Python; `exact_tree` and `compile_er2` (D22) |
+| `er2/__main__.py` | the `er2` command and its options |
 | `er2/session.py` | running a file, the REPL, the IPython extension, error messages without ER2's frames |
 | `er2/kernel.py` | the `er2` Jupyter kernel |
 | `er2/importer.py` | `import module` of `.er2` files |
@@ -52,11 +53,14 @@ flowchart LR
 | `er2/backends/pari_closures.py` | PARI functions that take a GP expression, called with Python functions |
 | `er2/backends/pari_rational.py` | PARI for `RationalFunction` values: `factor`, `gcd`, `solve`, `series`… (D26) |
 | `er2/backends/pari_elementary.py` | PARI for `ElementaryFunction` values: `diff`, `integrate`, `series`, `subs` (D27, D28) |
+| `er2/backends/pari_printing.py`, `sympy_like.py` | text and LaTeX of the PARI values in SymPy's form, without importing SymPy (D32) |
 | `er2/backends/sympy_backend.py` | SymPy: the symbolic implementations |
-| `er2/runtime/` | ER2's own types: `numbers` (`Rational`, `exact_div`, `exact_pow`), `modular` (`Mod`), `finite_field`, `number_field`, `factorization`, `qfb`, `dirichlet`, `rational` (`RationalFunction`, `Symbol`, D26), `elementary` (`ElementaryFunction`: `sin`, `cos`, `exp`… in PARI, D27, D28) |
+| `er2/runtime/` | ER2's own types: `numbers` (`Rational`, `exact_div`, `exact_pow`), `modular` (`Mod`), `finite_field`, `number_field`, `factorization`, `qfb`, `dirichlet`, `rational` (`RationalFunction`, `Symbol`, D26), `elementary` (`ElementaryFunction`: `sin`, `cos`, `exp`… in PARI, D27, D28), `elliptic` (`EllipticCurve`, D29), `arithmetic` (`@multiplicative`, the user's arithmetic functions, D30) |
 | `er2/config.py` | the switches `rational_core` and `elementary_core` (on by default; `ER2_RATIONAL_CORE=0`, `ER2_ELEMENTARY_CORE=0`) and `display_math` (display or inline maths in notebooks; `ER2_DISPLAY_MATH=0`) |
 | `er2/printing.py` | `x^2` output and `latex()` |
 | `er2/_lazy.py` | importing SymPy only when needed |
+| `er2/_sympy_internals.py` | the private SymPy interfaces ER2 relies on, in one place |
+| `er2/_trace.py`, `er2/_check.py` | `er2 --trace-backend` and `er2 --check-backends` (D33) |
 | `er2/oeis.py` | the OEIS, through the optional `oeis-tools` |
 | `er2/data/pari_functions.csv` | the table of PARI functions and their ER2 names (edited by hand) |
 

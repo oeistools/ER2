@@ -90,7 +90,7 @@ the **runtime** provides the types and public functions, and the **backends** do
 | Area | Files | Tests | Rules |
 |------|-------|-------|-------|
 | Preparser | `er2/preparser.py` | `tests/preparser/`, `tests/compat/` | Work on tokens (`tokenize`), never with regular expressions over the text. Never change strings, comments or f-string text. Keep line numbers identical. **New syntax needs a new row in the [docs/LANGUAGE.md](docs/LANGUAGE.md) §3 table and the maintainer's agreement**, because Python compatibility is a hard requirement. |
-| Numbers and types | `er2/runtime/` | `tests/runtime/`, `tests/compat/` | `Integer` must keep behaving like `int` everywhere (`range`, indexing, NumPy, `json`). Results stay exact ER2 numbers. |
+| Numbers and types | `er2/runtime/` | `tests/runtime/`, `tests/compat/` | Integer literals are plain `int` (D22); `Integer`, `Rational` and the other number types must keep behaving like Python numbers everywhere (`range`, indexing, NumPy, `json`). Results stay exact ER2 numbers. |
 | Public functions | `er2/dispatch/` | `tests/test_dispatch.py` | This is the only place that chooses a backend. |
 | PARI backend | `er2/backends/pari_backend/`, `er2/data/pari_functions.csv` | `tests/backends/`, `tests/test_pari_functions.py` | Convert only at the boundary (`to_pari`/`from_pari`): users never get a raw `cypari2` object. Do not reimplement what PARI already does. Edit the CSV by hand, then run `make sync-pari`; never edit `docs/PARI_FUNCTIONS.md`. |
 | SymPy backend | `er2/backends/sympy_backend.py` | `tests/backends/` | Never `import sympy` at module level in `er2/`; use `er2._lazy` (`tests/test_lazy_sympy.py` checks it). |
@@ -121,8 +121,8 @@ These need no deep knowledge of the internals:
 - **Arithmetic functions.** Functions like `jordan_totient` and `radical` are small, self-contained
   additions: a backend function, a `dispatch` entry, tests and a LaTeX sample.
 
-The milestones in [PLAN.md](PLAN.md) list the larger work that comes next (M5: matrices, finite
-fields, Gröbner bases, number fields).
+The milestones in [PLAN.md](PLAN.md) list the larger work that comes next (M8: 1.0, which freezes
+the syntax and the public API).
 
 ## Contact
 
@@ -133,8 +133,9 @@ public, such as a security problem.
 
 ## Working with AI assistants
 
-[CLAUDE.md](CLAUDE.md) collects the project rules for AI-assisted development. The same rules
-apply to every contribution, however it was written.
+A contribution written with an AI assistant follows the same rules as any other: the checklist
+above, the rules for each part of the code, and a person who has read and understood the change
+before opening the pull request.
 
 ## License
 

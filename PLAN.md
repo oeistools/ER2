@@ -1093,7 +1093,10 @@ PERF-008. Measured before acting (2026-12-03, Python 3.14):
    every access (read once now, the symbol handed to `factor_polynomial_mod`); the factors
    rebuilt with `c * x**i` (now `Mul`/`Pow` directly, the same expression, ×3 faster); and a
    SymPy `>` in `_term`. 434 -> 218 us under the same load; same answers as SymPy on 373
-   random polynomials. **PERF-006 to PERF-008** (a selective cache, compiled numeric
+   random polynomials. Measured and left as they are: integer matrices to PARI (10x10: 50 us,
+   of which 41 us is GP reading the text; packing the entries into one integer gave 44 us
+   with a GP loop, not worth it) and `phi`/`sigma` (about 5 us over PARI, spread over the
+   dispatch layers). **PERF-006 to PERF-008** (a selective cache, compiled numeric
    evaluation, a native backend): not planned until a benchmark shows the need.
 8. ✅ **ER2-ENGINE in this repository's docs** (accepted by the maintainer, done 2026-12-03):
    `docs/QUARTO.md` and the site's Quarto page (the docs folder is flat, so not

@@ -1017,6 +1017,9 @@ reproducible. CodeQL was rejected too: little to find in a mathematics library.
 3. ✅ **Dependabot and pinned actions.** Done 2026-12-01: `.github/dependabot.yml` updates GitHub
    Actions and `uv` (pyproject.toml and uv.lock) weekly, and the five actions of `release.yml`,
    which publishes to PyPI, are pinned by commit SHA with their version in a comment.
+   **Removed 2026-12-03** (the maintainer): Dependabot's pull requests made the bot appear
+   among the contributors. Security alerts stay on; actions (pinned by SHA in `release.yml`)
+   and `uv.lock` are updated by hand, in commits of the maintainer.
 4. ✅ **Threads.** Done 2026-12-01: `docs/STABILITY.md` N9. The PARI state is global and nothing locks it. Document that ER2 is not
    thread-safe, as cypari2 is not, rather than adding locks.
 5. ✅ **Trusted `.gp` files.** Done 2026-12-01: the README, beside the GP functions. Say in the documentation that a `.gp` file loaded by ER2 runs as code in

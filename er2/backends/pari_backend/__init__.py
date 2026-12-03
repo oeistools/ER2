@@ -123,7 +123,6 @@ from ._numbers import (  # noqa: F401
     _factor_rows,
     _order,
     _positive_integer,
-    _prime_powers,
     carmichael,
     dedekind_psi,
     factor,

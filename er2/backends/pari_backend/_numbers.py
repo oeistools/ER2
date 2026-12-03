@@ -4,7 +4,7 @@
 from er2.runtime.factorization import Factorization
 
 from ._input import _GP_FACTORIAL, to_pari
-from ._start import PARI, register
+from ._start import PARI, _gp, register
 
 register(globals())  # PARI and the GP functions, once PARI starts
 
@@ -69,11 +69,26 @@ def _order(k, function):
     return k
 
 
-def _prime_powers(n):
-    """Yield ``(p, e)`` for ``p^e || n`` (PARI's factorization)."""
-    matrix = PARI.factor(n)
-    for i in range(int(PARI.matsize(matrix)[0])):
-        yield matrix[i, 0], matrix[i, 1]
+# Multiplicative functions as one GP call each (PERF-004): the loop
+# over PARI's factorization in Python took 2-4 times as long.
+_GP_DEDEKIND_PSI = _gp(
+    "_GP_DEDEKIND_PSI",
+    "(n, k) -> my(f = factor(n));"
+    " prod(i = 1, #f~, f[i, 1]^((f[i, 2] - 1) * k) * (f[i, 1]^k + 1))",
+)
+_GP_PILTZ_TAU = _gp(
+    "_GP_PILTZ_TAU",
+    "(n, k) -> my(e = factor(n)[, 2]);"
+    " prod(i = 1, #e, binomial(e[i] + k - 1, e[i]))",
+)
+_GP_UNITARY_SIGMA = _gp(
+    "_GP_UNITARY_SIGMA",
+    "(n, k) -> my(f = factor(n)); prod(i = 1, #f~, 1 + f[i, 1]^(f[i, 2] * k))",
+)
+_GP_JORDAN_TOTIENT = _gp(
+    "_GP_JORDAN_TOTIENT",
+    "(n, k) -> my(p = factor(n)[, 1]); n^k * prod(i = 1, #p, 1 - 1 / p[i]^k)",
+)
 
 
 def dedekind_psi(n, k=1):
@@ -85,10 +100,7 @@ def dedekind_psi(n, k=1):
     function (``pari.digamma``), as is SciPy's (D5).
     """
     n, k = _positive_integer(n, "dedekind_psi"), _order(k, "dedekind_psi")
-    result = PARI(1)
-    for p, e in _prime_powers(n):
-        result = result * p ** ((e - 1) * k) * (p**k + 1)
-    return from_pari(result)
+    return from_pari(_GP_DEDEKIND_PSI(n, k))
 
 
 def piltz_tau(n, k):
@@ -105,10 +117,7 @@ def piltz_tau(n, k):
     n, k = _positive_integer(n, "piltz_tau"), to_pari(k)
     if k.type() != "t_INT":
         raise ValueError("piltz_tau() needs an integer k")
-    result = PARI(1)
-    for _, e in _prime_powers(n):
-        result = result * PARI.binomial(e + k - 1, e)
-    return from_pari(result)
+    return from_pari(_GP_PILTZ_TAU(n, k))
 
 
 def liouville(n):
@@ -133,10 +142,7 @@ def unitary_sigma(n, k=1):
     (``gcd(d, n/d) = 1``); ``k = 0`` counts them, ``2^omega(n)``.
     """
     n, k = _positive_integer(n, "unitary_sigma"), _order(k, "unitary_sigma")
-    result = PARI(1)
-    for p, e in _prime_powers(n):
-        result = result * (1 + p ** (e * k))
-    return from_pari(result)
+    return from_pari(_GP_UNITARY_SIGMA(n, k))
 
 
 def jordan_totient(n, k):
@@ -147,11 +153,7 @@ def jordan_totient(n, k):
     ``J_2(n) / phi(n)`` is ``dedekind_psi(n)``.
     """
     n, k = _positive_integer(n, "jordan_totient"), _order(k, "jordan_totient")
-    result = n**k
-    for p in PARI.factor(n)[0]:
-        power = p**k
-        result = result / power * (power - 1)
-    return from_pari(result)
+    return from_pari(_GP_JORDAN_TOTIENT(n, k))
 
 
 def radical(n):

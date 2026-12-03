@@ -1084,8 +1084,10 @@ PERF-008. Measured before acting (2026-12-03, Python 3.14):
    `kernel()`. PARI now returns the echelon basis (`M[, c]^-1 * M`, with `c` the pivot columns
    from `matindexrank`, checked to be the leftmost ones; otherwise the old pass runs): 10x10
    rank 6, 725 -> 473 us; 20x20 rank 10, 5.2 -> 2.0 ms. Same basis on 300 random matrices.
-6. **PERF-004, number-theory functions in one GP call** (`dedekind_psi`, `piltz_tau`,
-   `unitary_sigma`, `jordan_totient`). Open: measure against the current Python loops.
+6. ✅ **PERF-004, number-theory functions in one GP call** (`dedekind_psi`, `piltz_tau`,
+   `unitary_sigma`, `jordan_totient`). One GP closure each instead of a Python loop over
+   `factor(n)`: 2-4 times faster for n = 720720 (e.g. 22.7 -> 5.3 us), 1.3-2 times for 15-20
+   digit numbers, where factoring dominates. Same values for n < 200, k from -3 to 5.
 7. **PERF-005 to PERF-008** (polynomial conversions, a selective cache, compiled numeric
    evaluation, a native backend): not planned until a benchmark shows the need.
 8. ✅ **ER2-ENGINE in this repository's docs** (accepted by the maintainer, done 2026-12-03):

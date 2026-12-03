@@ -37,6 +37,8 @@ What is stable already, and what is not:
 
 ### Changed
 
+- `dedekind_psi`, `piltz_tau`, `unitary_sigma` and `jordan_totient` make one PARI call instead
+  of looping over the factorization in Python: two to four times faster for small `n`.
 - `kernel` of a rational matrix asks PARI for the echelonized basis instead of echelonizing it
   in Python: a 20x20 matrix of rank 10 takes 2.0 ms instead of 5.2 ms. The basis is the same.
 - Choosing the backend for a matrix of rational functions no longer asks SymPy about entries

@@ -55,6 +55,19 @@ def _alternatives(name, args, kwargs, chosen):
     return found
 
 
+def _normalized(name, value):
+    """Put a raw result in the form the public function returns.
+
+    A public function may post-process what the table returns (``kernel``
+    echelonizes its basis), so raw results are compared in that form.
+    """
+    if name == "kernel" and isinstance(value, list):
+        from er2.dispatch._matrices import _echelon_basis
+
+        return _echelon_basis(value)
+    return value
+
+
 def _comparable(value):
     """Return ``value`` in a form the comparison understands."""
     from er2.dispatch._route import _er2_types
@@ -144,7 +157,9 @@ def _compare(name, args, kwargs, result, function, other, run_other):
     try:
         second = run_other()
         agree = _same(
-            _comparable(result), _comparable(second), kwargs.get("n", 15)
+            _comparable(_normalized(name, result)),
+            _comparable(_normalized(name, second)),
+            kwargs.get("n", 15),
         )
     except Exception:
         agree = _NOT_COMPARED

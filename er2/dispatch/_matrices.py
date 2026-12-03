@@ -39,7 +39,11 @@ def kernel(matrix):
     Sage's echelonized basis): the same basis whichever backend computes
     it.  An invertible matrix has the empty list as its kernel basis.
     """
-    vectors = _call("kernel", matrix)
+    return _echelon_basis(_call("kernel", matrix))
+
+
+def _echelon_basis(vectors):
+    """Return a kernel basis in reduced echelon form (also er2._check)."""
     if not vectors:
         return []
     rational = _rational_echelon(vectors)

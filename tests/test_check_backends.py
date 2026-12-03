@@ -64,6 +64,19 @@ def test_a_failing_alternative_is_not_agreement(checking, monkeypatch):
     assert "0 disagreed, 1 not compared" in _check.summary()
 
 
+def test_kernels_are_compared_as_the_public_function_returns_them(checking):
+    """Raw bases differ (PARI scales to integers); kernel() echelonizes."""
+    q = sympy.Matrix(
+        [
+            [sympy.Rational(-1, 3), sympy.Rational(2, 10**20)],
+            [sympy.Rational(-2, 3), sympy.Rational(4, 10**20)],
+        ]
+    )
+    dispatch.kernel(q)
+    assert checking.getvalue() == ""
+    assert "0 disagreed" in _check.summary()
+
+
 @pytest.mark.parametrize(
     ("a", "b", "same"),
     [

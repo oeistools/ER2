@@ -66,7 +66,7 @@ before a release.
 | ER2-ENGINE | Tested with ER2 | Quarto |
 | --- | --- | --- |
 | 0.2.0 (2026-11-30) | 0.9.0 | 1.9 or newer |
-| unreleased | 0.9.1 | 1.9 or newer |
+| unreleased | 0.9.2 | 1.9 or newer |
 
 Two rules keep them apart. The ER2 language (the `.er2` syntax and what
 it computes) is defined here, in [LANGUAGE.md](LANGUAGE.md); the Quarto

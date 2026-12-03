@@ -2,7 +2,7 @@
 
 All notable changes to ER2 are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). [PLAN.md](PLAN.md) has the full detail of
-each milestone, and [ARCHITECTURE.md](ARCHITECTURE.md) §6 has the design decisions (D1–D17).
+each milestone, and [ARCHITECTURE.md](ARCHITECTURE.md) §6 has the design decisions (D1–D33).
 
 ## Versioning policy
 
@@ -27,31 +27,9 @@ What is stable already, and what is not:
 
 ## [Unreleased]
 
-### Fixed
+Nothing yet.
 
-- On Python 3.12 and 3.13 every program loaded `pathlib` at startup (about 3 ms), through
-  `importlib.abc`; the hook that notices `import sympy` no longer needs it. This was the one test
-  that failed in CI on those versions.
-- `er2 --trace-backend` named the PARI route for matrices and systems of rational functions
-  (`det`, `solve`) "ER2"; it now names `PARI` and the `er2.backends.pari_rational` function.
-
-### Changed
-
-- `factor` and `gcd` of polynomials modulo a prime spend half as long converting: a degree-12
-  polynomial is factored mod 7 in about half the time.
-- `dedekind_psi`, `piltz_tau`, `unitary_sigma` and `jordan_totient` make one PARI call instead
-  of looping over the factorization in Python: two to four times faster for small `n`.
-- `kernel` of a rational matrix asks PARI for the echelonized basis instead of echelonizing it
-  in Python: a 20x20 matrix of rank 10 takes 2.0 ms instead of 5.2 ms. The basis is the same.
-- Choosing the backend for a matrix of rational functions no longer asks SymPy about entries
-  that are plain numbers or symbols: `det` of a 10x10 matrix with one symbol takes 40 us to
-  dispatch instead of 575 us (30x30: 0.3 ms, was 5.1 ms).
-- A matrix over Q reaches PARI as one GP text (`[1/2, 2/3; ...]`, numbers checked to be `int`
-  first, as for integer matrices, D23) instead of one PARI division per entry: 127 us for
-  10x10, was 151 us.
-- The two largest modules are now packages, split by area: `er2/backends/pari_backend/` (10
-  modules) and `er2/dispatch/` (8). Each re-exports every name it had, so no import changes.
-  The benchmarks before and after agree (geometric mean of the changes ×1.01, within noise).
+## [0.9.2] — 2026-12-03
 
 ### Added
 
@@ -77,10 +55,26 @@ What is stable already, and what is not:
 - The ER2 badge, `assets/er2-badge.svg` ("ER2 · mathematical Python",
   flat, in the rust colour), linked to the documentation, for the README
   of ER2 and of the projects that use it (`assets/README.md` has the
-  Markdown to copy). It replaces the documentation badge here.
+  Markdown to copy), also as `assets/er2-badge.png` for READMEs that refuse SVG. It replaces
+  the documentation badge here.
 
 ### Changed
 
+- `factor` and `gcd` of polynomials modulo a prime spend half as long converting: a degree-12
+  polynomial is factored mod 7 in about half the time.
+- `dedekind_psi`, `piltz_tau`, `unitary_sigma` and `jordan_totient` make one PARI call instead
+  of looping over the factorization in Python: two to four times faster for small `n`.
+- `kernel` of a rational matrix asks PARI for the echelonized basis instead of echelonizing it
+  in Python: a 20x20 matrix of rank 10 takes 2.0 ms instead of 5.2 ms. The basis is the same.
+- Choosing the backend for a matrix of rational functions no longer asks SymPy about entries
+  that are plain numbers or symbols: `det` of a 10x10 matrix with one symbol takes 40 us to
+  dispatch instead of 575 us (30x30: 0.3 ms, was 5.1 ms).
+- A matrix over Q reaches PARI as one GP text (`[1/2, 2/3; ...]`, numbers checked to be `int`
+  first, as for integer matrices, D23) instead of one PARI division per entry: 127 us for
+  10x10, was 151 us.
+- The two largest modules are now packages, split by area: `er2/backends/pari_backend/` (10
+  modules) and `er2/dispatch/` (8). Each re-exports every name it had, so no import changes.
+  The benchmarks before and after agree (geometric mean of the changes ×1.01, within noise).
 - A program of plain numbers no longer starts PARI: the predefined symbols `_x`, `_y`… are
   made only when the program names them (or uses `eval`, `exec`…). `er2` on such a program
   starts in 63 ms instead of 98 ms, under three times Python's own start.
@@ -88,6 +82,14 @@ What is stable already, and what is not:
   note and summary are parsed when a docstring or a GP closure needs them. A program that
   calls PARI (`phi`, `factor`) starts in 87 ms instead of 95 ms; `pathlib` is no longer
   imported at startup, only to show an error.
+
+### Fixed
+
+- On Python 3.12 and 3.13 every program loaded `pathlib` at startup (about 3 ms), through
+  `importlib.abc`; the hook that notices `import sympy` no longer needs it. This was the one test
+  that failed in CI on those versions.
+- `er2 --trace-backend` named the PARI route for matrices and systems of rational functions
+  (`det`, `solve`) "ER2"; it now names `PARI` and the `er2.backends.pari_rational` function.
 
 ## [0.9.1] — 2026-12-01
 

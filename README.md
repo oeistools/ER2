@@ -119,11 +119,11 @@ The documentation site is at **<https://oeistools.github.io/ER2/>**, built by Qu
 | **Use ER2** | This README, the [examples](#examples), and [docs/PARI_FUNCTIONS.md](https://github.com/oeistools/ER2/blob/main/docs/PARI_FUNCTIONS.md) (every PARI function and its ER2 name) |
 | **Decide whether ER2 fits** | [docs/COMPARISON.md](https://github.com/oeistools/ER2/blob/main/docs/COMPARISON.md): what ER2 gives over Python, SymPy, SageMath and PARI/GP, the measured costs, and where it stops |
 | **Know exactly what the language is** | [docs/LANGUAGE.md](https://github.com/oeistools/ER2/blob/main/docs/LANGUAGE.md): the normative specification — the differences from Python, precedence, the number model, and what is stable before 1.0 |
-| **Understand the design** | [ARCHITECTURE.md](https://github.com/oeistools/ER2/blob/main/ARCHITECTURE.md): the compatibility contract, the components, and the design decisions D1–D24 |
+| **Understand the design** | [ARCHITECTURE.md](https://github.com/oeistools/ER2/blob/main/ARCHITECTURE.md): the compatibility contract, the components, and the design decisions D1–D33 |
 | **Follow the project** | [PLAN.md](https://github.com/oeistools/ER2/blob/main/PLAN.md) (milestones and acceptance criteria), [CHANGELOG.md](https://github.com/oeistools/ER2/blob/main/CHANGELOG.md) (releases and versioning policy), [docs/BENCHMARKS.md](https://github.com/oeistools/ER2/blob/main/docs/BENCHMARKS.md) |
 | **Contribute** | [docs/OVERVIEW.md](https://github.com/oeistools/ER2/blob/main/docs/OVERVIEW.md) (the pipeline and the modules in two pages), then [CONTRIBUTING.md](https://github.com/oeistools/ER2/blob/main/CONTRIBUTING.md): setup, tests, rules for each part of the code, good first contributions |
 
-The rules for AI-assisted development are in [CLAUDE.md](https://github.com/oeistools/ER2/blob/main/CLAUDE.md).
+Contributions written with AI assistants follow the same rules as any other ([CONTRIBUTING.md](https://github.com/oeistools/ER2/blob/main/CONTRIBUTING.md)).
 
 ## Algebra (0.5)
 
@@ -271,12 +271,12 @@ ER2 does not introduce a new interpreter. It has three parts:
 
 ## Status and roadmap
 
-**Version 0.9.1, early development** (prepared 2026-12-01, not yet a release). Milestones M1–M7 are done (M3 was the MVP). Algebra
+**Version 0.9.2, early development** (prepared 2026-12-03, not yet a release). Milestones M1–M7 are done (M3 was the MVP). Algebra
 (matrices, finite fields, `F_p`, resultants, Gröbner bases, `NumberField`), series (power,
 Dirichlet, Euler products) and the language specification are all in.
 [docs/LANGUAGE.md](https://github.com/oeistools/ER2/blob/main/docs/LANGUAGE.md) now defines the language normatively, and
 [CHANGELOG.md](https://github.com/oeistools/ER2/blob/main/CHANGELOG.md) says what is stable, what is still experimental, and what has
-changed. 0.9.0, the symbolic core on PARI, is [on PyPI](https://pypi.org/project/er2/), the
+changed. 0.9.1 is [on PyPI](https://pypi.org/project/er2/), the
 [documentation site](https://oeistools.github.io/ER2/) is live, and
 [docs/STABILITY.md](https://github.com/oeistools/ER2/blob/main/docs/STABILITY.md) sets the
 stability policy. What remains is 1.0 itself, which freezes the syntax and the public API.

@@ -1080,9 +1080,10 @@ PERF-008. Measured before acting (2026-12-03, Python 3.14):
    matrices (0x0, 0xn, nx0), negative fractions, large denominators, rank-deficient matrices.
    No disagreement once kernel bases are compared echelonized, as `kernel()` returns them (the
    check compared raw bases; fixed).
-5. **PERF-003, kernel without the second echelon pass.** `kernel()` echelonizes PARI's basis in
-   Python (`_rational_echelon`). Open: measure the share of that pass first; PARI's `matker`
-   basis is not echelonized, so any change must keep ARCHITECTURE §3.4's basis.
+5. ✅ **PERF-003, kernel without the second echelon pass.** The Python pass was 60-80 % of
+   `kernel()`. PARI now returns the echelon basis (`M[, c]^-1 * M`, with `c` the pivot columns
+   from `matindexrank`, checked to be the leftmost ones; otherwise the old pass runs): 10x10
+   rank 6, 725 -> 473 us; 20x20 rank 10, 5.2 -> 2.0 ms. Same basis on 300 random matrices.
 6. **PERF-004, number-theory functions in one GP call** (`dedekind_psi`, `piltz_tau`,
    `unitary_sigma`, `jordan_totient`). Open: measure against the current Python loops.
 7. **PERF-005 to PERF-008** (polynomial conversions, a selective cache, compiled numeric

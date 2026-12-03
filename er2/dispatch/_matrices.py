@@ -46,6 +46,8 @@ def _echelon_basis(vectors):
     """Return a kernel basis in reduced echelon form (also er2._check)."""
     if not vectors:
         return []
+    if getattr(vectors, "echelon", False):  # PARI did it (PERF-003)
+        return list(vectors)
     rational = _rational_echelon(vectors)
     if rational is not None:
         return rational

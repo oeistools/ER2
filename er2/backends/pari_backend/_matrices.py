@@ -3,7 +3,7 @@
 
 from ._input import to_pari, variable
 from ._output import _domain_matrix, _rational_entries, from_pari
-from ._start import PARI, PariError, register, sympy
+from ._start import PARI, PariError, _gp, register, sympy
 
 register(globals())  # PARI and the GP functions, once PARI starts
 
@@ -46,20 +46,48 @@ def rank(matrix):
     return int(PARI.matrank(to_pari(matrix)))
 
 
+# The kernel basis in reduced echelon form, in one GP call (PERF-003):
+# with M the basis as rows and c its pivot columns (sorted), the rows
+# of M[, c]^-1 * M are the echelon basis.  ``matindexrank`` does not
+# promise the leftmost independent columns, so the result is checked:
+# each row must be zero before its pivot.  [basis, 1] when it is the
+# echelon basis, [matker(A), 0] otherwise (dispatch echelonizes it).
+_GP_KERNEL = _gp(
+    "_GP_KERNEL",
+    "(A) -> my(K = matker(A), M, c, R);"
+    " if(#K == 0, return([K, 1]));"
+    " M = K~; c = vecsort(Vec(matindexrank(M)[2]));"
+    " R = vecextract(M, c)^-1 * M;"
+    " for(i = 1, #c, for(j = 1, c[i] - 1, if(R[i, j], return([K, 0]))));"
+    " [R~, 1]",
+)
+
+
+class _EchelonBasis(list):
+    """A kernel basis already in reduced echelon form (dispatch.kernel)."""
+
+    echelon = True
+
+
 def kernel(matrix):
-    """Return a basis of ``{v : matrix * v = 0}`` as column matrices."""
-    result = PARI.matker(to_pari(matrix))
+    """Return a basis of ``{v : matrix * v = 0}`` as column matrices.
+
+    Already in reduced echelon form (an ``_EchelonBasis``) unless PARI's
+    pivot columns were not the leftmost ones.
+    """
+    result, echelon = _GP_KERNEL(to_pari(matrix))
     rows, cols = map(int, PARI.matsize(result))
     read = _rational_entries(result, rows * cols) if rows * cols else None
     if read is None:
         basis = from_pari(result)
-        return [basis[:, j] for j in range(basis.cols)]
-    # each column straight from the text: slicing a SymPy matrix into
-    # columns costs as much as reading it
-    domain, values = read
-    return [
-        _domain_matrix(values[j::cols], rows, 1, domain) for j in range(cols)
-    ]
+        vectors = [basis[:, j] for j in range(basis.cols)]
+    else:
+        domain, values = read
+        vectors = [
+            _domain_matrix(values[j::cols], rows, 1, domain)
+            for j in range(cols)
+        ]
+    return _EchelonBasis(vectors) if echelon else vectors
 
 
 def charpoly(matrix, var):

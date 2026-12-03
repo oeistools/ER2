@@ -37,6 +37,8 @@ What is stable already, and what is not:
 
 ### Changed
 
+- `kernel` of a rational matrix asks PARI for the echelonized basis instead of echelonizing it
+  in Python: a 20x20 matrix of rank 10 takes 2.0 ms instead of 5.2 ms. The basis is the same.
 - Choosing the backend for a matrix of rational functions no longer asks SymPy about entries
   that are plain numbers or symbols: `det` of a 10x10 matrix with one symbol takes 40 us to
   dispatch instead of 575 us (30x30: 0.3 ms, was 5.1 ms).

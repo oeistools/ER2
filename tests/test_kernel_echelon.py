@@ -3,9 +3,11 @@
 
 import random
 
+import pytest
 import sympy
 
 from er2 import dispatch
+from er2.dispatch import _matrices
 
 
 def test_rational_echelon_matches_sympy_rref():
@@ -30,3 +32,20 @@ def test_rational_echelon_matches_sympy_rref():
 def test_symbolic_vectors_take_the_general_route():
     x = sympy.Symbol("x")
     assert dispatch._rational_echelon([sympy.Matrix([x, 1])]) is None
+
+
+def test_pari_kernel_is_already_echelon():
+    """PARI returns the echelon basis itself (PERF-003), checked here."""
+    pari = pytest.importorskip("er2.backends.pari_backend._matrices")
+    rng = random.Random(3)
+    for _ in range(60):
+        n, r = rng.randint(2, 8), rng.randint(1, 6)
+        a = sympy.Matrix(n, r, lambda i, j: rng.randint(-4, 4)) * sympy.Matrix(
+            r,
+            n,
+            lambda i, j: sympy.Rational(rng.randint(-3, 3), rng.randint(1, 3)),
+        )
+        basis = pari.kernel(a)
+        if basis and getattr(basis, "echelon", False):
+            assert list(basis) == dispatch._rational_echelon(basis)
+        assert dispatch.kernel(a) == _matrices._echelon_basis(list(basis))

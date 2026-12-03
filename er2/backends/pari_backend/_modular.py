@@ -30,12 +30,26 @@ def _symmetric(value, p):
 
 def _mod_polynomial(obj, p, var):
     """Return a PARI polynomial over F_p as a SymPy expression."""
-    coefficients = [_symmetric(c, p) for c in PARI.Vecrev(PARI.lift(obj))] or [
-        0
-    ]
-    return sympy.Add(
-        *(c * var**i for i, c in enumerate(coefficients)), evaluate=True
-    )
+    coefficients = [_symmetric(c, p) for c in PARI.Vecrev(PARI.lift(obj))]
+    return _from_coefficients(coefficients, var)
+
+
+def _from_coefficients(coefficients, var):
+    """Return ``sum(c * var^i)``, lowest degree first, as SymPy builds it.
+
+    Each term is built as its own ``Mul`` and ``Pow`` instead of with
+    ``c * var**i``: the same expression, three times faster (PERF-005).
+    """
+    terms = []
+    for i, c in enumerate(coefficients):
+        if not c:
+            continue
+        if i == 0:
+            terms.append(sympy.Integer(c))
+            continue
+        power = var if i == 1 else sympy.Pow(var, sympy.Integer(i))
+        terms.append(power if c == 1 else sympy.Mul(sympy.Integer(c), power))
+    return sympy.Add(*terms)
 
 
 def _polynomial_variable(expr):
@@ -88,13 +102,13 @@ _HANDOFF: list[object] = []
 
 
 def _take_coefficients(expr):
-    """Return the coefficients the predicate read, or read them now."""
+    """Return ``(coefficients, var)`` as the predicate read them, or now."""
     if _HANDOFF and _HANDOFF[0] is expr:
-        coefficients = _HANDOFF[1]
+        read = _HANDOFF[1]
         _HANDOFF.clear()
-        return coefficients
+        return read
     _HANDOFF.clear()
-    return _integer_coefficients(expr)
+    return _coefficients_and_variable(expr)
 
 
 def is_modular_polynomial(expr, modulus):
@@ -103,12 +117,12 @@ def is_modular_polynomial(expr, modulus):
     A polynomial that vanishes modulo ``p`` stays with SymPy, which leaves
     it as it is (``factor(5*x^2, modulus=5)`` is ``5*x^2``).
     """
-    coefficients = _integer_coefficients(expr)
-    if coefficients is None:
+    read = _coefficients_and_variable(expr)
+    if read is None:
         return False
-    if not any(c % int(modulus) for c in coefficients):
+    if not any(c % int(modulus) for c in read[0]):
         return False
-    _HANDOFF[:] = [expr, coefficients]
+    _HANDOFF[:] = [expr, read]
     return True
 
 
@@ -118,18 +132,29 @@ def _integer_coefficients(expr):
     Read straight from the terms when the expression is a sum of
     ``c*x^k`` (``_sparse_coefficients``), else through SymPy's ``Poly``.
     """
-    if isinstance(expr, sympy.Expr) and len(expr.free_symbols) == 1:
-        (symbol,) = expr.free_symbols
+    read = _coefficients_and_variable(expr)
+    return None if read is None else read[0]
+
+
+def _coefficients_and_variable(expr):
+    """Return ``(coefficients, var)`` for ``_integer_coefficients``, or None.
+
+    ``free_symbols`` of a sum is computed anew on every access (40 us at
+    degree 12), so it is read once here and the symbol kept.
+    """
+    symbols = expr.free_symbols if isinstance(expr, sympy.Expr) else ()
+    if len(symbols) == 1:
+        (symbol,) = symbols
         direct = _sparse_coefficients(expr, symbol)
         if direct is not None:
             if not all(type(c) is int for c in direct.values()):
                 return None  # rational coefficients: not over Z
             degree = max(direct)
-            return [direct.get(k, 0) for k in range(degree, -1, -1)]
+            return [direct.get(k, 0) for k in range(degree, -1, -1)], symbol
     poly = _univariate_poly(expr)
     if poly is None or poly.domain != sympy.ZZ:
         return None
-    return [int(c) for c in poly.all_coeffs()]
+    return [int(c) for c in poly.all_coeffs()], poly.gen
 
 
 def factor_polynomial_mod(expr, modulus):
@@ -137,10 +162,9 @@ def factor_polynomial_mod(expr, modulus):
     _keep_coeff = _sympy_internals.keep_coeff
 
     p = int(modulus)
-    var = _polynomial_variable(expr)
     # SymPy takes the integer content out first and does not reduce it
     # modulo p: ``factor(9*x - 9, modulus=5)`` is ``9*(x - 1)``.
-    coefficients = _take_coefficients(expr)
+    coefficients, var = _take_coefficients(expr)
     content = math.gcd(*coefficients)  # positive, as Poly.primitive gives
     primitive = [c // content for c in coefficients]
     poly = PARI.Pol(primitive, variable(var.name))

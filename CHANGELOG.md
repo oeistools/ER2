@@ -37,6 +37,8 @@ What is stable already, and what is not:
 
 ### Changed
 
+- `factor` and `gcd` of polynomials modulo a prime spend half as long converting: a degree-12
+  polynomial is factored mod 7 in about half the time.
 - `dedekind_psi`, `piltz_tau`, `unitary_sigma` and `jordan_totient` make one PARI call instead
   of looping over the factorization in Python: two to four times faster for small `n`.
 - `kernel` of a rational matrix asks PARI for the echelonized basis instead of echelonizing it

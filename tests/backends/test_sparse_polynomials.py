@@ -51,3 +51,30 @@ def test_other_forms_fall_back_to_poly():
     assert to_pari(x * (x - 1)) == to_pari(x**2 - x)
     assert _integer_coefficients(x * (x - 1)) == [1, -1, 0]
     assert _integer_coefficients(x**2 / 2) is None  # not over Z
+
+
+def test_polynomials_built_term_by_term_match_sympy():
+    """``_from_coefficients`` builds the very expression SymPy builds."""
+    from er2.backends.pari_backend._modular import _from_coefficients
+
+    rng = random.Random(5)
+    for _ in range(300):
+        coefficients = [rng.randint(-4, 4) for _ in range(rng.randint(0, 9))]
+        built = _from_coefficients(coefficients, y)
+        expected = sympy.Add(*(c * y**i for i, c in enumerate(coefficients)))
+        assert built == expected
+        assert built.args == expected.args
+
+
+def test_factor_mod_p_matches_sympy():
+    """``factor(f, modulus=p)`` through PARI is SymPy's own answer."""
+    from er2 import dispatch
+
+    rng = random.Random(11)
+    for _ in range(60):
+        p = rng.choice([2, 3, 5, 7, 101])
+        coefficients = [
+            rng.randint(-30, 30) for _ in range(rng.randint(1, 12))
+        ]
+        f = sympy.Add(*(c * x**i for i, c in enumerate(coefficients + [1])))
+        assert dispatch.factor(f, modulus=p) == sympy.factor(f, modulus=p)

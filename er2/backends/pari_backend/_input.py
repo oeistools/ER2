@@ -225,7 +225,7 @@ def _term(term, symbol):
         return 1, 1
     if term.is_Pow:
         base, exponent = term.args
-        if base == symbol and exponent.is_Integer and exponent > 0:
+        if base == symbol and exponent.is_Integer and int(exponent) > 0:
             return int(exponent), 1
         return None
     if term.is_Number:

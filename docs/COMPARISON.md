@@ -23,7 +23,7 @@ machine; ratios are ER2's time divided by the other system's.
 - **Only in ER2:** Python, SymPy and PARI as one language, with the engine chosen for each call;
   and documents (Quarto, Jupyter) written in ER2, where every result has a LaTeX form.
 
-Where it does not win: GP alone is faster on matrices and polynomials (×2 to ×14 here, the price
+Where it does not win: GP alone is faster on matrices and polynomials (×1.6 to ×8 here, the price
 of converting); SageMath covers far more mathematics (groups, algebraic geometry,
 combinatorics); and ER2 adds no algorithms of its own.
 
@@ -69,11 +69,12 @@ Where SymPy is wrong, ER2 does not copy it. Known case: SymPy's elliptic-curve
 Weierstrass form (`a1`, `a2` or `a3` nonzero); ER2's `EllipticCurve.torsion_points` uses PARI's
 `elltors` and is right in both forms (ARCHITECTURE.md, D29).
 
-Speed: where ER2 only calls SymPy it costs what SymPy costs (calculus rows ×0.8–1.0). Where it
+Speed: where ER2 only calls SymPy it costs what SymPy costs (calculus rows ×0.9–1.0). Where it
 routes to PARI it is faster: factoring a polynomial of degree 60 over Q takes about a twenty-fifth
 of SymPy's time (×0.04), and a 10x10 integer determinant about a hundredth (×0.01). A program
-that uses symbols pays SymPy's import, about 0.4 s; the REPL and the Jupyter kernel start it in
-the background.
+that uses symbols starts in about 0.1 s, since its polynomials and rational functions live in
+PARI; SymPy's import (about 0.3 s) is paid only by a program that needs SymPy, and the REPL and
+the Jupyter kernel start it in the background.
 
 Where ER2 stops: anything SymPy cannot do, ER2 cannot do either, and `import sympy` gives the
 rest of SymPy unchanged.
@@ -99,8 +100,8 @@ ER2 numbers and SymPy objects.
 
 Speed: every call converts its arguments to PARI and the result back, which is the price of
 mixing PARI with Python and SymPy objects. On integers the price is small (`isprime` ×1.0,
-`factor(n)` ×1.1, `phi` ×1.8 against cypari2 itself); on matrices and polynomials it is larger
-(×2–3 at size 20 or degree 48, up to ×14 for small polynomials over F_p), because a matrix
+`factor(n)` ×1.1, `phi` ×2.3 against cypari2 itself); on matrices and polynomials it is larger
+(×1.6–2.6 at size 20 or degree 48, up to ×8 for small matrices and polynomials over F_p), because a matrix
 or polynomial has to be written out for PARI and read back. Code written directly in GP avoids all of it; ER2 is
 for programs that need PARI's algorithms and Python's ecosystem in the same file.
 

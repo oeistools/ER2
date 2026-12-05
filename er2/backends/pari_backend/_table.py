@@ -3,6 +3,7 @@
 
 import csv
 import functools
+import math
 
 from ._numbers import _call, factor
 from ._start import (
@@ -126,6 +127,36 @@ PRELUDE = {
     if row["status"] == "prelude"
 }
 PRELUDE["factor"] = factor
+
+# The product of the primes up to 47.  ``isprime`` of an int above 47 that
+# shares a factor with it is False at once: one gcd in C (0.1 us) instead
+# of the call to PARI (4 us).  Most integers have a small factor (above
+# 80 % of them), and primes and the rest still go to PARI's proof
+# (benchmarks/routes.py; SymPy's isprime wins on composites only by doing
+# the same, and is slower on primes).
+_PRIMORIAL_47 = 614889782588491410
+
+
+def _isprime_filter(prove):
+    """Wrap PARI's ``isprime`` with the small-factor test."""
+
+    def isprime(n, *args, **kwargs):
+        if (
+            type(n) is int
+            and n > 47
+            and not args
+            and not kwargs
+            and math.gcd(n, _PRIMORIAL_47) != 1
+        ):
+            return False
+        return prove(n, *args, **kwargs)
+
+    isprime.__name__ = isprime.__qualname__ = "isprime"
+    isprime.__doc__ = prove.__doc__
+    return isprime
+
+
+PRELUDE["isprime"] = _isprime_filter(PRELUDE["isprime"])
 
 
 class PariNamespace:

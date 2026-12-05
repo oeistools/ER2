@@ -29,11 +29,13 @@ route, it times the route `er2.dispatch` picks against SymPy's, on the same ER2 
 - **`charpoly` over Q** took 29 ms at 20x20, against 17 ms for SymPy. It now runs PARI's modular
   algorithm on an integer matrix, `charpoly(A)(x) = charpoly(d*A)(d*x) / d^n` with `d` the
   common denominator: 1.4 ms.
-- **`isprime` stays with PARI.** On runs of consecutive integers SymPy's test looks faster below
-  2^64 (2 µs against 7 µs), but they are nearly all composite; on a prime near 2^61 it takes
-  141 µs against PARI's 6.8 µs. A SymPy route for small integers was tried and removed. Near
-  10^6, with primes and composites alternating, SymPy's is still faster (the flagged case below):
-  a threshold there is pending.
+- **`isprime` stays with PARI, after a filter.** SymPy's test looked faster on composites (2 µs
+  against 4.4 µs): it discards them by trial division before any real test. ER2 now does the same
+  in one step, `gcd(n, 2·3·5·…·47)` in C, and calls PARI only when no small prime divides `n`:
+  composites take 1.8–2.8 µs. On primes SymPy is slower from 10^5 on (at 10^18, 103 µs against
+  PARI's 6 µs), so a SymPy route was tried and removed.
+  The case still flagged near 10^6 compares a bare `sympy.isprime` with ER2's dispatched call;
+  taken through dispatch, the SymPy route costs 4.5 µs on that mix, against ER2's 4.2 µs.
 
 ## The one exception: proofs
 
@@ -64,127 +66,127 @@ audit working.
 
 | Case | ER2 route | SymPy route | SymPy / ER2 |
 |---|---|---|---|
-| det 2x2 over ZZ | 14.5 µs | 61.5 µs | ×4.26 |
-| inverse 2x2 over ZZ | 34.1 µs | 347 µs | ×10.18 |
-| rank 2x2 over ZZ | 11.4 µs | 59.8 µs | ×5.22 |
-| solve 2x2 over ZZ | 54.4 µs | 878 µs | ×16.12 |
-| charpoly 2x2 over ZZ | 45.9 µs | 261 µs | ×5.68 |
-| det 3x3 over ZZ | 15.1 µs | 106 µs | ×6.99 |
-| inverse 3x3 over ZZ | 78.3 µs | 466 µs | ×5.95 |
-| rank 3x3 over ZZ | 17.4 µs | 455 µs | ×26.20 |
-| solve 3x3 over ZZ | 63.3 µs | 1.09 ms | ×17.23 |
-| charpoly 3x3 over ZZ | 49.3 µs | 343 µs | ×6.95 |
-| det 5x5 over ZZ | 29.5 µs | 1.38 ms | ×46.82 |
-| inverse 5x5 over ZZ | 141 µs | 919 µs | ×6.53 |
-| rank 5x5 over ZZ | 30.3 µs | 997 µs | ×32.92 |
-| solve 5x5 over ZZ | 97.1 µs | 1.32 ms | ×13.56 |
-| charpoly 5x5 over ZZ | 63 µs | 522 µs | ×8.28 |
-| det 10x10 over ZZ | 92.8 µs | 6.78 ms | ×72.99 |
-| inverse 10x10 over ZZ | 328 µs | 4.76 ms | ×14.51 |
-| rank 10x10 over ZZ | 61.8 µs | 3.1 ms | ×50.18 |
-| solve 10x10 over ZZ | 191 µs | 4.67 ms | ×24.51 |
-| charpoly 10x10 over ZZ | 182 µs | 2.36 ms | ×12.99 |
-| det 20x20 over ZZ | 600 µs | 75.8 ms | ×126.34 |
-| inverse 20x20 over ZZ | 2.53 ms | 48.2 ms | ×19.03 |
-| rank 20x20 over ZZ | 379 µs | 749 ms | ×1979.18 |
-| solve 20x20 over ZZ | 994 µs | 22 ms | ×22.16 |
-| charpoly 20x20 over ZZ | 1.17 ms | 13.4 ms | ×11.37 |
-| kernel 6x6 rank 4 | 126 µs | 752 µs | ×5.96 |
-| det 2x2 over QQ | 28.3 µs | 94.7 µs | ×3.34 |
-| inverse 2x2 over QQ | 84.9 µs | 562 µs | ×6.62 |
-| rank 2x2 over QQ | 21.1 µs | 102 µs | ×4.86 |
-| solve 2x2 over QQ | 80.4 µs | 1.12 ms | ×14.00 |
-| charpoly 2x2 over QQ | 64.2 µs | 490 µs | ×7.63 |
-| det 3x3 over QQ | 39.6 µs | 213 µs | ×5.38 |
-| inverse 3x3 over QQ | 140 µs | 792 µs | ×5.64 |
-| rank 3x3 over QQ | 35.5 µs | 748 µs | ×21.08 |
-| solve 3x3 over QQ | 112 µs | 1.59 ms | ×14.17 |
-| charpoly 3x3 over QQ | 81.6 µs | 474 µs | ×5.81 |
-| det 5x5 over QQ | 71 µs | 1.78 ms | ×25.10 |
-| inverse 5x5 over QQ | 244 µs | 1.38 ms | ×5.65 |
-| rank 5x5 over QQ | 59.3 µs | 1.57 ms | ×26.43 |
-| solve 5x5 over QQ | 149 µs | 2.34 ms | ×15.69 |
-| charpoly 5x5 over QQ | 121 µs | 1.14 ms | ×9.44 |
-| det 10x10 over QQ | 322 µs | 11.2 ms | ×34.62 |
-| inverse 10x10 over QQ | 839 µs | 5.18 ms | ×6.18 |
-| rank 10x10 over QQ | 236 µs | 7 ms | ×29.62 |
-| solve 10x10 over QQ | 570 µs | 4.23 ms | ×7.42 |
-| charpoly 10x10 over QQ | 417 µs | 4.05 ms | ×9.73 |
-| det 20x20 over QQ | 1.44 ms | 119 ms | ×82.55 |
-| inverse 20x20 over QQ | 4.42 ms | 24.5 ms | ×5.55 |
-| rank 20x20 over QQ | 1.01 ms | 13.23 s | ×13131.13 |
-| solve 20x20 over QQ | 1.44 ms | 8.91 ms | ×6.17 |
-| charpoly 20x20 over QQ | 1.92 ms | 12.3 ms | ×6.43 |
-| kernel 6x6 rank 4 | 86.6 µs | 484 µs | ×5.59 |
-| det 2x2 over RF | 12.1 µs | 67.3 µs | ×5.55 |
-| inverse 2x2 over RF | 107 µs | 1.06 ms | ×9.95 |
-| rank 2x2 over RF | 12.3 µs | 10.3 ms | ×836.28 |
-| solve 2x2 over RF | 92.9 µs | 13.3 ms | ×143.01 |
-| det 3x3 over RF | 18.2 µs | 114 µs | ×6.24 |
-| inverse 3x3 over RF | 204 µs | 1.79 ms | ×8.80 |
-| rank 3x3 over RF | 17.4 µs | 13.6 ms | ×780.42 |
-| solve 3x3 over RF | 149 µs | 63.7 ms | ×426.28 |
-| det 4x4 over RF | 46.9 µs | 9.07 ms | ×193.26 |
-| inverse 4x4 over RF | 956 µs | 5.25 ms | ×5.49 |
-| rank 4x4 over RF | 94.7 µs | 134 ms | ×1416.89 |
-| solve 4x4 over RF | 392 µs | 154 ms | ×393.36 |
-| kernel 6x6 rank 4 | 81.7 µs | 510 µs | ×6.24 |
+| det 2x2 over ZZ | 9.92 µs | 41.2 µs | ×4.15 |
+| inverse 2x2 over ZZ | 27.7 µs | 267 µs | ×9.63 |
+| rank 2x2 over ZZ | 10.6 µs | 53.7 µs | ×5.08 |
+| solve 2x2 over ZZ | 41.1 µs | 695 µs | ×16.92 |
+| charpoly 2x2 over ZZ | 35.1 µs | 201 µs | ×5.74 |
+| det 3x3 over ZZ | 15.2 µs | 75.5 µs | ×4.97 |
+| inverse 3x3 over ZZ | 63.9 µs | 356 µs | ×5.57 |
+| rank 3x3 over ZZ | 12.2 µs | 344 µs | ×28.12 |
+| solve 3x3 over ZZ | 48.5 µs | 827 µs | ×17.05 |
+| charpoly 3x3 over ZZ | 39.1 µs | 316 µs | ×8.10 |
+| det 5x5 over ZZ | 28.7 µs | 915 µs | ×31.91 |
+| inverse 5x5 over ZZ | 105 µs | 623 µs | ×5.94 |
+| rank 5x5 over ZZ | 20.9 µs | 724 µs | ×34.69 |
+| solve 5x5 over ZZ | 64.6 µs | 1.13 ms | ×17.48 |
+| charpoly 5x5 over ZZ | 53 µs | 447 µs | ×8.42 |
+| det 10x10 over ZZ | 67.6 µs | 4.72 ms | ×69.87 |
+| inverse 10x10 over ZZ | 256 µs | 3.65 ms | ×14.25 |
+| rank 10x10 over ZZ | 57.7 µs | 2.81 ms | ×48.77 |
+| solve 10x10 over ZZ | 179 µs | 3.17 ms | ×17.72 |
+| charpoly 10x10 over ZZ | 118 µs | 1.33 ms | ×11.29 |
+| det 20x20 over ZZ | 364 µs | 41.8 ms | ×114.77 |
+| inverse 20x20 over ZZ | 1.47 ms | 34.6 ms | ×23.50 |
+| rank 20x20 over ZZ | 223 µs | 456 ms | ×2048.26 |
+| solve 20x20 over ZZ | 603 µs | 11.9 ms | ×19.67 |
+| charpoly 20x20 over ZZ | 814 µs | 7.71 ms | ×9.48 |
+| kernel 6x6 rank 4 | 81.8 µs | 462 µs | ×5.65 |
+| det 2x2 over QQ | 16 µs | 55.9 µs | ×3.50 |
+| inverse 2x2 over QQ | 58.7 µs | 326 µs | ×5.56 |
+| rank 2x2 over QQ | 13.7 µs | 67.2 µs | ×4.90 |
+| solve 2x2 over QQ | 50.8 µs | 767 µs | ×15.10 |
+| charpoly 2x2 over QQ | 46 µs | 331 µs | ×7.20 |
+| det 3x3 over QQ | 24.4 µs | 111 µs | ×4.54 |
+| inverse 3x3 over QQ | 81.2 µs | 472 µs | ×5.81 |
+| rank 3x3 over QQ | 20.3 µs | 431 µs | ×21.26 |
+| solve 3x3 over QQ | 63.5 µs | 944 µs | ×14.88 |
+| charpoly 3x3 over QQ | 54.9 µs | 443 µs | ×8.06 |
+| det 5x5 over QQ | 53.3 µs | 1.38 ms | ×25.87 |
+| inverse 5x5 over QQ | 167 µs | 827 µs | ×4.96 |
+| rank 5x5 over QQ | 37.2 µs | 926 µs | ×24.90 |
+| solve 5x5 over QQ | 89.3 µs | 1.37 ms | ×15.38 |
+| charpoly 5x5 over QQ | 80.7 µs | 718 µs | ×8.90 |
+| det 10x10 over QQ | 193 µs | 6.46 ms | ×33.47 |
+| inverse 10x10 over QQ | 445 µs | 2.89 ms | ×6.50 |
+| rank 10x10 over QQ | 142 µs | 4.17 ms | ×29.31 |
+| solve 10x10 over QQ | 344 µs | 2.75 ms | ×8.01 |
+| charpoly 10x10 over QQ | 284 µs | 2.17 ms | ×7.64 |
+| det 20x20 over QQ | 787 µs | 68.4 ms | ×86.87 |
+| inverse 20x20 over QQ | 2.58 ms | 14.3 ms | ×5.54 |
+| rank 20x20 over QQ | 626 µs | 12.44 s | ×19861.16 |
+| solve 20x20 over QQ | 1.32 ms | 8.28 ms | ×6.28 |
+| charpoly 20x20 over QQ | 1.74 ms | 11.7 ms | ×6.70 |
+| kernel 6x6 rank 4 | 83.1 µs | 454 µs | ×5.46 |
+| det 2x2 over RF | 10.9 µs | 50.5 µs | ×4.65 |
+| inverse 2x2 over RF | 78.7 µs | 910 µs | ×11.56 |
+| rank 2x2 over RF | 11.4 µs | 10 ms | ×879.69 |
+| solve 2x2 over RF | 84.3 µs | 15 ms | ×178.02 |
+| det 3x3 over RF | 16.6 µs | 109 µs | ×6.59 |
+| inverse 3x3 over RF | 193 µs | 1.64 ms | ×8.52 |
+| rank 3x3 over RF | 16.9 µs | 12.6 ms | ×743.47 |
+| solve 3x3 over RF | 122 µs | 56.6 ms | ×464.88 |
+| det 4x4 over RF | 28.4 µs | 6.22 ms | ×219.01 |
+| inverse 4x4 over RF | 743 µs | 3.8 ms | ×5.12 |
+| rank 4x4 over RF | 67.6 µs | 104 ms | ×1545.49 |
+| solve 4x4 over RF | 330 µs | 186 ms | ×562.42 |
+| kernel 6x6 rank 4 | 93.9 µs | 544 µs | ×5.80 |
 
 ### Polynomials and series
 
 | Case | ER2 route | SymPy route | SymPy / ER2 |
 |---|---|---|---|
-| factor degree 2 | 255 µs | 2.52 ms | ×9.89 |
-| gcd degree 2 | 27.5 µs | 436 µs | ×15.86 |
-| resultant degree 2 | 14.8 µs | 149 µs | ×10.06 |
-| discriminant degree 2 | 11.8 µs | 98.4 µs | ×8.34 |
-| factor mod 7, degree 2 | 73.1 µs | 998 µs | ×13.65 |
-| isirreducible degree 2 | 156 µs | 394 µs | ×2.53 |
-| diff degree 2 | 7.72 µs | 54.3 µs | ×7.03 |
-| expand (x+k)^2 | 13.6 µs | 650 µs | ×47.96 |
-| series of 1/f, order 10, degree 2 | 60.7 µs | 71.5 ms | ×1177.12 |
-| nroots degree 2 | 848 µs | 1.98 ms | ×2.33 |
-| factor degree 5 | 568 µs | 6.12 ms | ×10.78 |
-| gcd degree 5 | 30.8 µs | 825 µs | ×26.79 |
-| resultant degree 5 | 26.1 µs | 317 µs | ×12.16 |
-| discriminant degree 5 | 17.1 µs | 217 µs | ×12.66 |
-| factor mod 7, degree 5 | 189 µs | 1.87 ms | ×9.90 |
-| isirreducible degree 5 | 480 µs | 1.16 ms | ×2.42 |
-| diff degree 5 | 8.82 µs | 125 µs | ×14.17 |
-| expand (x+k)^5 | 15.5 µs | 1.72 ms | ×111.36 |
-| series of 1/f, order 10, degree 5 | 75.8 µs | 139 ms | ×1829.67 |
-| nroots degree 5 | 1.7 ms | 15.6 ms | ×9.15 |
-| factor degree 12 | 2.42 ms | 15.8 ms | ×6.54 |
-| gcd degree 12 | 49.1 µs | 1.39 ms | ×28.42 |
-| resultant degree 12 | 37.1 µs | 578 µs | ×15.58 |
-| discriminant degree 12 | 44.6 µs | 422 µs | ×9.47 |
-| factor mod 7, degree 12 | 232 µs | 4.19 ms | ×18.03 |
-| isirreducible degree 12 | 798 µs | 2.48 ms | ×3.11 |
-| diff degree 12 | 11.4 µs | 251 µs | ×22.03 |
-| expand (x+k)^12 | 13.4 µs | 3.39 ms | ×253.84 |
-| series of 1/f, order 10, degree 12 | 62.9 µs | 400 ms | ×6367.57 |
-| nroots degree 12 | 8.52 ms | 85.5 ms | ×10.04 |
-| factor degree 30 | 15.5 ms | 103 ms | ×6.65 |
-| gcd degree 30 | 153 µs | 3.04 ms | ×19.89 |
-| resultant degree 30 | 176 µs | 1.66 ms | ×9.43 |
-| discriminant degree 30 | 211 µs | 1.29 ms | ×6.14 |
-| factor mod 7, degree 30 | 684 µs | 14.1 ms | ×20.66 |
-| isirreducible degree 30 | 1.1 ms | 7.56 ms | ×6.90 |
-| diff degree 30 | 13.9 µs | 319 µs | ×23.00 |
-| expand (x+k)^30 | 32 µs | 8.37 ms | ×262.04 |
-| series of 1/f, order 10, degree 30 | 70.4 µs | 1.13 s | ×16071.91 |
-| nroots degree 30 | 26.8 ms | 462 ms | ×17.22 |
+| factor degree 2 | 262 µs | 2.61 ms | ×9.98 |
+| gcd degree 2 | 26.9 µs | 447 µs | ×16.60 |
+| resultant degree 2 | 16.1 µs | 139 µs | ×8.61 |
+| discriminant degree 2 | 11.7 µs | 96.8 µs | ×8.30 |
+| factor mod 7, degree 2 | 70 µs | 947 µs | ×13.52 |
+| isirreducible degree 2 | 150 µs | 381 µs | ×2.53 |
+| diff degree 2 | 7.18 µs | 52.9 µs | ×7.37 |
+| expand (x+k)^2 | 9.23 µs | 519 µs | ×56.20 |
+| series of 1/f, order 10, degree 2 | 54.6 µs | 53.4 ms | ×978.02 |
+| nroots degree 2 | 391 µs | 1.4 ms | ×3.58 |
+| factor degree 5 | 465 µs | 4.8 ms | ×10.34 |
+| gcd degree 5 | 28.4 µs | 600 µs | ×21.16 |
+| resultant degree 5 | 15.1 µs | 225 µs | ×14.87 |
+| discriminant degree 5 | 13 µs | 197 µs | ×15.17 |
+| factor mod 7, degree 5 | 148 µs | 1.71 ms | ×11.59 |
+| isirreducible degree 5 | 363 µs | 818 µs | ×2.25 |
+| diff degree 5 | 7.66 µs | 104 µs | ×13.63 |
+| expand (x+k)^5 | 13.1 µs | 1.31 ms | ×100.12 |
+| series of 1/f, order 10, degree 5 | 56.6 µs | 95.6 ms | ×1688.19 |
+| nroots degree 5 | 847 µs | 10.6 ms | ×12.52 |
+| factor degree 12 | 1.53 ms | 11.2 ms | ×7.33 |
+| gcd degree 12 | 43.4 µs | 975 µs | ×22.46 |
+| resultant degree 12 | 27.9 µs | 411 µs | ×14.72 |
+| discriminant degree 12 | 33.2 µs | 322 µs | ×9.67 |
+| factor mod 7, degree 12 | 219 µs | 3.16 ms | ×14.42 |
+| isirreducible degree 12 | 669 µs | 1.68 ms | ×2.52 |
+| diff degree 12 | 7.73 µs | 173 µs | ×22.34 |
+| expand (x+k)^12 | 13.8 µs | 3.4 ms | ×246.07 |
+| series of 1/f, order 10, degree 12 | 58.3 µs | 313 ms | ×5376.29 |
+| nroots degree 12 | 4.65 ms | 51.6 ms | ×11.10 |
+| factor degree 30 | 11 ms | 82 ms | ×7.43 |
+| gcd degree 30 | 111 µs | 1.98 ms | ×17.80 |
+| resultant degree 30 | 138 µs | 1.16 ms | ×8.41 |
+| discriminant degree 30 | 189 µs | 1.03 ms | ×5.46 |
+| factor mod 7, degree 30 | 500 µs | 9.27 ms | ×18.54 |
+| isirreducible degree 30 | 759 µs | 5.73 ms | ×7.55 |
+| diff degree 30 | 8.52 µs | 269 µs | ×31.63 |
+| expand (x+k)^30 | 20.7 µs | 7.21 ms | ×347.40 |
+| series of 1/f, order 10, degree 30 | 65.8 µs | 1.04 s | ×15859.95 |
+| nroots degree 30 | 23.8 ms | 421 ms | ×17.66 |
 
 ### Number theory
 
 | Case | ER2 route | SymPy route | SymPy / ER2 |
 |---|---|---|---|
-| isprime(m), m from 1000003 | 5.23 µs | 3.26 µs | ×0.62 **SymPy faster** |
-| phi(m), m from 1000003 | 5.79 µs | 27.7 µs | ×4.79 |
-| factor(m), m from 1000003 | 15.1 µs | 41.6 µs | ×2.76 |
-| isprime(m), m from 2305843009213693951 | 8.48 µs | 81.5 µs | ×9.60 |
-| phi(m), m from 2305843009213693951 | 54.1 µs | 366 µs | ×6.77 |
-| factor(m), m from 2305843009213693951 | 63 µs | 97 µs | ×1.54 |
-| isprime(m), m from 1000000000000000000000000000057 [ER2 proves] | 961 µs | 72 µs | ×0.07 |
-| phi(m), m from 1000000000000000000000000000057 [ER2 proves] | 2.02 ms | 3.43 ms | ×1.70 |
-| factor(m), m from 1000000000000000000000000000057 [ER2 proves] | 2.45 ms | 20.8 ms | ×8.50 |
+| isprime(m), m from 1000003 | 4.22 µs | 3.01 µs | ×0.71 **SymPy faster** |
+| phi(m), m from 1000003 | 5.31 µs | 24.7 µs | ×4.65 |
+| factor(m), m from 1000003 | 13.5 µs | 24.8 µs | ×1.84 |
+| isprime(m), m from 2305843009213693951 | 5.72 µs | 52.8 µs | ×9.23 |
+| phi(m), m from 2305843009213693951 | 48.1 µs | 324 µs | ×6.74 |
+| factor(m), m from 2305843009213693951 | 59.3 µs | 99.2 µs | ×1.67 |
+| isprime(m), m from 1000000000000000000000000000057 [ER2 proves] | 941 µs | 67.8 µs | ×0.07 |
+| phi(m), m from 1000000000000000000000000000057 [ER2 proves] | 1.68 ms | 3.31 ms | ×1.97 |
+| factor(m), m from 1000000000000000000000000000057 [ER2 proves] | 1.78 ms | 14 ms | ×7.86 |

@@ -29,11 +29,13 @@ route, it times the route `er2.dispatch` picks against SymPy's, on the same ER2 
 - **`charpoly` over Q** took 29 ms at 20x20, against 17 ms for SymPy. It now runs PARI's modular
   algorithm on an integer matrix, `charpoly(A)(x) = charpoly(d*A)(d*x) / d^n` with `d` the
   common denominator: 1.4 ms.
-- **`isprime` stays with PARI.** On runs of consecutive integers SymPy's test looks faster below
-  2^64 (2 µs against 7 µs), but they are nearly all composite; on a prime near 2^61 it takes
-  141 µs against PARI's 6.8 µs. A SymPy route for small integers was tried and removed. Near
-  10^6, with primes and composites alternating, SymPy's is still faster (the flagged case below):
-  a threshold there is pending.
+- **`isprime` stays with PARI, after a filter.** SymPy's test looked faster on composites (2 µs
+  against 4.4 µs): it discards them by trial division before any real test. ER2 now does the same
+  in one step, `gcd(n, 2·3·5·…·47)` in C, and calls PARI only when no small prime divides `n`:
+  composites take 1.8–2.8 µs. On primes SymPy is slower from 10^5 on (at 10^18, 103 µs against
+  PARI's 6 µs), so a SymPy route was tried and removed.
+  The case still flagged near 10^6 compares a bare `sympy.isprime` with ER2's dispatched call;
+  taken through dispatch, the SymPy route costs 4.5 µs on that mix, against ER2's 4.2 µs.
 
 ## The one exception: proofs
 

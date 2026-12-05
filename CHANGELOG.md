@@ -48,6 +48,9 @@ What is stable already, and what is not:
   `Real` values, so a polynomial with only real roots needs no SymPy;
   complex roots are SymPy's `a + b*I`, as before. A repeated root comes out
   exact, where `sympy.nroots` gives -3.00000000000002 for -3.
+- `isprime` of an integer above 47 with a prime factor up to 47 answers
+  False at once (one gcd in C) instead of calling PARI: composites take
+  1.8–2.8 µs instead of 4.4 µs. Primes still get PARI's proof.
 - `charpoly` of a matrix over Q is computed from an integer matrix: ×20 faster at 20x20, and
   faster than SymPy's.
 - `factor` of a rational function runs on PARI (D34 step 2a) and returns a `FactoredForm`: it

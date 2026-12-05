@@ -27,6 +27,7 @@ from er2.runtime.dirichlet import DirichletSeries
 from er2.runtime.elliptic import EllipticCurve
 from er2.runtime.factorization import Factorization
 from er2.runtime.finite_field import GF
+from er2.runtime.matrix import Matrix
 from er2.runtime.modular import Mod
 from er2.runtime.number_field import NumberField
 from er2.runtime.numbers import (
@@ -74,7 +75,6 @@ SYMPY_NAMES = (
     "asec",
     "acsc",
     "Eq",
-    "Matrix",
 )
 
 # Predefined symbols (D3): ``_x`` is the symbol ``x``, and so on.
@@ -194,6 +194,7 @@ def namespace(code: types.CodeType | None = None) -> dict[str, Any]:
         "EllipticCurve": EllipticCurve,
         "DirichletSeries": DirichletSeries,
         "Mod": Mod,
+        "Matrix": Matrix,
         "Factorization": Factorization,
         "Qfb": Qfb,
         "pari": pari,
@@ -239,7 +240,7 @@ def _sympy_for(code: types.CodeType | None) -> Any:
     """Return SymPy for the prelude, or None where it can be done without.
 
     Without SymPy installed (D34), a program that names one of its values
-    (``pi``, ``Matrix``…) stops at once with an error naming them; the
+    (``pi``, ``sqrt``…) stops at once with an error naming them; the
     REPL, the kernel and a program that only uses ``eval`` start without
     those names.
     """

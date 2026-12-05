@@ -240,7 +240,7 @@ class TestMatrixConversionRoutes:
         matrix = sympy.Matrix([[sympy.Rational(4, 2), 3], [0, 1]])
         back = from_pari(to_pari(matrix))
         assert back == matrix
-        assert all(e.is_Integer for e in back.flat())
+        assert all(type(e) is int for e in back.flat())
 
     def test_an_irrational_matrix_is_not_promised_a_round_trip(self):
         """PARI has no sqrt(2), and dispatch never sends it one.

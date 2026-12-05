@@ -55,6 +55,11 @@ def run(tmp_path, program):
             "print(K, K.class_number(), K.factor(3))",
             "NumberField(x^2 + 5) 2 [((3, x - 1), 1), ((3, x + 1), 1)]",
         ),
+        (
+            "sym x\nA = Matrix([[2, 1], [1, 3]])\n"
+            "print(A.det(), A^-1, rank(A), det(Matrix([[x, 1], [1, x]])))",
+            "5 Matrix([[3/5, -1/5], [-1/5, 2/5]]) 2 x^2 - 1",
+        ),
     ],
 )
 def test_runs_without_sympy(tmp_path, program, output):
@@ -67,7 +72,7 @@ def test_runs_without_sympy(tmp_path, program, output):
     ("program", "named"),
     [
         ("print(float(6/pi^2))", "`pi` needs SymPy"),
-        ("print(Matrix([[1]]), sqrt(2))", "`Matrix`, `sqrt` need SymPy"),
+        ("print(I, sqrt(2))", "`I`, `sqrt` need SymPy"),
         ("print(limit(1, 1, 0))", "`limit()` needs SymPy"),
     ],
 )

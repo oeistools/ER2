@@ -44,6 +44,7 @@ from er2.runtime.elliptic import (  # noqa: E402
     EllipticCurve,
     EllipticCurvePoint,
 )
+from er2.runtime.matrix import Matrix  # noqa: E402
 from er2.runtime.rational import (  # noqa: E402
     FactoredForm,
     RationalFunction,
@@ -55,6 +56,7 @@ from er2.runtime.real import from_fraction as _real  # noqa: E402
 from er2.runtime.series import PowerSeries  # noqa: E402
 
 TYPE_SAMPLES = {
+    Matrix: Matrix([[1, Fraction(1, 2)], [symbol("x"), 3]]),
     Real: _real(Fraction(1, 3), 53),
     PowerSeries: _series(1 / (1 - symbol("x")), symbol("x"), 0, 3),
     FactoredForm: _factor(2 * symbol("x") ** 2 - 2),
@@ -283,6 +285,7 @@ def runtime_classes():
         for name, obj in vars(module).items():
             if (
                 inspect.isclass(obj)
+                and not issubclass(obj, BaseException)  # not values
                 and obj.__module__ == module.__name__
                 and not name.startswith("_")
             ):
@@ -296,6 +299,7 @@ def assert_real_latex(obj):
 
 
 DISPLAY_TYPES = {
+    "Matrix",
     "Symbol",
     "RationalFunction",
     "FactoredForm",

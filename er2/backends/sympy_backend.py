@@ -11,6 +11,7 @@ import functools
 
 import sympy
 
+from er2.runtime import matrix as er2_matrix
 from er2.runtime.numbers import Rational
 
 __all__ = [
@@ -54,6 +55,8 @@ def to_sympy(obj):
         return sympy.Integer(int(obj))
     if isinstance(obj, Rational):
         return sympy.Rational(obj.numerator, obj.denominator)
+    if isinstance(obj, er2_matrix.Matrix):
+        return obj._sympy_()
     if isinstance(obj, (list, tuple, set, frozenset)):
         return type(obj)(map(to_sympy, obj))
     if isinstance(obj, dict):
@@ -65,12 +68,15 @@ def from_sympy(obj):
     """Convert SymPy numbers in ``obj`` (and in its containers) to ER2.
 
     ``sympy.Integer`` becomes ``Integer`` and ``sympy.Rational`` becomes
-    ``Rational``; other SymPy objects are returned unchanged.
+    ``Rational``; a matrix over Q becomes an ER2 ``Matrix`` (D34 step
+    5); other SymPy objects are returned unchanged.
     """
     if isinstance(obj, sympy.Integer):
         return int(int(obj))
     if isinstance(obj, sympy.Rational):
         return Rational(int(obj.p), int(obj.q))
+    if isinstance(obj, sympy.MatrixBase):
+        return er2_matrix.from_sympy_matrix(obj)
     if isinstance(obj, (list, tuple, set, frozenset)):
         return type(obj)(map(from_sympy, obj))
     if isinstance(obj, dict):

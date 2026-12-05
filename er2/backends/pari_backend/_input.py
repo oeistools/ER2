@@ -6,6 +6,7 @@ from fractions import Fraction
 
 from er2 import _lazy, _sympy_internals
 from er2.runtime.finite_field import FiniteFieldElement
+from er2.runtime.matrix import Matrix
 from er2.runtime.modular import Mod
 from er2.runtime.qfb import Qfb
 from er2.runtime.rational import RationalFunction
@@ -30,6 +31,8 @@ def to_pari(obj):
         return obj._pari()  # the PARI object it already holds (D26)
     if isinstance(obj, PowerSeries):
         return obj._pari()  # its t_SER (D34 step 2b)
+    if isinstance(obj, Matrix):
+        return _er2_matrix_to_pari(obj)  # D34 step 5
     if isinstance(obj, Real):
         return _GP_REAL(to_pari(obj._fraction()), obj._prec)
     if isinstance(obj, (bool, int)):
@@ -99,6 +102,19 @@ def _rational_matrix(rows, cols, pairs):
         ",".join(entries[i * cols : (i + 1) * cols]) for i in range(rows)
     )
     return PARI(f"Mat([{text}])" if rows == 1 else f"[{text}]")
+
+
+def _er2_matrix_to_pari(obj):
+    """Convert an ER2 ``Matrix``: GP text over Z or Q, else entry by entry."""
+    rows, cols, flat = obj._r, obj._c, obj._flat
+    if rows and cols:
+        kind = obj._kind()
+        if kind == "ZZ":
+            return _int_matrix(rows, cols, [int(e) for e in flat])
+        if kind == "QQ":
+            pairs = [(int(e.numerator), int(e.denominator)) for e in flat]
+            return _rational_matrix(rows, cols, pairs)
+    return PARI.matrix(rows, cols, [to_pari(e) for e in flat])
 
 
 def _matrix_to_pari(obj):

@@ -2,15 +2,15 @@
 """Linear algebra over Q (D12)."""
 
 from ._input import to_pari, variable
-from ._output import _domain_matrix, _rational_entries, from_pari
-from ._start import PARI, PariError, _gp, register, sympy
+from ._output import from_pari
+from ._start import PARI, PariError, _gp, register
 
 register(globals())  # PARI and the GP functions, once PARI starts
 
 
-# Linear algebra over Q (M5, D12).  Matrices are SymPy matrices with
-# rational entries; ``dispatch`` sends the others to SymPy.  Errors are
-# SymPy's own exceptions, so both backends fail in the same way.
+# Linear algebra over Q (M5, D12).  Results are ER2 matrices (D34 step
+# 5); ``dispatch`` sends other entries to SymPy.  Errors are SymPy's own
+# exceptions when it is installed, so both backends fail in the same way.
 
 
 def det(matrix):
@@ -26,10 +26,12 @@ _E_INV = 31
 
 def _singular_or_other(error):
     """Return the exception to raise for a PARI error in a matrix solve."""
-    from sympy.matrices.exceptions import NonInvertibleMatrixError
+    from er2.runtime import matrix
 
     if error.errnum() == _E_INV:
-        return NonInvertibleMatrixError("Matrix det == 0; not invertible.")
+        return matrix._error(
+            "NonInvertibleMatrixError", "Matrix det == 0; not invertible."
+        )
     return ValueError(f"PARI: {error.errtext()}")
 
 
@@ -76,17 +78,8 @@ def kernel(matrix):
     pivot columns were not the leftmost ones.
     """
     result, echelon = _GP_KERNEL(to_pari(matrix))
-    rows, cols = map(int, PARI.matsize(result))
-    read = _rational_entries(result, rows * cols) if rows * cols else None
-    if read is None:
-        basis = from_pari(result)
-        vectors = [basis[:, j] for j in range(basis.cols)]
-    else:
-        domain, values = read
-        vectors = [
-            _domain_matrix(values[j::cols], rows, 1, domain)
-            for j in range(cols)
-        ]
+    basis = from_pari(result)
+    vectors = [basis[:, j] for j in range(basis.cols)]
     return _EchelonBasis(vectors) if echelon else vectors
 
 
@@ -120,7 +113,9 @@ def hermite_form(matrix):
         # so the round trip would lose the row count.  SymPy's
         # ``hermite_normal_form`` keeps the shape and ER2 follows it,
         # as ``smith_form`` below does by rebuilding the result.
-        return sympy.zeros(matrix.rows, 0)
+        from er2.runtime.matrix import zeros
+
+        return zeros(matrix.rows, 0)
     return from_pari(PARI.mathnf(to_pari(matrix)))
 
 
@@ -131,8 +126,10 @@ def smith_form(matrix):
     diagonal, as SymPy's ``smith_normal_form``.  PARI's ``matsnf`` gives
     the elementary divisors in the opposite order.
     """
+    from er2.runtime.matrix import zeros
+
     divisors = [from_pari(d) for d in PARI.matsnf(to_pari(matrix))][::-1]
-    result = sympy.zeros(matrix.rows, matrix.cols)
+    result = zeros(matrix.rows, matrix.cols)
     for i in range(min(matrix.rows, matrix.cols)):
         result[i, i] = divisors[i]
     return result

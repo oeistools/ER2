@@ -583,7 +583,8 @@ minpoly(algebraic number)               → SymPy minimal_polynomial
   The gap between the PARI call and the whole ER2 call is still wide — `factormod` alone is
   ×32–131 faster than SymPy where ER2 end to end is ×3–6 — so quote the end-to-end figures,
   which are what a user sees.
-- **Linear algebra (M5, D12).** Matrices are SymPy's `Matrix`. A matrix whose entries are all
+- **Linear algebra (M5, D12).** `Matrix` is ER2's own when every entry is a number or a
+  rational function over Q (D34 step 5), and SymPy's otherwise. A matrix whose entries are all
   rational goes to PARI (square matrices only for `det`, `inverse`, `charpoly`, `minpoly` and
   `solve`); every other matrix goes to SymPy, which also raises the errors for non-square
   input. Both routes give the same results, checked on random matrices, and raise the same
@@ -594,6 +595,9 @@ minpoly(algebraic number)               → SymPy minimal_polynomial
   matrix of the input's shape with `d_1 | d_2 | …`, as SymPy's `smith_normal_form` (PARI's
   `matsnf` lists them the other way round). `solve(A, b)` is a linear system only when `b` is a
   `Matrix`; with lists, `solve` keeps SymPy's meaning (`solve([x + y - 1, x - y], [x, y])`).
+  An ER2 matrix over Q(x, y, …) goes to PARI for every operation (`det`, `inverse`, `rank`,
+  `kernel`, `charpoly`, `solve`), whatever its size; its own methods `nullspace` and `rref`
+  give SymPy's basis and form.
 - **Resultants (M5, D16).** `resultant(f, g, x)` and `discriminant(f, x)` go to PARI when `f` and
   `g` are polynomials over Q in `x` alone (a constant counts); anything else, symbolic
   coefficients included, goes to SymPy. The variable may be left out when the arguments have a
@@ -779,7 +783,7 @@ show(*objs)
     | `PowerSeries` (D34 step 2b), SymPy series `p + O(x^n)` around 0 | `t_SER` |
     | `Mod(3, 7)`, `Mod(x, x^2 + 1)` | `t_INTMOD`, `t_POLMOD` |
     | `Qfb(a, b, c)` | `t_QFB` |
-    | lists; SymPy `Matrix` | `t_VEC`/`t_COL`; `t_MAT` |
+    | lists; ER2 `Matrix` (D34 step 5), SymPy `Matrix` | `t_VEC`/`t_COL`; `t_MAT` |
     | `oo`, `-oo` | `t_INFINITY` |
 
     Inexact SymPy numbers (`pi`, `sqrt(2)`) become reals at PARI's precision, as in GP. The
@@ -958,7 +962,9 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   entries stay in SymPy. Pro: one type, works with every SymPy function and library. Accepted
   cost: building a `Matrix` loads SymPy, even for integer-only linear algebra. Rejected: an ER2
   `Matrix` class backed by PARI's `t_MAT`, which would be a second matrix type users must convert
-  between.
+  between. *Revised by D34d (2026-12-05):* `Matrix` over Z, Q and rational functions is ER2's
+  own, so linear algebra needs no SymPy; it mixes with SymPy's matrices, which stay for other
+  entries.
 - **D13 — Finite-field syntax. ✅ Resolved (2026-09-19): `GF(q)`, generator `a`, `ffinit`.**
   Implemented in `er2/runtime/finite_field.py`.  An element stores its coefficients over `F_p`,
   not a PARI object, so no PARI object outlives the call that made it (the M4 stack rule); every
@@ -1217,7 +1223,13 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   `tests/test_real.py` compares both on random input. Step 4: every `t_POL`/`t_RFRAC` over Q
   from PARI is a `RationalFunction` (`_output._rational_function`; `sympy_form` keeps the
   SymPy route for SymPy-only code), so `GF.modulus()`, `NumberField` and `Mod` with a
-  polynomial modulus need no SymPy.
+  polynomial modulus need no SymPy. Step 5: `Matrix` (`er2/runtime/matrix.py`) is ER2's own
+  for entries over Z, Q and Q(x, …): plain ER2 entries, no PARI object kept; PARI computes
+  through `dispatch`, and every `t_MAT` from PARI comes back as one. It prints, typesets, indexes
+  and fails (SymPy's exception classes when installed, ER2's with the same names otherwise) as
+  SymPy's mutable `Matrix`; `_op_priority` above SymPy's lets a SymPy matrix on the left hand
+  the operation over, and a mixed result is SymPy's. `tests/test_matrix.py` compares both on
+  random input.
 
 ## 6.1 Code style: PEP 8
 

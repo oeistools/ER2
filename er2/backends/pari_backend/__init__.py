@@ -182,7 +182,6 @@ from ._output import (  # noqa: F401
     _FRACTION,
     _FROM_PARI,
     _INTEGER,
-    _domain_matrix,
     _matrix,
     _polynomial,
     _rational_entries,

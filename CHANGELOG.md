@@ -61,6 +61,14 @@ What is stable already, and what is not:
   `NumberField` checks its polynomial on PARI. `factor(f, modulus=p)` of an ER2 polynomial
   runs on PARI, in SymPy's form. `08_finite_field.er2` and `10_number_field.er2` run without
   SymPy (9 of the 14 example programs).
+- `Matrix` over Z, Q and rational functions is ER2's own (D34 step 5), and so is every
+  matrix PARI returns (`inverse`, `kernel`, `hermite_form`, `solve`…): it prints, typesets,
+  indexes, compares and fails as SymPy's `Matrix`, with SymPy's exceptions, and needs no
+  SymPy. `det`, `inv`, `rank`, `nullspace`, `rref`, `trace`, `dot`, `row_join`, `hstack`… are
+  native; SymPy's other methods run on the SymPy form. Other entries (`sqrt(2)`, floats) give
+  SymPy's `Matrix`, as before; with one on either side, the result is SymPy's. A matrix of
+  rational functions goes to PARI at any size. `07_matrix.er2` runs without SymPy (10 of the
+  14 example programs).
 - `subs` of an ER2 polynomial with SymPy's symbol of the same name (no assumptions) runs on
   PARI.
 

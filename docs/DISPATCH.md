@@ -12,7 +12,7 @@ shows it, and `er2 --check-backends` runs the others too and reports
 any disagreement. `pari.<name>` is PARI's function of that name,
 called through the PARI table (`er2/data/pari_functions.csv`).
 
-69 operations; 16 have more than one implementation.
+69 operations; 17 have more than one implementation.
 
 ## The table
 
@@ -24,6 +24,7 @@ called through the PARI table (`er2/data/pari_functions.csv`).
 | `carmichael` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._numbers.carmichael` |
 | `charpoly` | `finite_field_element`: Whether the first argument is an element of a finite field | PARI | `er2.backends.pari_backend._fields.ff_charpoly` |
 |  | `square_rational_matrix`: Whether the first argument is a square matrix over Q | PARI | `er2.backends.pari_backend._matrices.charpoly` |
+|  | `square_er2_matrix`: Whether the first argument is a square ER2 ``Matrix`` | PARI | `er2.backends.pari_backend._matrices.charpoly` |
 |  | `matrix`: Whether the first argument is a matrix | SymPy | `er2.backends.sympy_backend.charpoly` |
 | `chinese` | `anything`: Accept any arguments | PARI | `pari.chinese` |
 | `collect` | `anything`: Accept any arguments | SymPy | `sympy.simplify.radsimp.collect` |
@@ -36,7 +37,8 @@ called through the PARI table (`er2/data/pari_functions.csv`).
 | `discriminant` | `rational_polynomials`: Whether every argument but the last is a polynomial over Q | PARI | `er2.backends.pari_backend._modular.discriminant` |
 |  | `anything`: Accept any arguments | SymPy | `er2.backends.sympy_backend.discriminant` |
 | `divisors` | `anything`: Accept any arguments | PARI | `pari.divisors` |
-| `echelon_form` | `matrix`: Whether the first argument is a matrix | SymPy | `er2.backends.sympy_backend.echelon_form` |
+| `echelon_form` | `er2_matrix`: Whether the first argument is an ER2 ``Matrix`` (D34 step 5) | ER2 | `er2.runtime.matrix.echelon_form` |
+|  | `matrix`: Whether the first argument is a matrix | SymPy | `er2.backends.sympy_backend.echelon_form` |
 | `expand` | `power_series`: Whether the one argument is an ER2 ``PowerSeries`` | ER2 | `er2.dispatch._table._unchanged` |
 |  | `series_product`: Whether ``expand`` was given arithmetic on truncated series | PARI | `er2.backends.pari_backend._polynomials.expand_series` |
 |  | `anything`: Accept any arguments | SymPy | `sympy.core.function.expand` |
@@ -58,6 +60,7 @@ called through the PARI table (`er2/data/pari_functions.csv`).
 | `integrate` | `anything`: Accept any arguments | SymPy | `sympy.integrals.integrals.integrate` |
 | `interpolate` | `anything`: Accept any arguments | SymPy | `sympy.polys.polyfuncs.interpolate` |
 | `inverse` | `square_rational_matrix`: Whether the first argument is a square matrix over Q | PARI | `er2.backends.pari_backend._matrices.inverse` |
+|  | `square_er2_matrix`: Whether the first argument is a square ER2 ``Matrix`` | PARI | `er2.backends.pari_backend._matrices.inverse` |
 |  | `matrix`: Whether the first argument is a matrix | SymPy | `er2.backends.sympy_backend.inverse` |
 | `isirreducible` | `modular_polynomials`: Whether ``args`` are polynomials over Z and ``kwargs`` is ``modulus=p`` | PARI | `er2.backends.pari_backend._modular.isirreducible` |
 |  | `rational_univariate`: Whether ``args`` is one univariate polynomial over Q, no options | PARI | `er2.backends.pari_backend._modular.isirreducible` |
@@ -70,6 +73,7 @@ called through the PARI table (`er2/data/pari_functions.csv`).
 | `issquarefree` | `anything`: Accept any arguments | PARI | `pari.issquarefree` |
 | `jordan_totient` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._numbers.jordan_totient` |
 | `kernel` | `rational_matrix`: Whether the first argument is a matrix over Q (PARI's domain) | PARI | `er2.backends.pari_backend._matrices.kernel` |
+|  | `er2_matrix`: Whether the first argument is an ER2 ``Matrix`` (D34 step 5) | PARI | `er2.backends.pari_backend._matrices.kernel` |
 |  | `matrix`: Whether the first argument is a matrix | SymPy | `er2.backends.sympy_backend.kernel` |
 | `kronecker` | `anything`: Accept any arguments | PARI | `pari.kronecker` |
 | `lcm` | `symbolic`: Whether an argument is a symbolic (non-numeric) SymPy object | SymPy | `sympy.polys.polytools.lcm` |
@@ -94,6 +98,7 @@ called through the PARI table (`er2/data/pari_functions.csv`).
 | `primes` | `anything`: Accept any arguments | PARI | `pari.primes` |
 | `radical` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._numbers.radical` |
 | `rank` | `rational_matrix`: Whether the first argument is a matrix over Q (PARI's domain) | PARI | `er2.backends.pari_backend._matrices.rank` |
+|  | `er2_matrix`: Whether the first argument is an ER2 ``Matrix`` (D34 step 5) | PARI | `er2.backends.pari_backend._matrices.rank` |
 |  | `matrix`: Whether the first argument is a matrix | SymPy | `er2.backends.sympy_backend.rank` |
 | `reduce` | `anything`: Accept any arguments | SymPy | `er2.backends.sympy_backend.reduce_polynomial` |
 | `resultant` | `rational_polynomials`: Whether every argument but the last is a polynomial over Q | PARI | `er2.backends.pari_backend._modular.resultant` |

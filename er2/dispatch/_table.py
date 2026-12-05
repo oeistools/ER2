@@ -4,6 +4,7 @@
 from collections.abc import Callable
 
 from er2.backends import pari_backend
+from er2.runtime import matrix as matrix_runtime
 
 from ._predicates import (
     _SympyBackend,
@@ -20,6 +21,7 @@ from ._predicates import (
 )
 from ._predicates_matrix import (
     _pari_rational,
+    er2_matrix,
     finite_field_element,
     integer_matrix,
     linear_system,
@@ -31,6 +33,7 @@ from ._predicates_matrix import (
     rational_linear_system,
     rational_matrix,
     rational_polynomials,
+    square_er2_matrix,
     square_rational_matrix,
 )
 
@@ -85,7 +88,8 @@ TABLE: dict[str, list[tuple[Callable[..., object], object]]] = {
     "unitary_sigma": [(anything, pari_backend.unitary_sigma)],
     "jordan_totient": [(anything, pari_backend.jordan_totient)],
     "radical": [(anything, pari_backend.radical)],
-    # Linear algebra (M5, D12): PARI over Q, SymPy for other entries.
+    # Linear algebra (M5, D12): PARI over Q, SymPy for other entries.  An
+    # ER2 Matrix over Q(x, y, ...) goes to PARI too (D34 step 5).
     "det": [
         (square_rational_matrix, pari_backend.det),
         (rational_function_matrix, _pari_rational("det")),
@@ -93,19 +97,23 @@ TABLE: dict[str, list[tuple[Callable[..., object], object]]] = {
     ],
     "inverse": [
         (square_rational_matrix, pari_backend.inverse),
+        (square_er2_matrix, pari_backend.inverse),
         (matrix, sympy_backend("inverse")),
     ],
     "rank": [
         (rational_matrix, pari_backend.rank),
+        (er2_matrix, pari_backend.rank),
         (matrix, sympy_backend("rank")),
     ],
     "kernel": [
         (rational_matrix, pari_backend.kernel),
+        (er2_matrix, pari_backend.kernel),
         (matrix, sympy_backend("kernel")),
     ],
     "charpoly": [
         (finite_field_element, pari_backend.ff_charpoly),
         (square_rational_matrix, pari_backend.charpoly),
+        (square_er2_matrix, pari_backend.charpoly),
         (matrix, sympy_backend("charpoly")),
     ],
     "minpoly": [
@@ -132,7 +140,10 @@ TABLE: dict[str, list[tuple[Callable[..., object], object]]] = {
     # Gröbner bases (M5, task 6): SymPy only, PARI has none.
     "groebner": [(anything, sympy_backend("groebner"))],
     "reduce": [(anything, sympy_backend("reduce_polynomial"))],
-    "echelon_form": [(matrix, sympy_backend("echelon_form"))],
+    "echelon_form": [
+        (er2_matrix, matrix_runtime.echelon_form),
+        (matrix, sympy_backend("echelon_form")),
+    ],
     "hadamard_product": [
         (truncated_series, pari_backend.hadamard_product),
     ],

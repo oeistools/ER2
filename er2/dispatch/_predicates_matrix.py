@@ -6,20 +6,34 @@ import sys
 from er2 import _lazy
 from er2.backends import pari_backend
 from er2.runtime.finite_field import FiniteFieldElement
+from er2.runtime.matrix import Matrix
 from er2.runtime.modular import Mod
 
 from ._predicates import matrix_domain
 
+# What ``_matrix_of`` asks of an ER2 matrix (D34 step 5), by the domains
+# it asks of a SymPy one: ``Matrix._kind()`` is ZZ, QQ or RF.
+_ER2_KINDS = {
+    (): ("ZZ", "QQ", "RF"),
+    ("is_ZZ", "is_QQ"): ("ZZ", "QQ"),
+    ("is_ZZ",): ("ZZ",),
+}
+
 
 def _matrix_of(args, entry_test=None, domains=()):
-    """Whether ``args[0]`` is a SymPy matrix whose entries pass the test.
+    """Whether ``args[0]`` is a matrix whose entries pass the test.
 
+    An ER2 ``Matrix`` answers from its kind; for a SymPy one,
     ``matrix.flat()`` rather than ``for e in matrix``: SymPy's
     ``__iter__`` costs about twice as much per entry.
     """
-    if not args or not _lazy.sympy_loaded():
+    if not args:
         return False
     matrix = args[0]
+    if isinstance(matrix, Matrix):
+        return entry_test is None or matrix._kind() in _ER2_KINDS[domains]
+    if not _lazy.sympy_loaded():
+        return False
     if not isinstance(matrix, sys.modules["sympy"].MatrixBase):
         return False
     if entry_test is None or matrix_domain(matrix, domains):
@@ -42,7 +56,7 @@ def square_rational_matrix(args, kwargs):
 
     Shape first: it is O(1), while the entry scan is O(n^2).
     """
-    if not args or not _lazy.sympy_loaded():
+    if not args:
         return False
     return getattr(args[0], "is_square", False) and rational_matrix(
         args, kwargs
@@ -80,9 +94,23 @@ def rational_function_matrix(args, kwargs):
         config.rational_core
         and not kwargs
         and getattr(matrix, "is_square", False)
-        and matrix.rows >= _RATIONAL_DET_SIZE
+        and (isinstance(matrix, Matrix) or matrix.rows >= _RATIONAL_DET_SIZE)
         and _matrix_of(args, _rational_function_entry)
     )
+
+
+def er2_matrix(args, kwargs):
+    """Whether the first argument is an ER2 ``Matrix`` (D34 step 5).
+
+    Its entries are in Q or Q(x, y, ...), where PARI does the linear
+    algebra; the routes before this one take Z and Q.
+    """
+    return bool(args) and isinstance(args[0], Matrix) and not kwargs
+
+
+def square_er2_matrix(args, kwargs):
+    """Whether the first argument is a square ER2 ``Matrix``."""
+    return er2_matrix(args, kwargs) and args[0].is_square
 
 
 def rational_function_system(args, kwargs):
@@ -98,7 +126,7 @@ def rational_function_system(args, kwargs):
         config.rational_core
         and linear_system(args, kwargs)
         and getattr(args[0], "is_square", False)
-        and args[0].rows >= 2
+        and (isinstance(args[0], Matrix) or args[0].rows >= 2)
         and _matrix_of(args, _rational_function_entry)
         and _matrix_of(args[1:], _rational_function_entry)
     )

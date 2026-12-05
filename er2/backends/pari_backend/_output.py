@@ -152,47 +152,24 @@ def _sympy_series(obj):
 
 
 def _matrix(obj):
-    """Convert a ``t_MAT`` to a SymPy matrix.
+    """Convert a ``t_MAT`` to an ER2 ``Matrix`` (D34 step 5).
 
-    The way back from PARI is the same story as ``_matrix_to_pari``
-    (ARCHITECTURE §2.1): building the matrix through SymPy's public
-    constructor sympifies every entry one at a time.  A matrix over Z
-    or Q can instead be handed to SymPy as a ``DomainMatrix``, which is
-    the representation ``Matrix`` keeps internally anyway, and that is
-    about seven times faster.  Anything else takes the general route.
+    Entries over Z, Q or Q(x, ...) give ER2's matrix; any other entry
+    (a real, a ``Mod``) gives SymPy's, as before.  A matrix over Z or Q
+    is read from PARI's text in one call (``_rational_entries``): asking
+    for each entry costs three calls per entry.
     """
+    from er2.runtime import matrix
+
     rows, cols = map(int, PARI.matsize(obj))
     if not rows or not cols:
-        # an empty result (the kernel of an invertible matrix) needs no
-        # entries converted: the general route below costs 60 us for it
-        return sympy.zeros(rows, cols)
-    read = _rational_entries(obj, rows * cols)
-    if read is not None:
-        domain, values = read
-        return _domain_matrix(values, rows, cols, domain)
+        # an empty result (the kernel of an invertible matrix)
+        return matrix.zeros(rows, cols)
+    values = _rational_entries(obj, rows * cols)
+    if values is not None:
+        return matrix.make(rows, cols, values)
     entries = [obj[i, j] for i in range(rows) for j in range(cols)]
-    kinds = {entry.type() for entry in entries}
-    if entries and kinds <= {"t_INT"}:
-        domain = sympy.ZZ
-        values = [domain(int(entry)) for entry in entries]
-    elif entries and kinds <= {"t_INT", "t_FRAC"}:
-        domain = sympy.QQ
-        values = [
-            domain(int(PARI.numerator(e)), int(PARI.denominator(e)))
-            for e in entries
-        ]
-    else:
-        flat = [_sympify(from_pari(entry)) for entry in entries]
-        return sympy.Matrix(rows, cols, flat)
-    return _domain_matrix(values, rows, cols, domain)
-
-
-def _domain_matrix(values, rows, cols, domain):
-    """Return a SymPy Matrix from row-major ``values`` over ``domain``."""
-    from sympy.polys.matrices import DomainMatrix
-
-    grid = [values[i * cols : (i + 1) * cols] for i in range(rows)]
-    return DomainMatrix(grid, (rows, cols), domain).to_Matrix()
+    return matrix.from_entries(rows, cols, [from_pari(e) for e in entries])
 
 
 _INTEGER = re.compile(r"-?\d+")
@@ -200,7 +177,7 @@ _FRACTION = re.compile(r"(-?\d+)/(\d+)")
 
 
 def _rational_entries(obj, count):
-    """Read a matrix over Z or Q from PARI's text: ``(domain, values)``.
+    """Read a matrix over Z or Q from PARI's text: ints and ``Rational``.
 
     None for anything else.
 
@@ -222,20 +199,20 @@ def _rational_entries(obj, count):
     try:
         # int() takes exactly a signed integer (spaces around allowed)
         # and refuses "1/2", "Mod(1", "x" and "1.5": all in C
-        return sympy.ZZ, list(map(int, tokens))
+        return list(map(int, tokens))
     except ValueError:
         pass
     values = []
     for token in tokens:
         token = token.strip()
         if _INTEGER.fullmatch(token):
-            values.append(sympy.QQ(int(token)))
+            values.append(int(token))
             continue
         fraction = _FRACTION.fullmatch(token)
         if fraction is None:
             return None
-        values.append(sympy.QQ(int(fraction[1]), int(fraction[2])))
-    return sympy.QQ, values
+        values.append(Rational(int(fraction[1]), int(fraction[2])))
+    return values
 
 
 _FROM_PARI = {

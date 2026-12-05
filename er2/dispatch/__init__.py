@@ -101,7 +101,6 @@ from ._numbers import (  # noqa: F401
     unitary_sigma,
 )
 from ._matrices import (  # noqa: F401
-    _rational_echelon,
     charpoly,
     det,
     echelon_form,

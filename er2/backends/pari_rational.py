@@ -171,17 +171,23 @@ def discriminant(f: Any, x: Any = None) -> Any:
     return rational._wrap(pari_backend.PARI.poldisc(_pari(f), var))
 
 
-def factor(f: Any) -> Any:
+def factor(f: Any, **options: Any) -> Any:
     """Factor over Q, in SymPy's form: ``-(x - y)*(x + y)``.
 
     A quotient is factored above and below.  The rational unit is kept
     in front, as ``sympy.factor`` writes it.  The result is a
     ``FactoredForm`` (D34): the value of ``f``, printed factored.
+    ``modulus=p`` factors over F_p (:func:`_factor_mod`); other options
+    go to SymPy.
     """
     from fractions import Fraction
 
     from er2.backends import pari_printing
 
+    if set(options) - {"modulus"}:
+        return NotImplemented
+    if "modulus" in options:
+        return _factor_mod(f, options["modulus"])
     PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
     if not isinstance(f, rational.RationalFunction) or f._gen is None:
         return _factor_sympy(f)  # made inside a PARI callback (D26c)
@@ -198,6 +204,60 @@ def factor(f: Any) -> Any:
                 return _factor_sympy(f)
             factors.append((terms, sign * int(e)))
     return rational.factored(f, unit, factors)
+
+
+def _factor_mod(f: Any, modulus: Any) -> Any:
+    """Factor a univariate polynomial over Z modulo a prime, as SymPy.
+
+    SymPy's form (the PARI route for SymPy input,
+    ``pari_backend.factor_polynomial_mod``): the integer content is not
+    reduced modulo ``p``, the coefficients are the representatives
+    nearest to 0, and the value is the product of what is printed, over
+    Z (``factor(x^4 + 1, modulus=3)`` is ``x^4 - 3*x^2 + 1``).
+    Anything else, or a polynomial that vanishes modulo ``p``, goes to
+    SymPy (``NotImplemented``).
+    """
+    import math
+    from fractions import Fraction
+
+    from er2.backends import pari_printing
+    from er2.backends.pari_backend._modular import _symmetric
+
+    PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
+    if isinstance(modulus, bool) or not isinstance(modulus, int):
+        return NotImplemented
+    p = int(modulus)
+    if p < 2 or not PARI.isprime(p) or f._gen is None:
+        return NotImplemented
+    g = _pari(f)
+    if len(PARI.variables(g)) != 1 or str(g.type()) != "t_POL":
+        return NotImplemented
+    coefficients = (
+        [int(c) for c in PARI.Vec(g)]
+        if all(str(c.type()) == "t_INT" for c in PARI.Vec(g))
+        else None
+    )
+    if coefficients is None or not any(c % p for c in coefficients):
+        return NotImplemented
+    var = PARI.variable(g)
+    content = math.gcd(*coefficients)
+    primitive = PARI.Pol([c // content for c in coefficients], var)
+    unit = content * _symmetric(
+        PARI.lift(PARI.pollead(primitive * PARI.Mod(1, p))), p
+    )
+    value, factors = PARI(unit), []
+    for h, e in pari_backend._factor_rows(PARI.factormod(primitive, p)):
+        lifted = [_symmetric(c, p) for c in PARI.Vec(PARI.lift(h))]
+        h = PARI.Pol(lifted, var)
+        value *= h ** int(e)
+        terms = pari_printing.polynomial_terms(h)
+        if terms is None:
+            return NotImplemented
+        factors.append((terms, int(e)))
+    product = rational._wrap(value)
+    if not isinstance(product, rational.RationalFunction):
+        return product
+    return rational.factored(product, Fraction(unit), factors)
 
 
 def _factor_sympy(f: Any) -> Any:

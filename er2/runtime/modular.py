@@ -111,7 +111,7 @@ class Mod:
     @property
     def is_polynomial(self) -> bool:
         """Whether the modulus is a polynomial (PARI's ``t_POLMOD``)."""
-        return _lazy.is_symbolic(self._modulus)
+        return _symbolic(self._modulus)
 
     def lift(self) -> Any:
         """Return the representative: in ``[0, n)``, or of lower degree."""

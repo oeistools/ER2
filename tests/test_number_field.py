@@ -210,7 +210,7 @@ def test_equality_and_repr():
     assert NumberField(QI5) == NumberField(x**2 + 5)
     assert NumberField(QI5) != NumberField(x**2 + 1)
     assert len({NumberField(QI5), NumberField(x**2 + 5)}) == 1
-    assert repr(NumberField(QI5)) == "NumberField(x**2 + 5)"
+    assert repr(NumberField(QI5)) == "NumberField(x^2 + 5)"  # D34: ER2
 
 
 def test_prime_ideals_above_a_split_prime_are_distinct():

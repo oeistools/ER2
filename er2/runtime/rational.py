@@ -210,8 +210,17 @@ class RationalFunction:
         return NotImplemented
 
     def __hash__(self) -> int:
-        """Hash as the SymPy form, which compares equal to it."""
-        return hash(self._sympy_())
+        """Hash as the SymPy form, which compares equal to it.
+
+        Without SymPy installed no SymPy form can exist, so the hash of
+        the text is enough (D34).
+        """
+        try:
+            return hash(self._sympy_())
+        except ModuleNotFoundError as error:
+            if error.name != "sympy":
+                raise
+            return hash((RationalFunction, repr(self)))
 
     def __bool__(self) -> bool:
         """Return True: zero is the number 0, never a RationalFunction."""
@@ -232,7 +241,9 @@ class RationalFunction:
     def _sympy_(self) -> Any:
         """Return the SymPy form (built once, used to print and fall back)."""
         if self._sympy is None:
-            expr = _backend().from_pari(self._gen)
+            from er2.backends.pari_backend import _output
+
+            expr = _output.sympy_form(self._gen)
             sympy = _lazy.sympy()
             # PARI nests multivariate polynomials (x*(3*y - 3) + 2) and
             # keeps (x^2 + 1)/y as x^2/y + 1/y: SymPy's own form is the
@@ -509,8 +520,9 @@ def symbol(name: str) -> Symbol:
 def _substitutions(args):
     """Return ``subs`` arguments as PARI pairs, or None for SymPy's route.
 
-    None unless every old value is an ER2 symbol, every new one is in
-    the rational fragment, and no new value contains an old symbol.
+    None unless every old value is a symbol (ER2's, or SymPy's of the
+    same name), every new one is in the rational fragment, and no new
+    value contains an old symbol.
     """
     if len(args) == 2:
         items = [tuple(args)]
@@ -526,6 +538,14 @@ def _substitutions(args):
         return None
     pairs, old = [], set()
     for var, value in items:
+        if (
+            _lazy.is_sympy(var)
+            and var.is_Symbol
+            and var == _lazy.sympy().Symbol(var.name)  # no assumptions
+        ):
+            var = symbol(var.name)  # a polynomial PARI returned (D34)
+        if _lazy.is_sympy(value) and value.is_Rational:
+            value = Fraction(int(value.p), int(value.q))
         if not isinstance(var, Symbol):
             return None
         g = _operand(value)

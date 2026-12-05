@@ -19,6 +19,8 @@ equivalent representatives, never a canonical one.
 
 from __future__ import annotations
 
+from fractions import Fraction
+
 from er2.printing import latex
 
 TYPE_CHECKING = False
@@ -35,12 +37,6 @@ def _backend():
     from er2.backends import pari_backend
 
     return pari_backend
-
-
-def _sympy():
-    from er2 import _lazy
-
-    return _lazy.sympy()
 
 
 class NumberField:
@@ -82,8 +78,10 @@ class NumberField:
     @property
     def variable(self) -> Any:
         """The symbol the defining polynomial is written in."""
-        (symbol,) = self._polynomial.free_symbols
-        return symbol
+        from er2.runtime.rational import symbol
+
+        PARI = _backend().PARI  # noqa: N806 (PARI's name)
+        return symbol(str(PARI.variable(self._polynomial._pari())))
 
     def integral_basis(self) -> list[Any]:
         """Return a Z-basis of the ring of integers, as field elements."""
@@ -279,29 +277,42 @@ class PrimeIdeal:
 
 
 def _validate(polynomial):
-    """Return ``polynomial`` if it defines a number field, else raise."""
-    sympy = _sympy()
+    """Return ``polynomial`` as an ER2 polynomial if it defines a field.
+
+    The checks run on PARI (D34): an ER2 ``RationalFunction`` (D26) or a
+    SymPy expression, in one variable, monic, over Z, irreducible.
+    """
+    from er2 import _lazy
+    from er2.runtime.rational import RationalFunction
+
     backend = _backend()
-    if hasattr(polynomial, "_sympy_") and not isinstance(
-        polynomial, sympy.Basic
-    ):  # an ER2 RationalFunction (D26)
-        polynomial = polynomial._sympy_()
-    if not isinstance(polynomial, sympy.Expr):
+    PARI = backend.PARI  # noqa: N806 (PARI's name)
+    if _lazy.is_symbolic(polynomial):
+        try:
+            polynomial = backend.from_pari(backend.to_pari(polynomial))
+        except (TypeError, ValueError):
+            raise TypeError(
+                "NumberField() needs a polynomial over Q"
+            ) from None
+    if not isinstance(polynomial, RationalFunction):
+        if isinstance(polynomial, (int, Fraction)) or _lazy.is_sympy(
+            polynomial
+        ):  # a constant
+            raise TypeError("NumberField() needs a polynomial in one variable")
         raise TypeError("NumberField() needs a polynomial over Q")
-    symbols = polynomial.free_symbols
-    if len(symbols) != 1:
+    g = polynomial._pari()
+    if len(PARI.variables(g)) != 1:
         raise TypeError("NumberField() needs a polynomial in one variable")
-    (variable,) = symbols
-    if not polynomial.is_polynomial(variable):
+    if str(g.type()) != "t_POL":
         raise TypeError("NumberField() needs a polynomial")
-    poly = sympy.Poly(polynomial, variable)
-    if poly.degree() < 1:
-        raise ValueError("NumberField() needs a polynomial of degree >= 1")
-    if poly.domain != sympy.ZZ or poly.LC() != 1:
+    if (
+        any(str(c.type()) != "t_INT" for c in PARI.Vec(g))
+        or PARI.pollead(g) != 1
+    ):
         raise ValueError(
             "NumberField() needs a monic polynomial over Z; "
             f"{polynomial} is not one"
         )
-    if not backend.isirreducible(polynomial):
+    if not PARI.polisirreducible(g):
         raise ValueError(f"{polynomial} is not irreducible over Q")
     return polynomial

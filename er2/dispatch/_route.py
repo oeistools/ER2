@@ -56,7 +56,7 @@ TRIG = {
     "series": "series",
 }
 # the routed functions whose options PARI's version handles itself
-_RATIONAL_OPTIONS = {"series"}
+_RATIONAL_OPTIONS = {"series", "factor"}
 _RATIONAL_MODULE = "er2.runtime.rational"
 _ELEMENTARY_MODULE = "er2.runtime.elementary"
 

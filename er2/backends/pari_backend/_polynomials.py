@@ -176,7 +176,7 @@ def factor_polynomial(expr):
 
     poly = to_pari(expr)
     matrix = PARI.factor(poly)
-    factors = [(from_pari(f), e) for f, e in _factor_rows(matrix)]
+    factors = [(sympy_form(f), e) for f, e in _factor_rows(matrix)]
     unit = from_pari(poly / PARI.factorback(matrix))
     product = sympy.Mul(*(f**e for f, e in factors))
     return _keep_coeff(sympy.sympify(unit), product)
@@ -184,4 +184,4 @@ def factor_polynomial(expr):
 
 # Last: these modules import this one, and the names are
 # used only when called.
-from ._output import from_pari  # noqa: E402
+from ._output import from_pari, sympy_form  # noqa: E402

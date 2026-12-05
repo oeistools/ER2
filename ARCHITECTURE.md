@@ -775,7 +775,7 @@ show(*objs)
     | `Integer`, `Rational` | `t_INT`, `t_FRAC` |
     | ER2 `Real` (D34 step 3), SymPy `Float` (exact value and precision) | `t_REAL` |
     | complex numbers | `t_COMPLEX` |
-    | polynomials, rational functions | `t_POL`, `t_RFRAC` |
+    | ER2 `RationalFunction` (D26; from PARI over Q since D34 step 4), SymPy polynomials | `t_POL`, `t_RFRAC` |
     | `PowerSeries` (D34 step 2b), SymPy series `p + O(x^n)` around 0 | `t_SER` |
     | `Mod(3, 7)`, `Mod(x, x^2 + 1)` | `t_INTMOD`, `t_POLMOD` |
     | `Qfb(a, b, c)` | `t_QFB` |
@@ -1214,7 +1214,10 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   to keep a PARI object alive (D26c), and its arithmetic is eager. Step 3: a `t_REAL` is an ER2
   `Real` (`er2/runtime/real.py`), plain Python integers (mantissa, exponent, precision in bits)
   that round, print and compare as SymPy's `Float` (mpmath's rounding and `to_str`, ported);
-  `tests/test_real.py` compares both on random input.
+  `tests/test_real.py` compares both on random input. Step 4: every `t_POL`/`t_RFRAC` over Q
+  from PARI is a `RationalFunction` (`_output._rational_function`; `sympy_form` keeps the
+  SymPy route for SymPy-only code), so `GF.modulus()`, `NumberField` and `Mod` with a
+  polynomial modulus need no SymPy.
 
 ## 6.1 Code style: PEP 8
 

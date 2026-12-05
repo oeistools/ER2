@@ -67,6 +67,45 @@ def _sympify(value):
         ) from None
 
 
+def _rational_leaves(obj):
+    """Whether a PARI value is built from rationals only (no Mod, real...)."""
+    kind = obj.type()
+    if kind in ("t_INT", "t_FRAC"):
+        return True
+    if kind == "t_POL":
+        return all(_rational_leaves(c) for c in PARI.Vec(obj))
+    if kind == "t_RFRAC":
+        return _rational_leaves(PARI.numerator(obj)) and _rational_leaves(
+            PARI.denominator(obj)
+        )
+    return False
+
+
+def _rational_function(obj):
+    """Convert a ``t_POL`` or ``t_RFRAC`` (D34 step 4).
+
+    Over Q it is an ER2 ``RationalFunction``, which prints as SymPy's
+    expression without SymPy; other coefficients (``Mod``, reals), or a
+    value made inside a callback PARI runs (D26c), give SymPy's.
+    """
+    from ._input import in_callback
+
+    if not in_callback() and _rational_leaves(obj):
+        from er2.runtime import rational
+
+        return rational._wrap(obj)
+    return sympy_form(obj)
+
+
+def sympy_form(obj):
+    """Return a ``t_POL`` or ``t_RFRAC`` as a SymPy expression."""
+    if obj.type() == "t_RFRAC":
+        return _polynomial(PARI.numerator(obj)) / _polynomial(
+            PARI.denominator(obj)
+        )
+    return _polynomial(obj)
+
+
 def _polynomial(obj):
     """Convert a ``t_POL`` to a SymPy expression."""
     var = sympy.Symbol(str(PARI.variable(obj)))
@@ -213,10 +252,8 @@ _FROM_PARI = {
     "t_POLMOD": lambda obj: Mod(
         from_pari(PARI.lift(obj)), from_pari(obj.mod())
     ),
-    "t_POL": _polynomial,
-    "t_RFRAC": lambda obj: (
-        _polynomial(PARI.numerator(obj)) / _polynomial(PARI.denominator(obj))
-    ),
+    "t_POL": lambda obj: _rational_function(obj),
+    "t_RFRAC": lambda obj: _rational_function(obj),
     "t_SER": _series,
     "t_QFB": lambda obj: Qfb(int(obj[0]), int(obj[1]), int(obj[2])),
     "t_FFELT": lambda obj: FiniteFieldElement(

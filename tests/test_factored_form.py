@@ -64,3 +64,21 @@ def test_an_irreducible_value_stays_itself():
     f = x**2 + 1
     assert pari_rational.factor(f) is f
     assert str(pari_rational.factor(-2 * x - 3)) == "-2*x - 3"
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_factor_modulo_a_prime_matches_sympy(seed):
+    """``factor(f, modulus=p)`` of an ER2 polynomial runs on PARI (D34)."""
+    rng = random.Random(seed)
+    x = NS["x"]
+    for _ in range(80):
+        p = rng.choice([2, 3, 5, 7, 11, 13])
+        coefficients = [rng.randint(-20, 20) for _ in range(rng.randint(2, 7))]
+        f = sum(c * x**i for i, c in enumerate(coefficients))
+        if not hasattr(f, "_pari"):
+            continue
+        new = NS["factor"](f, modulus=p)
+        old = sympy.factor(sympy.sympify(f), modulus=p)
+        assert er2_str(new) == er2_str(old), (f, p)
+        assert latex(new) == latex(old), (f, p)
+        assert sympy.sympify(new) == old, (f, p)

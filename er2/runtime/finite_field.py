@@ -101,12 +101,18 @@ class FiniteField:
         return list(self._modulus)
 
     def modulus(self) -> Any:
-        """Return the defining polynomial, in the generator's name."""
-        from er2 import _lazy
+        """Return the defining polynomial, in the generator's name.
 
-        sympy = _lazy.sympy()
-        var = sympy.Symbol(self._name)
-        return sympy.Add(*(c * var**i for i, c in enumerate(self._modulus)))
+        An ER2 polynomial (D26), computed and printed without SymPy (D34).
+        """
+        from er2.runtime.rational import symbol
+
+        var = symbol(self._name)
+        result: Any = 0
+        for i, c in enumerate(self._modulus):
+            if c:
+                result = result + c * var**i
+        return result
 
     def gen(self) -> FiniteFieldElement:
         """Return the generator: a root of ``modulus()`` (1 if ``k = 1``)."""

@@ -45,6 +45,16 @@ def run(tmp_path, program):
             "0.60792710185402662866327677925836583343",
         ),
         ("sym x\nprint(series(1/(1 - x), x, 0, 3))", "1 + x + x^2 + O(x^3)"),
+        (
+            "print(GF(8).modulus(), GF(8).gen()^3)\n"
+            "sym x\nprint(factor(x^4 + 1, modulus=3))",
+            "a^3 + a^2 + 1 a^2 + 1\n(x^2 - x - 1)*(x^2 + x - 1)",
+        ),
+        (
+            "sym x\nK = NumberField(x^2 + 5)\n"
+            "print(K, K.class_number(), K.factor(3))",
+            "NumberField(x^2 + 5) 2 [((3, x - 1), 1), ((3, x + 1), 1)]",
+        ),
     ],
 )
 def test_runs_without_sympy(tmp_path, program, output):

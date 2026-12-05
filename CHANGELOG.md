@@ -54,6 +54,16 @@ What is stable already, and what is not:
   An exact zero from arithmetic is the integer `0`, as in SymPy. SymPy's other `Float`
   methods run on the SymPy form.
 
+- A polynomial or rational function over Q that PARI returns (`charpoly`, `minpoly`, the
+  generators of prime ideals, `Mod(x, x^2 + 5)`…) is an ER2 `RationalFunction` (D26), not a
+  SymPy expression (D34 step 4): it prints the same and compares equal to SymPy's.
+  `GF(q).modulus()`, `NumberField(f).polynomial` and `.variable` are ER2 values, and
+  `NumberField` checks its polynomial on PARI. `factor(f, modulus=p)` of an ER2 polynomial
+  runs on PARI, in SymPy's form. `08_finite_field.er2` and `10_number_field.er2` run without
+  SymPy (9 of the 14 example programs).
+- `subs` of an ER2 polynomial with SymPy's symbol of the same name (no assumptions) runs on
+  PARI.
+
 ### Fixed
 
 - Without SymPy, a program that used `pari.log` or `pari.sqrt` was stopped as if it named

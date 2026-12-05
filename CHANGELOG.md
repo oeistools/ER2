@@ -36,6 +36,12 @@ What is stable already, and what is not:
   stays a required dependency until the last step. CI installs the wheel without SymPy and runs
   the examples that already work without it.
 
+### Changed
+
+- `factor` of a rational function runs on PARI (D34 step 2a) and returns a `FactoredForm`: it
+  prints and typesets as before, and computes as its value, so `factor(2*x^2 - 2) + 2` is
+  `2*x^2`. `mvp.er2` and `syntax.er2` now run without SymPy.
+
 ## [0.9.2] — 2026-12-03
 
 ### Added

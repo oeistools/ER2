@@ -37,7 +37,7 @@ TYPE_CHECKING = False
 if TYPE_CHECKING:
     from typing import Any
 
-__all__ = ["RationalFunction", "Symbol", "symbol"]
+__all__ = ["FactoredForm", "RationalFunction", "Symbol", "symbol"]
 
 # PARI types of a result: numbers become ER2 numbers, these two stay
 _NUMBER_TYPES = {"t_INT", "t_FRAC"}
@@ -392,6 +392,111 @@ class Symbol(RationalFunction):
     def __reduce__(self) -> tuple[Any, ...]:
         """Pickle as its name."""
         return (symbol, (self.name,))
+
+
+class FactoredForm(RationalFunction):
+    """What ``factor`` returns for a rational function: ``(x - 1)*(x + 1)``.
+
+    Its value is the rational function itself, in canonical form (D26),
+    so arithmetic, comparison and every function treat it as that
+    value; only its text, its LaTeX and its SymPy form are the factored
+    product, written as SymPy's ``factor`` writes it (D34).  The factors
+    are kept as plain data: ``(coefficient, ((name, k), ...))`` terms of
+    each factor, with its exponent, negative in the denominator.
+    """
+
+    __slots__ = ("_factors", "_unit")
+    _factors: tuple[tuple[tuple[Any, ...], int], ...]
+    _unit: Fraction
+
+    def _node(self) -> Any:
+        """Return the product as a ``sympy_like`` node."""
+        from er2.backends import sympy_like as sl
+
+        factors = []
+        for terms, k in self._factors:
+            items = []
+            for c, monomial in terms:
+                powers = [
+                    sl.Sym(n) if e == 1 else sl.Pow(sl.Sym(n), e)
+                    for n, e in monomial
+                ]
+                items.append(sl.mul(sl.Num(c), *powers))
+            base = items[0] if len(items) == 1 else sl.add(*items)
+            factors.append(base if k == 1 else sl.Pow(base, k))
+        # sympy's _keep_coeff: the unit in front, never distributed
+        if len(factors) == 1 and self._unit == 1:
+            return factors[0]
+        return sl.Mul(self._unit, tuple(factors))
+
+    def _sympy_(self) -> Any:
+        """Return SymPy's factored product, as ``sympy.factor`` gives it."""
+        if self._sympy is None:
+            from er2._sympy_internals import keep_coeff
+
+            sympy = _lazy.sympy()
+            factors = []
+            for terms, k in self._factors:
+                poly = sympy.Add(
+                    *(
+                        sympy.Rational(c.numerator, c.denominator)
+                        * sympy.Mul(
+                            *(sympy.Symbol(n) ** e for n, e in monomial)
+                        )
+                        for c, monomial in terms
+                    )
+                )
+                factors.append(poly**k)
+            unit = sympy.Rational(self._unit.numerator, self._unit.denominator)
+            self._sympy = keep_coeff(unit, sympy.Mul(*factors))
+        return self._sympy
+
+    def __repr__(self) -> str:
+        """Return the factored product, as ER2 prints SymPy's."""
+        from er2.backends import sympy_like
+
+        try:
+            return sympy_like.text(self._node())
+        except sympy_like.Unsupported:
+            from er2.printing import er2_str
+
+            return er2_str(self._sympy_())
+
+    __str__ = __repr__
+
+    def _latex(self, printer: Any) -> str:
+        """Return the LaTeX of the factored product, as SymPy writes it."""
+        if getattr(printer, "options", None) == {}:
+            from er2.backends import sympy_like
+
+            try:
+                tex = sympy_like.latex(self._node())
+            except sympy_like.Unsupported:
+                tex = None
+            if tex is not None:
+                return tex
+        return printer._print(self._sympy_())
+
+
+def factored(
+    value: RationalFunction,
+    unit: Fraction,
+    factors: list[tuple[list[Any], int]],
+) -> Any:
+    """Return ``value`` as a ``FactoredForm``, or ``value`` if not factored.
+
+    ``value`` holds the product; ``factors`` are ``(terms, exponent)``,
+    the terms as ``pari_printing.polynomial_terms`` gives them.  A value
+    with one factor to the first power and unit 1 is returned as it is.
+    """
+    # SymPy distributes a unit of ±1 over a single factor:
+    # -(2*x + 3) is -2*x - 3.
+    if unit in (1, -1) and len(factors) == 1 and factors[0][1] == 1:
+        return value
+    result = _new(FactoredForm, value._pari())
+    result._unit = unit
+    result._factors = tuple((tuple(t), int(k)) for t, k in factors)
+    return result
 
 
 def symbol(name: str) -> Symbol:

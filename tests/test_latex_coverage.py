@@ -36,14 +36,21 @@ def _reciprocal_zeta(p, local):
 f = x**2 + 2 * x + 1
 
 # One instance of every public class in ``er2.runtime``.
+from er2.backends.pari_rational import factor as _factor  # noqa: E402
 from er2.runtime.elementary import ElementaryFunction, from_sympy  # noqa: E402
 from er2.runtime.elliptic import (  # noqa: E402
     EllipticCurve,
     EllipticCurvePoint,
 )
-from er2.runtime.rational import RationalFunction, Symbol, symbol  # noqa: E402
+from er2.runtime.rational import (  # noqa: E402
+    FactoredForm,
+    RationalFunction,
+    Symbol,
+    symbol,
+)
 
 TYPE_SAMPLES = {
+    FactoredForm: _factor(2 * symbol("x") ** 2 - 2),
     RationalFunction: (symbol("x") ** 2 + 1) / symbol("y"),
     Symbol: symbol("x"),
     EllipticCurve: EllipticCurve(-1, 1),
@@ -281,7 +288,12 @@ def assert_real_latex(obj):
     return body
 
 
-DISPLAY_TYPES = {"Symbol", "RationalFunction", "ElementaryFunction"}
+DISPLAY_TYPES = {
+    "Symbol",
+    "RationalFunction",
+    "FactoredForm",
+    "ElementaryFunction",
+}
 
 
 def test_every_runtime_type_has_a_sample():

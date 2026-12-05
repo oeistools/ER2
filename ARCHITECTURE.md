@@ -1207,7 +1207,10 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   0.x release, under **Changed**, once the steps are done; (c) reals are an ER2 `Real` over
   PARI's digits, printed as now; (d) an ER2 `Matrix` for Z, Q and rational functions, SymPy's
   for other entries; (e) `pi`, `E`, `I`, `oo`, `sqrt`, `log` without SymPy raise an error naming
-  the extra.
+  the extra. Step 2, decided the same day: `factor` of a rational function returns a
+  `FactoredForm`, a `RationalFunction` that prints as SymPy's factored form and computes as its
+  value (LANGUAGE.md §6.2 R5); `series` gets a power series type of ER2's own, in a separate
+  step.
 
 ## 6.1 Code style: PEP 8
 

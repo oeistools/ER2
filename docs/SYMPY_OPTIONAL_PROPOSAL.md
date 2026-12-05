@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | **Accepted** 2026-12-05: D34a–D34e as proposed (§4); the steps of §5 follow |
+| Status | **Accepted** 2026-12-05: D34a–D34e as proposed (§4). Done: steps 1 and 2a of §5 |
 | Follows | The idea of 2026-11-27 (a symbolic core of ER2's own on PARI, SymPy an optional engine), after D25–D32 put that core in place |
 | Measurements | ER2 0.9.2 wheel on Python 3.14; PARI 2.17.2, cypari2 2.2.9, SymPy 1.14.0 |
 
@@ -48,7 +48,10 @@ ImportError: limit() needs SymPy: pip install "er2[sympy]"
 To get there, ER2 needs its own form for the four types of §2:
 
 1. **Polynomials from PARI** come back as `RationalFunction` values (D26), which already print
-   and compute without SymPy; `factor` of a polynomial returns a `Factorization` of them.
+   and compute without SymPy. `factor` of a rational function returns a `FactoredForm`: a
+   `RationalFunction` that prints and typesets its factors exactly as SymPy's factored form does
+   today, and computes as its value (step 2a). A power series of a polynomial needs a series
+   type of ER2's own (step 2b): a `RationalFunction` cannot carry the `O(x^n)` term.
 2. **Reals** come back as an ER2 `Real`, a PARI `t_REAL` read into plain Python data (digits,
    exponent, precision), printed as SymPy prints its `Float` today, so output does not change.
 3. **Matrices** over Z, Q and rational functions are an ER2 `Matrix` with plain Python entries,
@@ -72,7 +75,10 @@ To get there, ER2 needs its own form for the four types of §2:
 
 1. A CI job that installs the wheel without SymPy and runs the examples that must work, with
    the list growing step by step; and the error of §3 for every SymPy name.
-2. Polynomials from PARI as `RationalFunction` (fixes 5 of the 13 examples).
+2. Polynomials from PARI. (a) `factor` returns a `FactoredForm` (done: `mvp` and `syntax` now
+   run without SymPy; `tests/test_factored_form.py` compares it with SymPy's factored form on
+   random input). (b) An ER2 power series type, for `series` (`09_power_series`, `series.qmd`).
+   `05_algebra` also calls `solve`, which stays SymPy's.
 3. `Real` (D34c).
 4. `GF(q).modulus()` and `NumberField` without SymPy.
 5. `Matrix` (D34d), the largest step: `tests/` compares it with SymPy's on random input.

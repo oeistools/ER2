@@ -175,8 +175,33 @@ def factor(f: Any) -> Any:
     """Factor over Q, in SymPy's form: ``-(x - y)*(x + y)``.
 
     A quotient is factored above and below.  The rational unit is kept
-    in front, as ``sympy.factor`` writes it.
+    in front, as ``sympy.factor`` writes it.  The result is a
+    ``FactoredForm`` (D34): the value of ``f``, printed factored.
     """
+    from fractions import Fraction
+
+    from er2.backends import pari_printing
+
+    PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
+    if not isinstance(f, rational.RationalFunction) or f._gen is None:
+        return _factor_sympy(f)  # made inside a PARI callback (D26c)
+    numerator, denominator = numerator_denominator(f)
+    unit, factors = Fraction(1), []
+    for piece, sign in ((numerator, 1), (denominator, -1)):
+        matrix = PARI.factor(piece)
+        # a constant polynomial in several variables: a number first
+        u = PARI.simplify(piece / PARI.factorback(matrix))
+        unit *= Fraction(int(u.numerator()), int(u.denominator())) ** sign
+        for p, e in pari_backend._factor_rows(matrix):
+            terms = pari_printing.polynomial_terms(p)
+            if terms is None:
+                return _factor_sympy(f)
+            factors.append((terms, sign * int(e)))
+    return rational.factored(f, unit, factors)
+
+
+def _factor_sympy(f: Any) -> Any:
+    """Return ``factor(f)`` as a SymPy product (the route before D34)."""
     from er2._sympy_internals import keep_coeff as _keep_coeff
 
     sympy = pari_backend.sympy

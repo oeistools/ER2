@@ -54,6 +54,15 @@ faster than SymPy.
 | D35c | `generating_function` | (1) Build the series in PARI and return a `PowerSeries` (it then works without SymPy); exponential ones divide by `n!`. (2) Keep SymPy's construction | (1) |
 | D35d | `apart` (partial fractions) | (1) A new public function `apart(f, x)` on PARI for rational functions over Q (Bézout on the factored denominator), printing as SymPy's `apart`. (2) Not now | (2): a new name is a change to the public API (STABILITY.md); worth it only if programs ask for it |
 
+D35d, measured afterwards (2026-12-05, the maintainer asked): a GP prototype (factor the
+denominator, split it with Bézout, expand each numerator in powers of its factor) gives the right
+value on 30 random rational functions of degree up to 14, in 0.19 ms against `sympy.apart`'s
+36 ms on new inputs (×190). Two costs remain: ER2 has no value for an unevaluated sum of
+fractions (a `RationalFunction` adds them back into one, R5), so `apart` needs a display type
+like `FactoredForm`; and SymPy's text takes the content out of each term
+(`-(71*x + 73)/(5043*(x^2 + 2*x + 3))`), which that type must reproduce. Through a SymPy
+expression built from PARI's terms it costs 6.6 ms (×5).
+
 Every proposed route keeps LANGUAGE.md §7 R2 (same answer): each needs a test comparing it with
 SymPy on random input, as D34 did, and goes into `benchmarks/routes.py` (§7 R7).
 

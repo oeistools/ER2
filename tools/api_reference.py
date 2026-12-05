@@ -72,25 +72,31 @@ def _markdown(text):
     text = text.replace("``", "`")
     # reST literal blocks ("::" then an indented block) become code blocks
     lines, out, in_block = text.splitlines(), [], False
-    for i, line in enumerate(lines):
-        if line.rstrip().endswith("::") and not line.strip().startswith(".."):
-            out.append(
-                line.rstrip()[:-1].rstrip() + ":"
-                if line.strip() != "::"
-                else ""
-            )
-            out.append("")
-            out.append("```python")
+
+    def close():
+        while out and not out[-1].strip():
+            out.pop()  # no blank line before the closing fence
+        out.extend(["```", ""])
+
+    for line in lines:
+        stripped = line.rstrip()
+        if stripped.endswith("::") and not line.strip().startswith(".."):
+            head = stripped[:-2].rstrip()
+            out.extend([head + ":" if head else "", "", "```python"])
             in_block = True
             continue
-        if in_block and line and not line.startswith("    "):
-            out.append("```")
-            in_block = False
-        out.append(line[4:] if in_block and line.startswith("    ") else line)
+        if in_block:
+            if not line.strip() and out[-1] == "```python":
+                continue  # no blank line after the opening fence
+            if line.strip() and not line.startswith("    "):
+                close()
+                in_block = False
+            else:
+                out.append(line[4:])
+                continue
+        out.append(line)
     if in_block:
-        while out and not out[-1].strip():
-            out.pop()
-        out.append("```")
+        close()
     return "\n".join(out).strip()
 
 

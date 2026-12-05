@@ -337,13 +337,12 @@ Engines: PARI, SymPy.
 Return the truncated generating function of a sequence.
 
 `sequence` is anything iterable — a list, or an `OEISSequence`
-from `er2.oeis`, whose terms are taken in order from its offset::
+from `er2.oeis`, whose terms are taken in order from its offset:
 
 ```python
-
 generating_function(oeis.sequence("A000045"), x, 10)
-
 ```
+
 gives `x + x^2 + 2*x^3 + ... + O(x^10)`.  `n` truncates the
 sequence; without it every available term is used.  With
 `exponential=True` the result is the exponential generating

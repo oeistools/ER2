@@ -110,7 +110,7 @@ def _engines(name):
     from er2 import _trace
     from er2.dispatch import TABLE
     from er2.dispatch._predicates import _SympyBackend
-    from er2.dispatch._route import RATIONAL, TRIG
+    from er2.dispatch._route import FLINT, RATIONAL, TRIG
 
     found = set()
     for _, function in TABLE.get(name, []):
@@ -120,6 +120,8 @@ def _engines(name):
             found.add(_trace._backend(function))
     if name in RATIONAL or name in TRIG:
         found.add("PARI")
+    if name in FLINT:
+        found.add("FLINT")
     order = ["PARI", "ER2", "SymPy"]
     return [e for e in order if e in found] + sorted(found - set(order))
 

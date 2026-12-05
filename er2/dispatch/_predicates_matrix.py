@@ -108,6 +108,23 @@ def er2_matrix(args, kwargs):
     return bool(args) and isinstance(args[0], Matrix) and not kwargs
 
 
+def flint_integer_matrix(args, kwargs):
+    """Whether ``args[0]`` is a square ER2 ``Matrix`` over Z, with FLINT.
+
+    python-flint installed (D37b): FLINT's determinant is ×4 faster.
+    """
+    from er2.backends import flint_backend
+
+    return (
+        bool(args)
+        and not kwargs
+        and isinstance(args[0], Matrix)
+        and args[0].is_square
+        and args[0]._kind() == "ZZ"
+        and flint_backend.available()
+    )
+
+
 def square_er2_matrix(args, kwargs):
     """Whether the first argument is a square ER2 ``Matrix``."""
     return er2_matrix(args, kwargs) and args[0].is_square

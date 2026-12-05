@@ -31,7 +31,8 @@ called through the PARI table (`er2/data/pari_functions.csv`).
 | `collect` | `anything`: Accept any arguments | SymPy | `sympy.simplify.radsimp.collect` |
 | `core` | `anything`: Accept any arguments | PARI | `pari.core` |
 | `dedekind_psi` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._numbers.dedekind_psi` |
-| `det` | `square_rational_matrix`: Whether the first argument is a square matrix over Q | PARI | `er2.backends.pari_backend._matrices.det` |
+| `det` | `flint_integer_matrix`: Whether ``args[0]`` is a square ER2 ``Matrix`` over Z, with FLINT | FLINT | `er2.backends.flint_backend.det` |
+|  | `square_rational_matrix`: Whether the first argument is a square matrix over Q | PARI | `er2.backends.pari_backend._matrices.det` |
 |  | `rational_function_matrix`: Whether ``args[0]`` is a square matrix of rational functions over Q | PARI | `er2.backends.pari_rational.det` |
 |  | `matrix`: Whether the first argument is a matrix | SymPy | `er2.backends.sympy_backend.det` |
 | `diff` | `anything`: Accept any arguments | SymPy | `sympy.core.function.diff` |

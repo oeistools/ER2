@@ -1289,7 +1289,10 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   `factor` and `det` with ER2's conversions, and decided on its end-to-end figures; (c)
   `ER2_NO_USER_GP=1` skips the user's `.gp` files. Done the same day: (a) in `pari_backend._table._batch`, one GP
   `vector` per function, read back as text (×6–7 over a loop, `tests/test_batch.py`); (c) in
-  `load_user_gp`.
+  `load_user_gp`. (b) Prototyped the same day (`det` ×4, `factor` over Z ×3–9.5, end to end) and
+  accepted by the maintainer: `er2/backends/flint_backend.py`, the extra `er2[flint]`; `det` of an
+  ER2 matrix over Z is a table route, `factor` of an ER2 polynomial over Z a route for ER2 values
+  tried before `pari_rational` (`_route.FLINT`); `tests/test_flint.py` compares both with PARI.
 
 ## 6.1 Code style: PEP 8
 

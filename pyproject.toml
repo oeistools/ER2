@@ -50,6 +50,8 @@ jupyter = ["ipykernel>=6.29"]
 # Groebner bases, pi, sqrt...  With it installed, dispatch still takes the
 # faster engine for each call (benchmarks/routes.py).
 sympy = ["sympy>=1.14"]
+# FLINT, an optional faster engine for det and factor over Z (D37b).
+flint = ["python-flint>=0.9"]
 # er2.oeis: OEIS lookup, search, checks and b-files (ARCHITECTURE.md §10).
 oeis = ["oeis-tools>=0.2.1"]
 
@@ -66,6 +68,8 @@ Changelog = "https://github.com/oeistools/ER2/blob/main/CHANGELOG.md"
 dev = [
     # The tests compare ER2 with SymPy (the extra er2[sympy]).
     "sympy>=1.14",
+    # ... and the FLINT routes with PARI's (the extra er2[flint]).
+    "python-flint>=0.9",
     "pytest>=8",
     "ruff>=0.6",
     # Notebook tests: run the ER2 kernel and %load_ext er2 (§1.2).

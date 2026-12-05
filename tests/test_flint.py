@@ -1,0 +1,81 @@
+# (c) ER2 2026
+"""The optional FLINT engine gives PARI's answers (D37b).
+
+With python-flint installed, ``det`` of an ER2 matrix over Z and
+``factor`` of an ER2 polynomial over Z go to FLINT; on random input they
+return what PARI's routes return, in the same type and text.  Without
+python-flint, nothing changes.
+"""
+
+import random
+import subprocess
+import sys
+
+import pytest
+
+from er2 import dispatch
+from er2.backends import pari_backend, pari_rational
+from er2.dispatch import _table
+from er2.runtime.matrix import Matrix
+from er2.runtime.rational import FactoredForm, symbol
+
+pytest.importorskip("flint")
+F = dispatch.FUNCTIONS
+x = symbol("x")
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_det_matches_pari(seed):
+    rng = random.Random(seed)
+    n = rng.randint(1, 12)
+    m = Matrix(n, n, lambda i, j: rng.randint(-50, 50))
+    if seed % 4 == 0 and n > 1:
+        for j in range(n):  # a singular one now and then
+            m[0, j] = 3 * m[1, j]
+    ours = F["det"](m)
+    assert type(ours) is int
+    assert ours == pari_backend.det(m)
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_factor_matches_pari(seed):
+    rng = random.Random(1000 + seed)
+    f = 1
+    for _ in range(rng.randint(1, 3)):
+        g = sum(rng.randint(-5, 5) * x**k for k in range(rng.randint(1, 4)))
+        g = g + rng.randint(1, 3) * x ** rng.randint(1, 5)
+        f = f * g ** rng.randint(1, 2)
+    f = f * rng.choice([1, -1, 2, -6])
+    ours = F["factor"](f)
+    theirs = pari_rational.factor(f)
+    assert str(ours) == str(theirs), f
+    assert ours == f
+    assert type(ours) is type(theirs)
+
+
+def test_routes_name_flint():
+    m = Matrix([[2, 1], [1, 3]])
+    assert _table.implementation("det", (m,), {}).__module__ == (
+        "er2.backends.flint_backend"
+    )
+    assert isinstance(F["factor"](2 * x**4 - 2), FactoredForm)
+    # rational coefficients and matrices over Q stay with PARI
+    assert str(F["factor"](x**2 / 4 - 1)) == str(
+        pari_rational.factor(x**2 / 4 - 1)
+    )
+
+
+def test_without_flint_nothing_changes():
+    program = (
+        "import sys; sys.modules['flint'] = None\n"
+        "from er2 import dispatch\n"
+        "from er2.runtime.matrix import Matrix\n"
+        "from er2.runtime.rational import symbol\n"
+        "x = symbol('x'); F = dispatch.FUNCTIONS\n"
+        "print(F['factor'](x**4 - 1), F['det'](Matrix([[2, 1], [1, 3]])))\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", program], capture_output=True, text=True
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "(x - 1)*(x + 1)*(x^2 + 1) 5"

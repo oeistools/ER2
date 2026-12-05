@@ -56,6 +56,8 @@ def _backend(function):
         return "PARI"
     if module.startswith("er2.backends.sympy") or module.startswith("sympy"):
         return "SymPy"
+    if module.startswith("er2.backends.flint") or module.startswith("flint"):
+        return "FLINT"
     return "ER2"
 
 

@@ -61,6 +61,10 @@ TRIG = {
     "series": "series",
     "limit": "limit",
 }
+# ER2 values that the optional FLINT engine computes faster (D37b); its
+# function returns NotImplemented for what it does not take, and the
+# call goes on to ``pari_rational``.
+FLINT = {"factor": "factor"}
 # the routed functions whose options PARI's version handles itself
 _RATIONAL_OPTIONS = {
     "series",
@@ -122,6 +126,18 @@ def _pari_route(name, args, kwargs):
     target = RATIONAL.get(name)
     if target is None:
         return NotImplemented
+    if name in FLINT:  # D37b: FLINT first when installed, else PARI
+        from er2.backends import flint_backend
+
+        if flint_backend.available():
+            function = getattr(flint_backend, FLINT[name])
+            result = (
+                _trace.routed(name, function, args, kwargs)
+                if _trace is not None
+                else function(*args, **kwargs)
+            )
+            if result is not NotImplemented:
+                return result
     from er2.backends import pari_rational
 
     kind = sys.modules[_RATIONAL_MODULE].RationalFunction

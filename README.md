@@ -44,6 +44,7 @@ inside the cypari2 wheel, so there is nothing else to install.
 ```bash
 pip install er2                 # or: uv tool install er2
 pip install "er2[sympy]"        # with SymPy, for simplify, general integrals, pi, log…
+pip install "er2[flint]"        # with FLINT, a faster det and factor over Z
 pip install "er2[jupyter]"      # with the Jupyter kernel
 pip install "er2[oeis]"         # with access to the OEIS
 ```

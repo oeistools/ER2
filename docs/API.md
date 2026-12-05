@@ -60,7 +60,7 @@ Expand products and powers: `(x + 1)^2` gives `x^2 + 2*x + 1`.
 
 ### `factor(obj, *args, **kwargs)`
 
-Engines: PARI, SymPy.
+Engines: PARI, SymPy, FLINT.
 
 Factor an integer, a rational number, or an expression.
 
@@ -263,7 +263,7 @@ Return the characteristic polynomial `det(x*I - matrix)` in `x`.
 
 ### `det(matrix)`
 
-Engines: PARI, SymPy.
+Engines: PARI, SymPy, FLINT.
 
 Return the determinant of a square matrix.
 

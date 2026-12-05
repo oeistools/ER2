@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | **Accepted** 2026-12-05: D37a (1), D37b (2), D37c (1), as proposed (§2) |
+| Status | **Accepted** 2026-12-05: D37a (1), D37b (2), D37c (1), as proposed (§2); after the prototype (§3), D37b (1): the engine `er2[flint]`. **Done** |
 | Follows | The review of 2026-12-05 (idea `mejoras-para-er2`: PERF-005 batch evaluation, PERF-007 python-flint, the security of `.gp` files) |
 | Measurements | Python 3.14.6, cypari2 2.2.4 (PARI 2.17.2), python-flint 0.9.0, x86_64, idle machine |
 
@@ -46,3 +46,25 @@ elsewhere (README).
 | D37a | Batch evaluation | (1) Arithmetic functions accept a `range` and return a list, computed in one GP call: `phi(range(1, 10001))` (an overload of the existing names; LANGUAGE.md §7 R1 "one name, every type"). (2) A new function, `pari.vector(phi, 1, 10000)` or `batch(phi, range)`. (3) Nothing: a loop is fine below ~10^5 calls | (1): no new name, the speed where it matters, and lists are what Python code builds anyway |
 | D37b | python-flint | (1) An optional engine `er2[flint]`: with it installed, dispatch takes FLINT where it is faster (`factor`, `det`, `inverse`, polynomial powers, arithmetic functions), measured end to end in `benchmarks/routes.py`, with the same answers. (2) First a prototype for `factor` and `det` with ER2's conversions, to measure end to end, then decide. (3) Not now | (2): the raw gains are large, but conversion decides; one prototype answers it |
 | D37c | Running without the user's GP files | (1) An environment variable `ER2_NO_USER_GP=1` that skips them. (2) A `config` switch (`er2.config.user_gp = False`). (3) Leave it to `XDG_CONFIG_HOME` | (1): it works for programs, the REPL and the kernel alike, before PARI starts |
+
+## 3. D37b, the prototype (2026-12-05)
+
+`factor` and `det` through python-flint with ER2's own conversions (an ER2 polynomial's PARI
+coefficients to `fmpz_poly` and the factors back to a `FactoredForm`; an ER2 `Matrix` to
+`fmpz_mat`), against ER2 today (PARI), end to end; the printed result was the same in every
+case:
+
+| Case | ER2 (PARI) | ER2 with python-flint | Gain |
+| --- | --- | --- | --- |
+| `det`, 10x10 over Z | 62 µs | 16 µs | ×4.0 |
+| `det`, 20x20 | 318 µs | 73 µs | ×4.4 |
+| `det`, 50x50 | 3.1 ms | 0.76 ms | ×4.2 |
+| `factor`, degree 24 over Z | 1.2 ms | 0.42 ms | ×2.8 |
+| `factor`, degree 60 | 10.3 ms | 1.1 ms | ×9.5 |
+| `factor`, degree 120 | 33.5 ms | 4.8 ms | ×7.0 |
+
+The conversion costs little against FLINT's lead, so an optional engine `er2[flint]` would keep
+most of the raw gain. What it would take: routes in the dispatch table for the operations FLINT
+does faster, each compared with PARI on random input (§7 R2) and timed in `benchmarks/routes.py`
+(§7 R7); a CI job with and without it; and the extra in `pyproject.toml`.
+

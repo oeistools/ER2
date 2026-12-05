@@ -25,6 +25,7 @@ from ._predicates_matrix import (
     _pari_rational,
     er2_matrix,
     finite_field_element,
+    flint_integer_matrix,
     integer_matrix,
     linear_system,
     matrix,
@@ -51,6 +52,19 @@ def _elementary_series(expr, x, x0, n, dir):  # noqa: A002 (SymPy's name)
     if result is not None:
         return result
     return sympy_backend("series").resolve()(expr, x, x0, n, dir)
+
+
+def _flint(name):
+    """Return ``flint_backend.<name>``, imported when first called (D37b)."""
+
+    def call(*args, **kwargs):
+        from er2.backends import flint_backend
+
+        return getattr(flint_backend, name)(*args, **kwargs)
+
+    call.__name__ = call.__qualname__ = name
+    call.__module__ = "er2.backends.flint_backend"
+    return call
 
 
 def _unchanged(value):
@@ -110,6 +124,7 @@ TABLE: dict[str, list[tuple[Callable[..., object], object]]] = {
     # Linear algebra (M5, D12): PARI over Q, SymPy for other entries.  An
     # ER2 Matrix over Q(x, y, ...) goes to PARI too (D34 step 5).
     "det": [
+        (flint_integer_matrix, _flint("det")),
         (square_rational_matrix, pari_backend.det),
         (rational_function_matrix, _pari_rational("det")),
         (matrix, sympy_backend("det")),

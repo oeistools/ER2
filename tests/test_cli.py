@@ -257,8 +257,11 @@ def test_trace_backend(tmp_path):
     assert traced.stdout == er2(program).stdout
     lines = traced.stderr.splitlines()
     assert len(lines) == 2
-    assert all(
-        line.startswith("er2 trace: factor -> PARI (") for line in lines
+    # factor(360) is PARI's; factor(x^4 - 1) FLINT's when python-flint
+    # is installed (D37b), else PARI's
+    assert lines[0].startswith("er2 trace: factor -> PARI (")
+    assert lines[1].startswith(
+        ("er2 trace: factor -> PARI (", "er2 trace: factor -> FLINT (")
     )
     assert all("dispatch" in line and "convert" in line for line in lines)
     assert er2("--trace-backend").returncode == 2

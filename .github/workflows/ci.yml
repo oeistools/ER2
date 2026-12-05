@@ -215,6 +215,15 @@ jobs:
           wheel=$(ls dist/er2-*.whl)
           uv pip install --python "$venv/bin/python" "er2[sympy] @ file://$PWD/$wheel"
           test "$("$venv/bin/er2" "$RUNNER_TEMP/pi.er2")" = "0.6079271018540267"
+      - name: With the extra er2[flint], det and factor run on FLINT
+        run: |
+          venv="$RUNNER_TEMP/clean"
+          wheel=$(ls dist/er2-*.whl)
+          uv pip install --python "$venv/bin/python" "er2[flint] @ file://$PWD/$wheel"
+          printf 'sym x\nprint(factor(x^4 - 1), det(Matrix([[2, 1], [1, 3]])))\n' > "$RUNNER_TEMP/flint.er2"
+          "$venv/bin/er2" --trace-backend "$RUNNER_TEMP/flint.er2" 2> "$RUNNER_TEMP/trace"
+          grep -q "factor -> FLINT" "$RUNNER_TEMP/trace"
+          grep -q "det -> FLINT" "$RUNNER_TEMP/trace"
       - name: A type checker reads the wheel's annotations (py.typed)
         run: |
           venv="$RUNNER_TEMP/clean"

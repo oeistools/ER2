@@ -43,6 +43,9 @@ and `sqrt` as exact quadratic numbers). With SymPy installed, each call takes th
 
 ### Added
 
+- An optional engine, FLINT (D37b): with `pip install "er2[flint]"` (python-flint), `det` of
+  an ER2 matrix over Z (×4) and `factor` of an ER2 polynomial over Z (×3–9.5) run on FLINT,
+  with PARI's answers; without it nothing changes. `er2 --trace-backend` names it.
 - The arithmetic functions of the prelude accept a `range` (D37a): `phi(range(1, 10001))` is
   the list of values, computed in one GP call, ×6–7 faster than a loop; extra arguments too
   (`sigma(range(1, 100), 2)`).

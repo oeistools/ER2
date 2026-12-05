@@ -48,6 +48,10 @@ What is stable already, and what is not:
   `Real` values, so a polynomial with only real roots needs no SymPy;
   complex roots are SymPy's `a + b*I`, as before. A repeated root comes out
   exact, where `sympy.nroots` gives -3.00000000000002 for -3.
+- `limit` of an ER2 rational function at a rational point or at `oo`/`-oo`,
+  and of an ER2 elementary value at 0 (`sin(x)/x`), runs on PARI from the
+  Laurent expansion there (D35b): SymPy's answer and direction rules,
+  about ×100 faster, and a finite limit needs no SymPy.
 - `generating_function` of exact numbers is built in PARI and returns a
   `PowerSeries` (D35c): it prints and typesets as before, needs no SymPy
   and is about ×9 faster. With symbolic terms it is SymPy's, as before.

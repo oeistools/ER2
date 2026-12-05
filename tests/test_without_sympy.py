@@ -61,6 +61,11 @@ def run(tmp_path, program):
             "5 Matrix([[3/5, -1/5], [-1/5, 2/5]]) 2 x^2 - 1",
         ),
         (
+            "sym x\nprint(limit((x^2 - 1)/(x - 1), x, 1), "
+            "limit(sin(x)/x, x, 0), limit((1 - cos(x))/x^2, x, 0))",
+            "2 1 1/2",
+        ),
+        (
             "sym x\nprint(generating_function([0, 1, 1, 2, 3], x))",
             "x + x^2 + 2*x^3 + 3*x^4 + O(x^5)",
         ),

@@ -195,6 +195,19 @@ def cases(small=False):
             lambda f=f: dispatch.nroots(f, n=15),
             lambda f=f: sympy.nroots(_sympy(f), n=15),
         )
+    for k in (2, 5) if big else (2,):
+        f = (x**3 - k**3) / (x**2 - k**2)
+        yield (
+            f"limit (x^3 - {k}^3)/(x^2 - {k}^2) at {k}",
+            lambda f=f, k=k: F["limit"](f, x, k),
+            lambda f=f, k=k: _back(sympy.limit(_sympy(f), X, k)),
+        )
+        g = (k * x**3 + x) / (x**3 - 5)
+        yield (
+            f"limit ({k}x^3 + x)/(x^3 - 5) at oo",
+            lambda g=g: F["limit"](g, x, sympy.oo),
+            lambda g=g: _back(sympy.limit(_sympy(g), X, sympy.oo)),
+        )
     for size in (10, 30, 100) if big else (10,):
         terms = [rng.randint(-99, 99) for _ in range(size)]
         yield (

@@ -195,19 +195,57 @@ def series(
         or (x is not None and _name(x) not in names)
     ):
         return NotImplemented
+    s = _series_gen(f, n, 2 * n + 10)
+    if s is None:
+        return NotImplemented
+    return pari_backend.from_pari(s)
+
+
+def _series_gen(f, n, precision):
+    """Return the real PARI series of ``f`` to ``O(x^n)``, or None."""
     PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
-    (name,) = names
+    (name,) = _symbols(f)
     g, scales = _gen(f)
     xv = pari_backend.variable(name)
-    precision = 2 * n + 10
     for key, d in scales.items():
         trig = elementary._split(key)[0]
         angle = pari_backend._GP_SERIES(_rate(trig, d) * xv, xv, precision)
         g = PARI.subst(g, elementary._var(key), PARI.exp(angle))
     s = pari_backend._GP_SERIES(g, xv, n)
     if PARI.imag(s) != 0:
-        return NotImplemented  # not real: cannot happen for these values
-    return pari_backend.from_pari(PARI.real(s))
+        return None  # not real: cannot happen for these values
+    return PARI.real(s)
+
+
+def limit(
+    f: Any,
+    x: Any,
+    point: Any,
+    dir: str = "+",  # noqa: A002 (SymPy's name)
+) -> Any:
+    """Return the limit at 0 of an elementary value in one variable (D35b).
+
+    From its series in PARI (``pari_rational.limit_of_series``): what
+    SymPy's ``limit`` gives, ``1`` for ``sin(x)/x``.  Another point or
+    more variables go to SymPy.
+    """
+    if not is_elementary(f):
+        return pari_rational.limit(f, x, point, dir)
+    names = _symbols(f)
+    if (
+        not pari_rational.is_symbol(x)
+        or isinstance(point, bool)
+        or not (isinstance(point, int) and point == 0)
+        or len(names) != 1
+        or _name(x) not in names
+        or dir not in ("+", "-", "+-")
+    ):
+        return NotImplemented
+    # n = 1 is the constant term; the extra precision covers a pole
+    s = _series_gen(f, 1, 40)
+    if s is None:
+        return NotImplemented
+    return pari_rational.limit_of_series(s, dir)
 
 
 def subs(f: Any, *args: Any) -> Any:

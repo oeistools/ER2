@@ -47,6 +47,7 @@ RATIONAL = {
     "factor": "factor",
     "nroots": "nroots",
     "generating_function": "generating_function",
+    "limit": "limit",
 }
 # ER2 trigonometric values (D27, step 2): the same, with ``pari_elementary``
 TRIG = {
@@ -56,9 +57,16 @@ TRIG = {
     "diff": "diff",
     "integrate": "integrate",
     "series": "series",
+    "limit": "limit",
 }
 # the routed functions whose options PARI's version handles itself
-_RATIONAL_OPTIONS = {"series", "factor", "nroots", "generating_function"}
+_RATIONAL_OPTIONS = {
+    "series",
+    "factor",
+    "nroots",
+    "generating_function",
+    "limit",
+}
 _RATIONAL_MODULE = "er2.runtime.rational"
 _ELEMENTARY_MODULE = "er2.runtime.elementary"
 
@@ -85,7 +93,11 @@ def _rational_argument(value):
 
     if isinstance(value, (list, tuple)):
         return all(map(_rational_argument, value))
-    return pari_rational.is_rational(value) or pari_rational.is_symbol(value)
+    return (
+        pari_rational.is_rational(value)
+        or pari_rational.is_symbol(value)
+        or pari_rational._infinity(value) != 0  # a limit at oo (D35b)
+    )
 
 
 def _pari_route(name, args, kwargs):

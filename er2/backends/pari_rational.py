@@ -417,6 +417,97 @@ def solve_linear(matrix: Any, rhs: Any) -> Any:
     return pari_backend.from_pari(v)
 
 
+def _infinity(point: Any) -> int:
+    """Return 1 for SymPy's ``oo``, -1 for ``-oo``, 0 for anything else."""
+    from er2 import _lazy
+
+    if not _lazy.is_sympy(point):
+        return 0
+    sympy = _lazy.sympy()
+    if point is sympy.S.Infinity:
+        return 1
+    if point is sympy.S.NegativeInfinity:
+        return -1
+    return 0
+
+
+def limit_of_series(s: Any, dir: str) -> Any:  # noqa: A002 (SymPy's name)
+    """Return the limit at 0 of a PARI Laurent series or rational function.
+
+    From the valuation ``v`` and the leading coefficient ``c``: 0 when
+    ``v > 0``, ``c`` when ``v = 0``, and SymPy's ``oo`` or ``-oo`` when
+    ``v < 0``, as the sign of ``c t^v`` for ``t`` on the side ``dir``
+    gives it (``"+-"`` needs both sides to agree; if they do not, the
+    call goes to SymPy, which raises its own error).  An infinite limit
+    needs SymPy.
+    """
+    from er2 import _lazy
+
+    PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
+    if s == 0:
+        return 0
+    var = PARI.variable(s)
+    v = int(PARI.valuation(s, var))
+    if v > 0:
+        return 0
+    if str(s.type()) == "t_RFRAC":
+        s = pari_backend._GP_SERIES(s, var, v + 1)  # polcoef needs a series
+    c = PARI.polcoef(s, v, var)
+    if str(c.type()) not in ("t_INT", "t_FRAC"):
+        return NotImplemented
+    if v == 0:
+        return pari_backend.from_pari(c)
+    sign = 1 if c > 0 else -1
+    left = sign * (-1) ** (-v)
+    if dir == "+":
+        result = sign
+    elif dir == "-":
+        result = left
+    elif dir == "+-" and sign == left:
+        result = sign
+    else:
+        return NotImplemented
+    try:
+        sympy = _lazy.sympy()
+    except ModuleNotFoundError:
+        raise _lazy.missing("An infinite `limit()`") from None
+    return sympy.oo if result > 0 else -sympy.oo
+
+
+def limit(
+    f: Any,
+    x: Any,
+    point: Any,
+    dir: str = "+",  # noqa: A002 (SymPy's name)
+) -> Any:
+    """Return the limit of a rational function over Q, as SymPy's (D35b).
+
+    At a rational point or at SymPy's ``oo``/``-oo``, from the Laurent
+    expansion of ``f`` there (``limit_of_series``).  Another point, a
+    direction SymPy does not know or more variables go to SymPy.
+    """
+    if not is_symbol(x) or dir not in ("+", "-", "+-"):
+        return NotImplemented
+    if not isinstance(f, rational.RationalFunction):
+        return f if is_rational(f) else NotImplemented
+    variables = _variables(f)
+    xv = _variable(x)
+    if any(str(v) != str(xv) for v in variables):
+        return NotImplemented
+    PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
+    infinity = _infinity(point)
+    a = _exact(point)
+    if infinity:
+        g = PARI.subst(_pari(f), xv, infinity / xv)
+        side = "+"
+    elif a is not None:
+        g = PARI.subst(_pari(f), xv, pari_backend.to_pari(a) + xv)
+        side = dir
+    else:
+        return NotImplemented
+    return limit_of_series(g, side)
+
+
 def _exact(a: Any) -> Fraction | None:
     """Return an exact number (int, Fraction, SymPy Rational), or None."""
     if type(a) is int or isinstance(a, Fraction):

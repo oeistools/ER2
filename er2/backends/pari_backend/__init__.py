@@ -219,6 +219,8 @@ from ._table import (  # noqa: F401
 )
 from ._series import (  # noqa: F401
     euler_product,
+    ELEMENTARY,
+    elementary_series,
     euler_product_series,
     hadamard_product,
     series_laplace,

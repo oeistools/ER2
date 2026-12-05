@@ -195,6 +195,17 @@ def cases(small=False):
             lambda f=f: dispatch.nroots(f, n=15),
             lambda f=f: sympy.nroots(_sympy(f), n=15),
         )
+    for label, e in (
+        ("log(1 + 3x + x^2)", sympy.log(1 + 3 * X + X**2)),
+        ("atan(x + 2x^2)", sympy.atan(X + 2 * X**2)),
+        ("exp(x) log(1 - x)", sympy.exp(X) * sympy.log(1 - X)),
+        ("sin(x)/x", sympy.sin(X) / X),
+    )[: 4 if big else 1]:
+        yield (
+            f"series of {label}, order 12",
+            lambda e=e: F["series"](e, X, 0, 12),
+            lambda e=e: sympy.series(e, X, 0, 12),
+        )
     for k in (2, 5) if big else (2,):
         f = (x**3 - k**3) / (x**2 - k**2)
         yield (

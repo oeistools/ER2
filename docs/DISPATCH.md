@@ -12,7 +12,7 @@ shows it, and `er2 --check-backends` runs the others too and reports
 any disagreement. `pari.<name>` is PARI's function of that name,
 called through the PARI table (`er2/data/pari_functions.csv`).
 
-69 operations; 18 have more than one implementation.
+69 operations; 19 have more than one implementation.
 
 ## The table
 
@@ -104,7 +104,8 @@ called through the PARI table (`er2/data/pari_functions.csv`).
 | `reduce` | `anything`: Accept any arguments | SymPy | `er2.backends.sympy_backend.reduce_polynomial` |
 | `resultant` | `rational_polynomials`: Whether every argument but the last is a polynomial over Q | PARI | `er2.backends.pari_backend._modular.resultant` |
 |  | `anything`: Accept any arguments | SymPy | `er2.backends.sympy_backend.resultant` |
-| `series` | `anything`: Accept any arguments | SymPy | `sympy.series.series.series` |
+| `series` | `elementary_series`: Whether ``series(expr, x, 0, n)`` has an elementary SymPy ``expr`` | ER2 | `er2.dispatch._table._elementary_series` |
+|  | `anything`: Accept any arguments | SymPy | `sympy.series.series.series` |
 | `series_laplace` | `truncated_series`: Whether every argument is a univariate series around 0 | PARI | `er2.backends.pari_backend._series.series_laplace` |
 | `series_reverse` | `truncated_series`: Whether every argument is a univariate series around 0 | PARI | `er2.backends.pari_backend._series.series_reverse` |
 | `sigma` | `anything`: Accept any arguments | PARI | `pari.sigma` |

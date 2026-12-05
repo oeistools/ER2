@@ -1249,7 +1249,11 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   `PowerSeries` (SymPy 30–370 ms, PARI 0.01–0.08 ms, same coefficients); (b) `limit` of rational
   functions over Q at a rational point or ±oo, with SymPy's direction, and of ER2 elementary
   values at 0, on PARI; (c) `generating_function` built in PARI as a `PowerSeries`, so it needs
-  no SymPy; (d) no `apart` for now: a new public name is an API change (STABILITY.md).
+  no SymPy; (d) no `apart` for now: a new public name is an API change (STABILITY.md). Done the same day: `pari_backend.elementary_series` builds the series node by node in
+  PARI (a coefficient that is not rational sends the call back to SymPy), `limit_of_series` reads
+  the limit from the valuation and the leading coefficient, and `generating_function` is PARI's
+  `Ser`; `tests/test_elementary_series.py`, `test_limit.py` and `test_generating_function.py`
+  compare them with SymPy on random input.
 
 ## 6.1 Code style: PEP 8
 

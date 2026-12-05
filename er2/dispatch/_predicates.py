@@ -66,6 +66,30 @@ def extension_univariate(args, kwargs):
     )
 
 
+def elementary_series(args, kwargs):
+    """Whether ``series(expr, x, 0, n)`` has an elementary SymPy ``expr``.
+
+    One symbol, around 0, rightwards, and at least one function, all of
+    them in ``pari_backend.ELEMENTARY`` (D35a): PARI builds that series
+    in a hundredth of a millisecond, where SymPy takes tens.
+    """
+    if kwargs or len(args) != 5 or not _lazy.sympy_loaded():
+        return False
+    expr, x, x0, n, direction = args
+    sympy = sys.modules["sympy"]
+    if not isinstance(expr, sympy.Expr) or x0 != 0 or direction != "+":
+        return False
+    if isinstance(n, bool) or not isinstance(n, int) or n < 1:
+        return False
+    symbols = expr.free_symbols
+    if len(symbols) != 1 or (x is not None and symbols != {x}):
+        return False
+    functions = expr.atoms(sympy.Function)
+    return bool(functions) and all(
+        type(f).__name__ in pari_backend.ELEMENTARY for f in functions
+    )
+
+
 def exact_sequence(args, kwargs):
     """Whether ``args`` is ``(terms, x)``: exact numbers and an ER2 symbol.
 

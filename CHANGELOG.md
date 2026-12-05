@@ -48,13 +48,20 @@ What is stable already, and what is not:
   `Real` values, so a polynomial with only real roots needs no SymPy;
   complex roots are SymPy's `a + b*I`, as before. A repeated root comes out
   exact, where `sympy.nroots` gives -3.00000000000002 for -3.
+- `series` at 0 of an expression built from rational functions and `exp`,
+  `log`, `sqrt`, the trigonometric and hyperbolic functions and their
+  inverses is computed by PARI and returns a `PowerSeries` (D35a): the
+  same terms, text and LaTeX as SymPy's series, in 0.1 ms instead of
+  30–370 ms. When a coefficient would not be rational (`log(x)`,
+  `sqrt(2 + x)`), SymPy answers, as before.
 - `limit` of an ER2 rational function at a rational point or at `oo`/`-oo`,
   and of an ER2 elementary value at 0 (`sin(x)/x`), runs on PARI from the
   Laurent expansion there (D35b): SymPy's answer and direction rules,
-  about ×100 faster, and a finite limit needs no SymPy.
+  0.04 ms against SymPy's 19 ms on a new input (×4 when SymPy's cache
+  already holds the answer), and a finite limit needs no SymPy.
 - `generating_function` of exact numbers is built in PARI and returns a
   `PowerSeries` (D35c): it prints and typesets as before, needs no SymPy
-  and is about ×9 faster. With symbolic terms it is SymPy's, as before.
+  and is ×1.5–2 faster. With symbolic terms it is SymPy's, as before.
 - `isprime` of an integer above 47 with a prime factor up to 47 answers
   False at once (one gcd in C) instead of calling PARI: composites take
   1.8–2.8 µs instead of 4.4 µs. Primes still get PARI's proof.

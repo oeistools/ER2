@@ -9,6 +9,7 @@ from er2.runtime import matrix as matrix_runtime
 from ._predicates import (
     _SympyBackend,
     anything,
+    elementary_series,
     exact_sequence,
     extension_univariate,
     number,
@@ -37,6 +38,19 @@ from ._predicates_matrix import (
     square_er2_matrix,
     square_rational_matrix,
 )
+
+
+def _elementary_series(expr, x, x0, n, dir):  # noqa: A002 (SymPy's name)
+    """PARI's series of an elementary SymPy expression, or SymPy's (D35a).
+
+    PARI answers when every coefficient comes out rational; otherwise
+    (``log(x)``, ``sqrt(2 + x)``) SymPy does, with the same arguments.
+    """
+    (symbol,) = expr.free_symbols if x is None else (x,)
+    result = pari_backend.elementary_series(expr, symbol, n)
+    if result is not None:
+        return result
+    return sympy_backend("series").resolve()(expr, x, x0, n, dir)
 
 
 def _unchanged(value):
@@ -75,7 +89,10 @@ TABLE: dict[str, list[tuple[Callable[..., object], object]]] = {
         (linear_system, sympy_backend("solve_linear")),
         (anything, sympy_backend("solve")),
     ],
-    "series": [(anything, sympy_backend("series"))],
+    "series": [
+        (elementary_series, _elementary_series),
+        (anything, sympy_backend("series")),
+    ],
     # Exact: PARI's ``n!`` for integers, SymPy for symbols (``factorial``
     # in PARI returns a real number).
     "factorial": [

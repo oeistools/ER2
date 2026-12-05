@@ -10,7 +10,9 @@ faster by more than ``--margin`` (default 10 %).  Cases marked
 only tests it (BPSW), a stronger answer the maintainer chose to keep
 (2026-12-05).
 
-    uv run python benchmarks/routes.py [--margin 0.1] [--markdown]
+    uv run python benchmarks/routes.py [--margin 0.1] [--markdown] [--write]
+
+``--write`` rewrites docs/ROUTES.md (``make routes``).
 """
 
 from __future__ import annotations
@@ -21,6 +23,7 @@ import random
 import sys
 import timeit
 import warnings
+from pathlib import Path
 
 import sympy
 
@@ -227,11 +230,70 @@ def cases(small=False):
             )
 
 
+DOC = Path(__file__).resolve().parent.parent / "docs" / "ROUTES.md"
+
+# The text above the table: Markdown, edited there (100 columns).
+INTRO = Path(__file__).resolve().parent / "routes_intro.md"
+
+
+def _format(seconds):
+    """Return a time as ``12.3 µs`` or ``4.56 ms``."""
+    if seconds >= 1:
+        return f"{seconds:.2f} s"
+    if seconds >= 1e-3:
+        return f"{seconds * 1e3:.3g} ms"
+    return f"{seconds * 1e6:.3g} µs"
+
+
+def _section(name):
+    if "(m)" in name:
+        return "Number theory"
+    if " over " in name or name.startswith("kernel"):
+        return "Linear algebra"
+    return "Polynomials and series"
+
+
+def _write(rows, slower, margin):
+    """Write docs/ROUTES.md: the text above and the measured table."""
+    import platform
+    from datetime import date
+    from importlib.metadata import version
+
+    lines = [INTRO.read_text(encoding="utf-8"), "## Results", ""]
+    lines.append(
+        f"{date.today().isoformat()}; Python {platform.python_version()}, "
+        f"SymPy {sympy.__version__}, cypari2 {version('cypari2')}, "
+        f"{platform.machine()}.  {len(rows)} cases; SymPy's route faster by "
+        f"more than {margin:.0%} in **{len(slower)}**.  ×2.00 means the "
+        "route ER2 takes is twice as fast as SymPy's."
+    )
+    section = None
+    for name, a, b, flag in rows:
+        if _section(name) != section:
+            section = _section(name)
+            lines += [
+                "",
+                f"### {section}",
+                "",
+                "| Case | ER2 route | SymPy route | SymPy / ER2 |",
+                "|---|---|---|---|",
+            ]
+        note = " **SymPy faster**" if flag else ""
+        lines.append(
+            f"| {name} | {_format(a)} | {_format(b)} | ×{b / a:.2f}{note} |"
+        )
+    DOC.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"wrote {DOC}")
+
+
 def main(argv=None):
-    """Run the audit and print the table."""
+    """Run the audit and print the table (``--write``: docs/ROUTES.md)."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--margin", type=float, default=0.10)
     parser.add_argument("--markdown", action="store_true")
+    parser.add_argument(
+        "--write", action="store_true", help="rewrite docs/ROUTES.md"
+    )
     args = parser.parse_args(argv)
     slower = []
     rows = []
@@ -259,8 +321,10 @@ def main(argv=None):
         print("|---|---|---|---|")
         for name, a, b, flag in rows:
             note = " **SymPy faster**" if flag else ""
-            times = f"{a * 1e6:.1f} µs | {b * 1e6:.1f} µs"
+            times = f"{_format(a)} | {_format(b)}"
             print(f"| {name} | {times} | ×{b / a:.2f}{note} |")
+    if args.write:
+        _write(rows, slower, args.margin)
     print(
         f"\n{len(slower)} of {len(rows)} cases where SymPy's route is faster"
     )

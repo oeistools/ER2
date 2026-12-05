@@ -15,7 +15,7 @@ FILE ?= examples/demo.qmd
 .DEFAULT_GOAL := help
 .PHONY: coverage typecheck bench-baseline bench-compare bench-record help \
 	install install-global uninstall-global test test-fast lint format \
-	check render preview site site-preview dist bench sync-pari sync-dispatch clean
+	check render preview site site-preview dist bench sync-pari sync-dispatch routes clean
 
 help:  ## List the available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) \
@@ -92,6 +92,9 @@ sync-pari:  ## Regenerate docs/PARI_FUNCTIONS.md from the PARI table
 
 sync-dispatch:  ## Regenerate docs/DISPATCH.md from the dispatch table
 	uv run python tools/dispatch_table.py
+
+routes:  ## Time each route against SymPy's and rewrite docs/ROUTES.md
+	uv run python benchmarks/routes.py --write || true
 
 logo:  ## Regenerate the logo and icon in assets/
 	uv run --with fonttools python tools/make_logo.py

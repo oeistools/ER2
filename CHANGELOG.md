@@ -91,6 +91,8 @@ What is stable already, and what is not:
 
 ### Documentation
 
+- `docs/ROUTES.md` (`make routes`): how ER2 picks the faster engine, how it is measured, the
+  exception for primality proofs, and the timings of 114 routes against SymPy's.
 - ARCHITECTURE (dispatch table, D12), README, OVERVIEW, COMPARISON and the `algebra`, `demo`
   and `series` examples describe the D34 types (`Matrix`, `PowerSeries`, `FactoredForm`).
 - README: **References**, citing PARI/GP and SymPy as their authors ask, with the BibTeX in

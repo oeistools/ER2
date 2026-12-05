@@ -562,7 +562,7 @@ it and the extra.
 
 **R7.** When both engines can compute a call, dispatch SHOULD take the faster one for that input
 (D34, 2026-12-05). The routes and their thresholds are measured, not assumed:
-`benchmarks/routes.py` times the chosen route against SymPy's on the same ER2 values, conversions
+[ROUTES.md](ROUTES.md) (`benchmarks/routes.py`) times the chosen route against SymPy's on the same ER2 values, conversions
 included, and reports any case where SymPy's is faster. One exception is deliberate: `isprime`,
 `factor` and the functions built on them *prove* primality (PARI's APRCL) where SymPy only tests
 it (BPSW), so they keep PARI's route even where SymPy's is faster on large primes

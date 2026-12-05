@@ -70,7 +70,8 @@ flowchart LR
   then `uv run python tools/sync_pari_functions.py` to regenerate `docs/PARI_FUNCTIONS.md`.
 - **A function both backends can compute**: an entry in the table of `er2/dispatch/_table.py`, PARI's
   case first, SymPy's as the fallback, and a test that compares the two on random input; then
-  `make sync-dispatch` to regenerate [DISPATCH.md](DISPATCH.md), the list of who computes what.
+  `make sync-dispatch` to regenerate [DISPATCH.md](DISPATCH.md), the list of who computes what;
+  `make routes` to rewrite [ROUTES.md](ROUTES.md), which times each route against SymPy's.
 - **A new public name**: a golden LaTeX sample in `tests/test_latex_coverage.py` and its name in
   `PRELUDE_NAMES` of `tests/test_stability.py`, which is the public API.
 - **A new type**: plain Python data inside (no PARI object outlives the call that made it; the

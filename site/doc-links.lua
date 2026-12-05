@@ -34,6 +34,7 @@ local repository = {
   ["../CONTRIBUTING.md"] = BLOB .. "CONTRIBUTING.md",
   ["../README.md"] = BLOB .. "README.md",
   ["DISPATCH.md"] = BLOB .. "docs/DISPATCH.md",
+  ["ROUTES.md"] = BLOB .. "docs/ROUTES.md",
   ["../er2/data/pari_functions.csv"] = BLOB .. "er2/data/pari_functions.csv",
 }
 

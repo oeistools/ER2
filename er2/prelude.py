@@ -38,6 +38,7 @@ from er2.runtime.numbers import (
     literal,
 )
 from er2.runtime.qfb import Qfb
+from er2.runtime.quadratic import I, sqrt
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:  # annotations only: ``typing`` costs startup
@@ -51,9 +52,7 @@ FUNCTIONS = tuple(dispatch.FUNCTIONS)
 SYMPY_NAMES = (
     "pi",
     "E",
-    "I",
     "oo",
-    "sqrt",
     "exp",
     "log",
     "sin",
@@ -195,6 +194,8 @@ def namespace(code: types.CodeType | None = None) -> dict[str, Any]:
         "DirichletSeries": DirichletSeries,
         "Mod": Mod,
         "Matrix": Matrix,
+        "I": I,
+        "sqrt": sqrt,
         "Factorization": Factorization,
         "Qfb": Qfb,
         "pari": pari,

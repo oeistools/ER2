@@ -832,5 +832,5 @@ def rational_leaves(other: Any) -> bool:
         isinstance(other, float)
         or _lazy.is_sympy(other)
         or _is_sympy_matrix(other)
-        or type(other).__name__ in ("Real", "PowerSeries")
+        or type(other).__name__ in ("Real", "PowerSeries", "QuadraticNumber")
     )

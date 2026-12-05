@@ -208,16 +208,23 @@ def _rational_entries(obj, count):
     return values
 
 
+def _complex(obj):
+    """Convert a ``t_COMPLEX``: a Gaussian rational (D36b), else SymPy."""
+    re, im = PARI.real(obj), PARI.imag(obj)
+    if all(str(p.type()) in ("t_INT", "t_FRAC") for p in (re, im)):
+        from er2.runtime import quadratic
+
+        return quadratic.make(from_pari(re), from_pari(im), -1)
+    return _sympify(from_pari(re)) + sympy.I * _sympify(from_pari(im))
+
+
 _FROM_PARI = {
     "t_INT": lambda obj: int(int(obj)),
     "t_FRAC": lambda obj: Rational(
         int(PARI.numerator(obj)), int(PARI.denominator(obj))
     ),
     "t_REAL": _real,
-    "t_COMPLEX": lambda obj: (
-        _sympify(from_pari(PARI.real(obj)))
-        + sympy.I * _sympify(from_pari(PARI.imag(obj)))
-    ),
+    "t_COMPLEX": lambda obj: _complex(obj),
     "t_INTMOD": lambda obj: Mod(int(PARI.lift(obj)), int(obj.mod())),
     "t_POLMOD": lambda obj: Mod(
         from_pari(PARI.lift(obj)), from_pari(obj.mod())

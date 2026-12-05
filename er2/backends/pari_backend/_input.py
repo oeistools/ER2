@@ -9,6 +9,7 @@ from er2.runtime.finite_field import FiniteFieldElement
 from er2.runtime.matrix import Matrix
 from er2.runtime.modular import Mod
 from er2.runtime.qfb import Qfb
+from er2.runtime.quadratic import QuadraticNumber
 from er2.runtime.rational import RationalFunction
 from er2.runtime.real import Real
 from er2.runtime.series import PowerSeries
@@ -33,6 +34,11 @@ def to_pari(obj):
         return obj._pari()  # its t_SER (D34 step 2b)
     if isinstance(obj, Matrix):
         return _er2_matrix_to_pari(obj)  # D34 step 5
+    if isinstance(obj, QuadraticNumber):  # D36: a + b*sqrt(d)
+        a, b = to_pari(obj._a), to_pari(obj._b)
+        if obj._d == -1:
+            return a + b * PARI("I")
+        return a + b * PARI.quadgen(4 * obj._d)  # w with w^2 = d
     if isinstance(obj, Real):
         return _GP_REAL(to_pari(obj._fraction()), obj._prec)
     if isinstance(obj, (bool, int)):

@@ -488,8 +488,10 @@ All of them share `er2.preparser` and `er2.prelude`; none of them contains its o
 
 Since M2 the prelude also holds the CAS functions from `er2.dispatch` (`expand`, `factor`,
 `simplify`, `collect`, `cancel`, `diff`, `integrate`, `limit`, `solve`, `series`). It also holds
-a small set of SymPy names, exposed unchanged: `pi, E, I, oo, sqrt, exp, log, sin, cos, tan, Eq`,
-and `Matrix` (M5, D12).  `GF` (M5, D13) creates finite fields; like the other ER2 types it needs
+a small set of SymPy names, exposed unchanged: `pi, E, oo, exp, log, sin, cos, tan, Eq`, and
+`Matrix` (M5, D12). Since D36, `I` and `sqrt` are ER2's own (`er2/runtime/quadratic.py`): exact
+quadratic numbers `a + b*sqrt(d)` over Q, SymPy's `sqrt` for anything else; since D34 step 5,
+`Matrix` is ER2's for entries over Z, Q and Q(x, …).  `GF` (M5, D13) creates finite fields; like the other ER2 types it needs
 no SymPy, which is only loaded by `FiniteField.modulus()`.
 Like every prelude name, they are defaults: an assignment or an import (`from math import *`)
 shadows them, as in Python.
@@ -1269,6 +1271,16 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   a square as an ER2 quadratic number on `t_QUAD`; (d) `pi` and `E` stay SymPy's (a symbolic
   constant type would be a second expression system); (e) `summation` of a polynomial over Q with
   PARI's `sumformal`.
+  Done the same day: (e) was already PARI's for ER2 values (`pari_rational.summation`, D26);
+  (a) is `pari_rational.integrate` (`apart`, `log`/`atan` terms with SymPy's primitive integer
+  arguments, Hermite's reduction for powers of quadratics); (b) and (c) are one type,
+  `QuadraticNumber` (`er2/runtime/quadratic.py`), `a + b*sqrt(d)` on plain Python fractions,
+  `I` being `d = -1`: plain data computed in microseconds needs no PARI (`t_COMPLEX` and
+  `t_QUAD` are its conversions), and its text follows SymPy's term order
+  (`Expr.as_ordered_terms`: for an imaginary number, or a positive rational with a negative
+  root term, the rational term first; otherwise the smaller term first, `sqrt(2)/3 + 1/2`;
+  `_rational_first`, checked on 2 000 random numbers). `tests/test_quadratic.py`,
+  `test_integrate_rational.py` compare them with SymPy.
 
 ## 6.1 Code style: PEP 8
 

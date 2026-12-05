@@ -29,6 +29,13 @@ What is stable already, and what is not:
 
 ### Added
 
+- `I` and `sqrt` are ER2's own (D36b, D36c): `sqrt` of a rational number is
+  exact (`sqrt(8)` is `2*sqrt(2)`, `sqrt(-2)` is `sqrt(2)*I`) and `I` is
+  the Gaussian unit, both `QuadraticNumber` values `a + b*sqrt(d)` that
+  add, multiply, divide, compare and print as SymPy's, ×20–50 faster
+  (`(1 + sqrt(2))^10` in a few microseconds) and without SymPy. Other
+  values (`sqrt(2) + sqrt(3)`, `x + I`, `sqrt(x)`) are SymPy's, as before;
+  a PARI complex number with rational parts comes back as one.
 - `integrate(f, x)` of an ER2 rational function over Q whose denominator
   factors have degree ≤ 2 runs on PARI (D36a): `apart`, then `log` and
   `atan` terms and Hermite's reduction, ×5–15 faster than SymPy end to

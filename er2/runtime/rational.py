@@ -127,8 +127,11 @@ def _operand(other):
 
 def _leaves(other):
     """Whether ``other`` turns a RationalFunction into a SymPy value."""
-    if isinstance(other, float) or type(other).__name__ == "Real":
-        return True  # a float or an ER2 Real (D34 step 3)
+    if isinstance(other, float) or type(other).__name__ in (
+        "Real",
+        "QuadraticNumber",
+    ):
+        return True  # a float, an ER2 Real (D34) or sqrt(2), I (D36)
     return _lazy.sympy_loaded() and isinstance(other, _lazy.sympy().Basic)
 
 

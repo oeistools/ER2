@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | **Accepted** 2026-12-05: D36a (1), D36b (1), D36c (1), D36d (2), D36e (1), as proposed (§3). D36e was already done for ER2 values (`pari_rational.summation`, D26); the measurement used SymPy symbols |
+| Status | **Accepted** 2026-12-05: D36a (1), D36b (1), D36c (1), D36d (2), D36e (1), as proposed (§3). D36e was already done for ER2 values (`pari_rational.summation`, D26); the measurement used SymPy symbols. **Done**: D36a, D36b, D36c (one type, `QuadraticNumber`, on Python fractions) |
 | Follows | D34 (SymPy optional), D35 (series, limit, apart on PARI), and the disadvantages listed in [COMPARISON.md](COMPARISON.md) |
 | Measurements | Python 3.14.6, SymPy 1.14.0, cypari2 2.2.4 (PARI 2.17.2), x86_64, idle machine; SymPy timed with a new input on every call |
 

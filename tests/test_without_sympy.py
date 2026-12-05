@@ -66,6 +66,10 @@ def run(tmp_path, program):
             "2 1 1/2",
         ),
         (
+            "print((1 + I)^10, sqrt(8), 1/(1 + sqrt(2)), abs(3 + 4*I))",
+            "32*I 2*sqrt(2) -1 + sqrt(2) 5",
+        ),
+        (
             "sym x\nprint(integrate(1/x^2 + 3*x^2, x))",
             "(x^4 - 1)/x",
         ),
@@ -93,7 +97,7 @@ def test_runs_without_sympy(tmp_path, program, output):
     ("program", "named"),
     [
         ("print(float(6/pi^2))", "`pi` needs SymPy"),
-        ("print(I, sqrt(2))", "`I`, `sqrt` need SymPy"),
+        ("print(pi, oo)", "`oo`, `pi` need SymPy"),
         (
             "sym x\nprint(nroots(x^2 + 1))",
             "`nroots()` of a polynomial with complex roots needs SymPy",

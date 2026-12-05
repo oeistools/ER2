@@ -43,14 +43,14 @@ inside the cypari2 wheel, so there is nothing else to install.
 
 ```bash
 pip install er2                 # or: uv tool install er2
-pip install "er2[sympy]"        # with SymPy, for limit, integrate, simplify, pi, sqrt…
+pip install "er2[sympy]"        # with SymPy, for simplify, general integrals, pi, log…
 pip install "er2[jupyter]"      # with the Jupyter kernel
 pip install "er2[oeis]"         # with access to the OEIS
 ```
 
 `pip install er2` brings PARI only (through cypari2): number theory, exact arithmetic,
-polynomials, rational functions, power series, matrices and `sin`/`exp`… of linear arguments all
-work without SymPy. What only SymPy does (`limit`, `simplify`, Gröbner bases, `pi`, `sqrt`…) needs
+polynomials, rational functions, power series, matrices, exact `sqrt` and `I`, and `sin`/`exp`…
+of linear arguments all work without SymPy. What only SymPy does (`simplify`, Gröbner bases, `pi`, `log`, general limits…) needs
 the `er2[sympy]` extra, and says so if it is missing. With SymPy installed, ER2 still takes the
 faster engine for each call.
 

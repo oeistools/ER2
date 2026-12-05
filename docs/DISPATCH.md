@@ -12,12 +12,13 @@ shows it, and `er2 --check-backends` runs the others too and reports
 any disagreement. `pari.<name>` is PARI's function of that name,
 called through the PARI table (`er2/data/pari_functions.csv`).
 
-69 operations; 19 have more than one implementation.
+70 operations; 19 have more than one implementation.
 
 ## The table
 
 | Operation | Accepts | Backend | Implementation |
 |-----------|---------|---------|----------------|
+| `apart` | `anything`: Accept any arguments | SymPy | `sympy.polys.partfrac.apart` |
 | `bigomega` | `anything`: Accept any arguments | PARI | `pari.bigomega` |
 | `binomial` | `anything`: Accept any arguments | PARI | `pari.binomial` |
 | `cancel` | `anything`: Accept any arguments | SymPy | `sympy.polys.polytools.cancel` |
@@ -132,6 +133,7 @@ the values in SymPy form.
 
 | Operation | RationalFunction | ElementaryFunction |
 |-----------|------------------|--------------------|
+| `apart` | `er2.backends.pari_rational.apart` |  |
 | `cancel` | `er2.backends.pari_rational.unchanged` | `er2.backends.pari_elementary.unchanged` |
 | `collect` | `er2.backends.pari_rational.collect` |  |
 | `diff` | `er2.backends.pari_rational.diff` | `er2.backends.pari_elementary.diff` |

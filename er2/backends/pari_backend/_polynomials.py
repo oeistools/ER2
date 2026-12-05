@@ -5,7 +5,7 @@ from er2 import _sympy_internals
 
 from ._input import to_pari, variable
 from ._numbers import _factor_rows
-from ._start import PARI, PariError, register, sympy
+from ._start import PARI, PariError, _gp, register, sympy
 
 register(globals())  # PARI and the GP functions, once PARI starts
 
@@ -203,3 +203,22 @@ def factor_polynomial(expr):
 # Last: these modules import this one, and the names are
 # used only when called.
 from ._output import from_pari, sympy_form  # noqa: E402
+
+# Partial fractions over Q in one GP call (D35d): with the denominator d
+# made primitive (positive leading coefficient), for each irreducible
+# factor g^e of d, the numerator a of g^e is r/h mod g^e, and a in powers
+# of g gives the terms a_j/g^(e - j).  [polynomial part, [[a_j, g, k]..]].
+_GP_APART = _gp(
+    "_GP_APART",
+    "(f) -> my(n = numerator(f), d = denominator(f), c, q, r, F,"
+    " out = List());"
+    " c = content(d) * sign(pollead(d)); d = d / c; n = n / c;"
+    " q = n \\ d; r = n % d; if(r == 0, return([q, []]));"
+    " F = factor(d);"
+    " for(i = 1, #F~, my(g = F[i, 1], e = F[i, 2], ge, h, a);"
+    "  ge = g^e; h = d / ge; a = lift(Mod(r, ge) / Mod(h, ge));"
+    "  r = (r - a * h) / ge; d = h;"
+    "  for(j = 0, e - 1, my(cj = a % g); a = a \\ g;"
+    "   if(cj, listput(out, [cj, g, e - j]))));"
+    " [q, Vec(out)]",
+)

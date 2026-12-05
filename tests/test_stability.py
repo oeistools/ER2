@@ -81,6 +81,7 @@ PRELUDE_NAMES = frozenset(
         "latex",
         "lcm",
         "limit",
+        "apart",
         "interpolate",
         "summation",
         "nroots",

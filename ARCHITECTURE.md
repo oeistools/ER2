@@ -1254,6 +1254,11 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   the limit from the valuation and the leading coefficient, and `generating_function` is PARI's
   `Ser`; `tests/test_elementary_series.py`, `test_limit.py` and `test_generating_function.py`
   compare them with SymPy on random input.
+  D35d revised the same day by the maintainer, once measured (×190): `apart(f, x)` is public,
+  computed in one GP call (`_GP_APART`: the denominator made primitive, factored, split with
+  Bézout, each numerator expanded in powers of its factor), and returns `PartialFractions`, a
+  `RationalFunction` that prints as SymPy's `apart` (content outside each term, primitive
+  factors), like `FactoredForm` for `factor`. `tests/test_apart.py` compares it with SymPy.
 
 ## 6.1 Code style: PEP 8
 

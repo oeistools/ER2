@@ -71,6 +71,7 @@ from ._route import (  # noqa: F401
 from ._algebra import (  # noqa: F401
     _modulus,
     _polynomial_variable,
+    apart,
     cancel,
     collect,
     diff,
@@ -145,6 +146,7 @@ FUNCTIONS = {
         diff,
         integrate,
         limit,
+        apart,
         interpolate,
         summation,
         nroots,

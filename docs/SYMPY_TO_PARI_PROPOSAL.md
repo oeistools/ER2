@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | **Accepted** 2026-12-05: D35a (1), D35b (2), D35c (1), D35d (2), as proposed (§4). **Done**: steps 1–4 of §5 |
+| Status | **Accepted** 2026-12-05: D35a (1), D35b (2), D35c (1), D35d (2), as proposed (§4); **D35d revised** the same day to (1) after measuring it (×190). **Done**: steps 1–4 of §5 and `apart` |
 | Follows | D34 (SymPy optional): the list of candidates in its TODO entry, and LANGUAGE.md §7 R7 (the faster engine) |
 | Measurements | Python 3.14.6, SymPy 1.14.0, cypari2 2.2.4 (PARI 2.17.2), x86_64, idle machine |
 

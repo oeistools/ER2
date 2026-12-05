@@ -37,7 +37,13 @@ TYPE_CHECKING = False
 if TYPE_CHECKING:
     from typing import Any
 
-__all__ = ["FactoredForm", "RationalFunction", "Symbol", "symbol"]
+__all__ = [
+    "FactoredForm",
+    "PartialFractions",
+    "RationalFunction",
+    "Symbol",
+    "symbol",
+]
 
 # PARI types of a result: numbers become ER2 numbers, these two stay
 _NUMBER_TYPES = {"t_INT", "t_FRAC"}
@@ -487,6 +493,129 @@ class FactoredForm(RationalFunction):
             if tex is not None:
                 return tex
         return printer._print(self._sympy_())
+
+
+class PartialFractions(RationalFunction):
+    """What ``apart`` returns: ``1/(3*(x - 1)) - 2/(3*(2*x + 1))``.
+
+    As ``FactoredForm``, its value is the rational function itself (D26)
+    and only its text, LaTeX and SymPy form are the partial fractions,
+    written as SymPy's ``apart`` writes them (D35d).  The parts are plain
+    data: the polynomial part's terms, and ``(coefficient, numerator
+    terms, factor terms, k)`` for each fraction ``c*P/g^k``.
+    """
+
+    __slots__ = ("_fractions", "_polynomial")
+    _polynomial: tuple[Any, ...]
+    _fractions: tuple[tuple[Any, ...], ...]
+
+    @staticmethod
+    def _poly_node(terms):
+        from er2.backends import sympy_like as sl
+
+        items = []
+        for c, monomial in terms:
+            powers = [
+                sl.Sym(n) if e == 1 else sl.Pow(sl.Sym(n), e)
+                for n, e in monomial
+            ]
+            items.append(sl.mul(sl.Num(c), *powers))
+        return items[0] if len(items) == 1 else sl.add(*items)
+
+    def _node(self) -> Any:
+        """Return the sum of the parts as a ``sympy_like`` node."""
+        from er2.backends import sympy_like as sl
+
+        items = []
+        if self._polynomial:
+            items.append(self._poly_node(self._polynomial))
+        for c, numerator, factor, k in self._fractions:
+            g = self._poly_node(factor)
+            items.append(
+                sl.mul(sl.Num(c), self._poly_node(numerator), sl.Pow(g, -k))
+            )
+        return items[0] if len(items) == 1 else sl.add(*items)
+
+    @staticmethod
+    def _sympy_poly(terms):
+        sympy = _lazy.sympy()
+        return sympy.Add(
+            *(
+                sympy.Rational(c.numerator, c.denominator)
+                * sympy.Mul(*(sympy.Symbol(n) ** e for n, e in monomial))
+                for c, monomial in terms
+            )
+        )
+
+    def _sympy_(self) -> Any:
+        """Return SymPy's partial fractions, as ``sympy.apart`` gives them."""
+        if self._sympy is None:
+            sympy = _lazy.sympy()
+            items = [self._sympy_poly(self._polynomial)]
+            for c, numerator, factor, k in self._fractions:
+                # one Mul: c*P alone would distribute c over P's terms
+                items.append(
+                    sympy.Mul(
+                        sympy.Rational(c.numerator, c.denominator),
+                        self._sympy_poly(numerator),
+                        self._sympy_poly(factor) ** -k,
+                    )
+                )
+            self._sympy = sympy.Add(*items)
+        return self._sympy
+
+    def __repr__(self) -> str:
+        """Return the partial fractions, as ER2 prints SymPy's."""
+        from er2.backends import sympy_like
+
+        try:
+            return sympy_like.text(self._node())
+        except sympy_like.Unsupported:
+            from er2.printing import er2_str
+
+            return er2_str(self._sympy_())
+
+    __str__ = __repr__
+
+    def _latex(self, printer: Any) -> str:
+        """Return the LaTeX of the partial fractions, as SymPy writes it."""
+        if getattr(printer, "options", None) == {}:
+            from er2.backends import sympy_like
+
+            try:
+                tex = sympy_like.latex(self._node())
+            except sympy_like.Unsupported:
+                tex = None
+            if tex is not None:
+                return tex
+        return printer._print(self._sympy_())
+
+
+def partial_fractions(
+    value: RationalFunction,
+    polynomial: list[Any],
+    fractions: list[tuple[Any, ...]],
+) -> Any:
+    """Return ``value`` as ``PartialFractions`` (D35d), or ``value`` itself.
+
+    ``value`` holds the rational function; ``polynomial`` is the terms
+    of its polynomial part and ``fractions`` the ``(c, numerator, factor,
+    k)`` parts, terms as ``pari_printing.polynomial_terms`` gives them.
+    A single fraction ``1/g^k`` or a polynomial is returned as it is.
+    """
+    if not fractions or (
+        not polynomial
+        and len(fractions) == 1
+        and fractions[0][0] == 1
+        and len(fractions[0][1]) == 1
+    ):
+        return value
+    result = _new(PartialFractions, value._pari())
+    result._polynomial = tuple(polynomial)
+    result._fractions = tuple(
+        (c, tuple(n), tuple(g), int(k)) for c, n, g, k in fractions
+    )
+    return result
 
 
 def factored(

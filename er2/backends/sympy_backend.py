@@ -15,6 +15,7 @@ from er2.runtime import matrix as er2_matrix
 from er2.runtime.numbers import Rational
 
 __all__ = [
+    "apart",
     "cancel",
     "charpoly",
     "collect",
@@ -104,6 +105,7 @@ cancel = _boundary(sympy.cancel)
 diff = _boundary(sympy.diff)
 integrate = _boundary(sympy.integrate)
 limit = _boundary(sympy.limit)
+apart = _boundary(sympy.apart)
 interpolate = _boundary(sympy.interpolate)
 summation = _boundary(sympy.summation)
 nroots = _boundary(sympy.nroots)

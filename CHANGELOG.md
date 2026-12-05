@@ -29,6 +29,11 @@ What is stable already, and what is not:
 
 ### Added
 
+- `apart(f, x)`, the partial fraction decomposition (D35d). For a rational
+  function over Q in one variable it is computed by PARI (factor the
+  denominator, split it with Bézout) and returns `PartialFractions`: the
+  function itself for arithmetic, printed and typeset as SymPy's `apart`,
+  ×190 faster and without SymPy. Other input goes to SymPy's `apart`.
 - D34, SymPy as an optional engine (`docs/SYMPY_OPTIONAL_PROPOSAL.md`), step 1. Without SymPy
   installed, what needs it now says so and how to install it: `` `pi` needs SymPy, which is not
   installed: pip install "er2[sympy]" `` (naming the prelude names the program uses, or the

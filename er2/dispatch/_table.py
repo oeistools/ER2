@@ -76,6 +76,7 @@ TABLE: dict[str, list[tuple[Callable[..., object], object]]] = {
     "cancel": [(anything, sympy_backend("cancel"))],
     "diff": [(anything, sympy_backend("diff"))],
     "integrate": [(anything, sympy_backend("integrate"))],
+    "apart": [(anything, sympy_backend("apart"))],
     "limit": [(anything, sympy_backend("limit"))],
     "interpolate": [(anything, sympy_backend("interpolate"))],
     "summation": [(anything, sympy_backend("summation"))],

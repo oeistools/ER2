@@ -187,6 +187,7 @@ series(tan(x), x, 0, 6)          # x + x^3/3 + 2*x^5/15 + O(x^6)
 interpolate([1, 4, 9], x)        # x^2
 summation(x^3, (x, 1, n))        # n^4/4 + n^3/2 + n^2/4
 nroots(x^2 - 2, n=5)             # [-1.4142, 1.4142]
+apart(1/((x - 1)*(2*x + 1)), x)  # -2/(3*(2*x + 1)) + 1/(3*(x - 1))
 factor(x^4 - 10*x^2 + 1, extension=sqrt(2))
                                  # (x^2 - 2*sqrt(2)*x - 1)*(x^2 + 2*sqrt(2)*x - 1)
 

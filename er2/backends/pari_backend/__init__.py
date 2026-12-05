@@ -134,6 +134,7 @@ from ._numbers import (  # noqa: F401
     unitary_sigma,
 )
 from ._polynomials import (  # noqa: F401
+    _GP_APART,
     _series_tree,
     _sympy_rational,
     _univariate_poly,

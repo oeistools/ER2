@@ -206,6 +206,18 @@ def cases(small=False):
             lambda e=e: F["series"](e, X, 0, 12),
             lambda e=e: sympy.series(e, X, 0, 12),
         )
+    for label, f in (
+        ("1/((x - 1)(2x + 1))", 1 / ((x - 1) * (2 * x + 1))),
+        (
+            "(x + 3)/((x^2 + 2x + 3)(x^3 - 3x^2 - 3)^2)",
+            (x + 3) / ((x**2 + 2 * x + 3) * (x**3 - 3 * x**2 - 3) ** 2),
+        ),
+    )[: 2 if big else 1]:
+        yield (
+            f"apart {label}",
+            lambda f=f: F["apart"](f, x),
+            lambda f=f: sympy.apart(_sympy(f), X),
+        )
     for k in (2, 5) if big else (2,):
         f = (x**3 - k**3) / (x**2 - k**2)
         yield (

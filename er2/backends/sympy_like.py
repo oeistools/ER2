@@ -482,8 +482,11 @@ def _latex(node):
             return f"e^{{{_latex(node.arg)}}}"
         return rf"\{node.name}{{\left({_latex(node.arg)} \right)}}"
     if isinstance(node, Pow):
-        if not isinstance(node.base, Sym):
-            raise Unsupported("power of a function or a sum")
+        if isinstance(node.base, Add) and node.exp > 0:
+            # a power of a sum: (x + 1)^2 (apart's and factor's factors)
+            return rf"\left({_latex(node.base)}\right)^{{{node.exp}}}"
+        if not isinstance(node.base, (Sym, Add)):
+            raise Unsupported("power of a function or a product")
         if node.exp < 0:
             return rf"\frac{{1}}{{{_latex(_power(node.base, -node.exp))}}}"
         return f"{_latex(node.base)}^{{{node.exp}}}"

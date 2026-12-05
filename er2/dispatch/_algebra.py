@@ -126,6 +126,19 @@ def limit(expr, var, point, dir="+"):  # noqa: A002 (SymPy's name)
     return _call("limit", expr, var, point, dir=dir)
 
 
+def apart(expr, x=None):
+    """Return the partial fraction decomposition of a rational function.
+
+    ``apart(1/((x - 1)*(2*x + 1)), x)`` is ``-2/(3*(2*x + 1)) + 1/(3*(x -
+    1))``, as SymPy's ``apart`` writes it.  Over Q in one variable it is
+    computed by PARI and is still the rational function for arithmetic
+    (D35d); other input goes to SymPy.
+    """
+    if x is None:
+        return _call("apart", expr)
+    return _call("apart", expr, x)
+
+
 def solve(expr, *symbols, **kwargs):
     """Solve ``expr = 0`` (or an ``Eq``, or a list of them).
 

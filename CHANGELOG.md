@@ -43,6 +43,7 @@ and `sqrt` as exact quadratic numbers). With SymPy installed, each call takes th
 
 ### Added
 
+- `ER2_NO_USER_GP=1` in the environment runs without the user's `.gp` files (D37c).
 - `I` and `sqrt` are ER2's own (D36b, D36c); a `QuadraticNumber` hashes as its SymPy form,
   importing SymPy when it is installed, so its hash never changes once SymPy loads: `sqrt` of a rational number is
   exact (`sqrt(8)` is `2*sqrt(2)`, `sqrt(-2)` is `sqrt(2)*I`) and `I` is

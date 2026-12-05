@@ -150,8 +150,11 @@ def load_user_gp():
 
     Files are read in name order, directory by directory.  A file that
     PARI cannot read gives a warning naming it, and the others are still
-    read.  Returns ``USER_FUNCTIONS``.
+    read.  ``ER2_NO_USER_GP=1`` in the environment skips them all (D37c).
+    Returns ``USER_FUNCTIONS``.
     """
+    if os.environ.get("ER2_NO_USER_GP", "") not in ("", "0"):
+        return USER_FUNCTIONS  # D37c: run without the user's files
     for directory in user_gp_directories():
         for path in sorted(glob.glob(os.path.join(directory, "*.gp"))):
             try:

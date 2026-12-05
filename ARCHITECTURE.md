@@ -883,7 +883,7 @@ This exercises all four pieces: preparser, printing, dispatch, and both backends
 
 ## 6. Design decisions
 
-Every design decision, D1–D36, with the date it was resolved and by whom; all are resolved. A
+Every design decision, D1–D37, with the date it was resolved and by whom; all are resolved. A
 new one is proposed to the maintainer and recorded here before it is implemented.
 
 - **D1 — `^` as power. ✅ Resolved (2026-09-18, Sage model, §1.1).** In `.er2` sources `^` means
@@ -1281,6 +1281,13 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   root term, the rational term first; otherwise the smaller term first, `sqrt(2)/3 + 1/2`;
   `_rational_first`, checked on 2 000 random numbers). `tests/test_quadratic.py`,
   `test_integrate_rational.py` compare them with SymPy.
+
+- **D37 — Batch evaluation, python-flint, the user's GP files. ✅ Resolved 2026-12-05 (the
+  proposal as written).** `docs/BATCH_FLINT_PROPOSAL.md` measured them. The maintainer accepted:
+  (a) arithmetic functions accept a `range` and return a list computed in one GP call (×8–9 over
+  a loop), with no new name; (b) python-flint (×1.4–18 over PARI, raw) is prototyped first for
+  `factor` and `det` with ER2's conversions, and decided on its end-to-end figures; (c)
+  `ER2_NO_USER_GP=1` skips the user's `.gp` files.
 
 ## 6.1 Code style: PEP 8
 

@@ -126,7 +126,7 @@ The documentation site is at **<https://oeistools.github.io/ER2/>**, built by Qu
 | **Use ER2** | This README, the [examples](#examples), and [docs/PARI_FUNCTIONS.md](https://github.com/oeistools/ER2/blob/main/docs/PARI_FUNCTIONS.md) (every PARI function and its ER2 name) |
 | **Decide whether ER2 fits** | [docs/COMPARISON.md](https://github.com/oeistools/ER2/blob/main/docs/COMPARISON.md): what ER2 gives over Python, SymPy, SageMath and PARI/GP, the measured costs, and where it stops |
 | **Know exactly what the language is** | [docs/LANGUAGE.md](https://github.com/oeistools/ER2/blob/main/docs/LANGUAGE.md): the normative specification — the differences from Python, precedence, the number model, and what is stable before 1.0 |
-| **Understand the design** | [ARCHITECTURE.md](https://github.com/oeistools/ER2/blob/main/ARCHITECTURE.md): the compatibility contract, the components, and the design decisions D1–D36 |
+| **Understand the design** | [ARCHITECTURE.md](https://github.com/oeistools/ER2/blob/main/ARCHITECTURE.md): the compatibility contract, the components, and the design decisions D1–D37 |
 | **Follow the project** | [PLAN.md](https://github.com/oeistools/ER2/blob/main/PLAN.md) (milestones and acceptance criteria), [CHANGELOG.md](https://github.com/oeistools/ER2/blob/main/CHANGELOG.md) (releases and versioning policy), [docs/BENCHMARKS.md](https://github.com/oeistools/ER2/blob/main/docs/BENCHMARKS.md) |
 | **Contribute** | [docs/OVERVIEW.md](https://github.com/oeistools/ER2/blob/main/docs/OVERVIEW.md) (the pipeline and the modules in two pages), then [CONTRIBUTING.md](https://github.com/oeistools/ER2/blob/main/CONTRIBUTING.md): setup, tests, rules for each part of the code, good first contributions |
 
@@ -316,10 +316,9 @@ integration comes only after the syntax is stable.
 `~/.config/er2/gp/`) and in each directory of `ER2_GP_PATH` (separated like `PATH`), in name
 order, the first time a program uses PARI, in every program, the REPL and every notebook. Each
 file runs as GP code with your permissions, so keep there only files you wrote or trust, and do
-not add a directory others can write to `ER2_GP_PATH`. There is no switch to turn the loading off:
-to run without your files, point `XDG_CONFIG_HOME` to a directory without `er2/gp` (for example
-`XDG_CONFIG_HOME=$(mktemp -d) er2 program.er2`) and leave `ER2_GP_PATH` unset. A file PARI cannot
-read gives a warning naming it, and the others are still read.
+not add a directory others can write to `ER2_GP_PATH`. To run without them, set `ER2_NO_USER_GP=1`
+(`ER2_NO_USER_GP=1 er2 program.er2`, or in the environment of a notebook server). A file PARI
+cannot read gives a warning naming it, and the others are still read.
 
 ## Development
 

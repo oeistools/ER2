@@ -138,6 +138,17 @@ def test_user_functions_are_pari_names(user_gp):
     assert pari.A065958(6) == dispatch.dedekind_psi(6, 2)
 
 
+def test_er2_no_user_gp_skips_the_files(user_gp, monkeypatch):
+    """D37c: ``ER2_NO_USER_GP=1`` runs without the user's GP files."""
+    _, extra = user_gp
+    (extra / "skipped.gp").write_text("skippedfn(n) = n + 1;\n")
+    monkeypatch.setenv("ER2_NO_USER_GP", "1")
+    pari_backend.start()
+    assert "skippedfn" not in pari_backend.load_user_gp()
+    monkeypatch.setenv("ER2_NO_USER_GP", "0")  # 0 or empty: read them
+    assert "skippedfn" in pari_backend.load_user_gp()
+
+
 def test_a_broken_file_warns_and_the_rest_load(user_gp):
     _, extra = user_gp
     (extra / "a_broken.gp").write_text("broken(n = ;\n")

@@ -1,0 +1,48 @@
+# Proposal: batch evaluation, python-flint, and the user's GP files (D37)
+
+| | |
+| --- | --- |
+| Status | **Accepted** 2026-12-05: D37a (1), D37b (2), D37c (1), as proposed (§2) |
+| Follows | The review of 2026-12-05 (idea `mejoras-para-er2`: PERF-005 batch evaluation, PERF-007 python-flint, the security of `.gp` files) |
+| Measurements | Python 3.14.6, cypari2 2.2.4 (PARI 2.17.2), python-flint 0.9.0, x86_64, idle machine |
+
+## 1. Measurements
+
+**Batch evaluation.** An arithmetic function over `1..10^4`: one call per number crosses
+Python and PARI ten thousand times; one GP call (`vector(n, k, f(k))`) crosses once.
+
+| Function | ER2, a loop | cypari2, a loop | one GP call | Gain over ER2 |
+| --- | --- | --- | --- | --- |
+| `phi` | 31.9 ms | 7.5 ms | 3.6 ms | ×9 |
+| `sigma` | 32.5 ms | 7.7 ms | 4.2 ms | ×8 |
+| `isprime` | 15.5 ms | 5.9 ms | 1.9 ms | ×8 |
+| `mu` | 25.2 ms | 6.4 ms | 3.2 ms | ×8 |
+
+**python-flint** (FLINT, the C library SageMath also uses) against PARI, raw (no ER2
+conversion):
+
+| Operation | PARI | python-flint | |
+| --- | --- | --- | --- |
+| `factor` of a semiprime near 10^18 | 463 µs | 269 µs | ×1.7 |
+| `factor` of a polynomial of degree 60 over Z | 5.3 ms | 1.2 ms | ×4.5 |
+| `det`, 10x10 / 20x20 / 50x50 over Z | 18.5 / 153 / 2 432 µs | 5.1 / 31 / 457 µs | ×3.6–5.3 |
+| `isprime(2^127 - 1)`, proven | 263 µs | 190 µs | ×1.4 |
+| `phi(123456789)` | 5.8 µs | 0.9 µs | ×6.4 |
+| `(1 + x)^1000` | 1.7 ms | 0.095 ms | ×18 |
+
+FLINT covers integers, rationals, polynomials and matrices over them, finite fields and
+`arb` ball arithmetic; PARI keeps what FLINT lacks (number fields, elliptic curves, Dirichlet
+series, most of `pari.<name>`). python-flint has wheels for Windows too, which cypari2 has not.
+The end-to-end gain depends on converting ER2 values to FLINT, not measured yet.
+
+**The user's GP files.** Every `*.gp` in `~/.config/er2/gp/` and `ER2_GP_PATH` runs when PARI
+starts, in every program; the only way to run without them is to point `XDG_CONFIG_HOME`
+elsewhere (README).
+
+## 2. Options
+
+| ID | Question | Options | Proposal |
+| --- | --- | --- | --- |
+| D37a | Batch evaluation | (1) Arithmetic functions accept a `range` and return a list, computed in one GP call: `phi(range(1, 10001))` (an overload of the existing names; LANGUAGE.md §7 R1 "one name, every type"). (2) A new function, `pari.vector(phi, 1, 10000)` or `batch(phi, range)`. (3) Nothing: a loop is fine below ~10^5 calls | (1): no new name, the speed where it matters, and lists are what Python code builds anyway |
+| D37b | python-flint | (1) An optional engine `er2[flint]`: with it installed, dispatch takes FLINT where it is faster (`factor`, `det`, `inverse`, polynomial powers, arithmetic functions), measured end to end in `benchmarks/routes.py`, with the same answers. (2) First a prototype for `factor` and `det` with ER2's conversions, to measure end to end, then decide. (3) Not now | (2): the raw gains are large, but conversion decides; one prototype answers it |
+| D37c | Running without the user's GP files | (1) An environment variable `ER2_NO_USER_GP=1` that skips them. (2) A `config` switch (`er2.config.user_gp = False`). (3) Leave it to `XDG_CONFIG_HOME` | (1): it works for programs, the REPL and the kernel alike, before PARI starts |

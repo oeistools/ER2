@@ -69,7 +69,10 @@ Nothing is lost: SymPy computes on, and the answer prints the same way.
 - **Numbers to libraries.** `int`, `Rational` (a `Fraction`), `Real` (`float(v)`) and
   `QuadraticNumber` (`float(v)`, `complex(v)`) convert as Python numbers do; NumPy, pandas and
   Matplotlib take them (LANGUAGE.md §5.4).
-- **Copying.** Values are immutable, except `Matrix`, which is mutable and unhashable, as SymPy's.
+- **Copying and hashing.** Values are immutable, except `Matrix`, which is mutable and
+  unhashable, as SymPy's. A value hashes as its SymPy form, since it compares equal to it: with
+  SymPy installed, the first `hash` of a symbolic value or a quadratic number (putting it in a
+  `set` or a `dict`) imports SymPy, about 0.3 s once.
 
 ## Without SymPy
 

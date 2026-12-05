@@ -338,10 +338,18 @@ class QuadraticNumber:
         return False
 
     def __hash__(self) -> int:
-        """Hash as the SymPy form when SymPy is loaded, else of the data."""
-        if _lazy.sympy_loaded():
-            return hash(self._sympy_())
-        return hash((QuadraticNumber, self._a, self._b, self._d))
+        """Hash as the SymPy form, which compares equal to it.
+
+        With SymPy installed this imports it, as ``RationalFunction``
+        does: a hash that changed when SymPy loaded would lose the value
+        from a set built before.  Without SymPy no equal SymPy value can
+        exist, and the data is hashed.
+        """
+        try:
+            _lazy.sympy()
+        except ModuleNotFoundError:
+            return hash((QuadraticNumber, self._a, self._b, self._d))
+        return hash(self._sympy_())
 
     def __bool__(self) -> bool:
         """Return True: ``b`` is never 0."""

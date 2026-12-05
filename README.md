@@ -334,9 +334,9 @@ PARI/GP and SymPy, which ER2 builds on ([References](#references)).
 
 ## References
 
-ER2 builds on these two systems; cite them as their authors ask
-([PARI/GP FAQ](https://pari.math.u-bordeaux.fr/faq.html),
-[SymPy: citing](https://docs.sympy.org/latest/citing.html)). The BibTeX entries are in
+ER2 builds on PARI/GP and SymPy, and its `Real` ports mpmath's rounding and printing; cite
+them as their authors ask ([PARI/GP FAQ](https://pari.math.u-bordeaux.fr/faq.html),
+[SymPy: citing](https://docs.sympy.org/latest/citing.html), [mpmath](https://mpmath.org/)). The BibTeX entries are in
 [docs/references.bib](https://github.com/oeistools/ER2/blob/main/docs/references.bib).
 
 - The PARI Group, *PARI/GP version 2.17.2*, Univ. Bordeaux, 2025,
@@ -346,6 +346,8 @@ ER2 builds on these two systems; cite them as their authors ask
   Johansson F, Pedregosa F, Curry MJ, Terrel AR, Roučka Š, Saboo A, Fernando I, Kulal S,
   Cimrman R, Scopatz A. (2017) SymPy: symbolic computing in Python. *PeerJ Computer Science*
   3:e103 <https://doi.org/10.7717/peerj-cs.103>
+- The mpmath development team. *mpmath: a Python library for arbitrary-precision
+  floating-point arithmetic (version 1.3.0)*, 2023. <http://mpmath.org/>.
 
 ## License
 

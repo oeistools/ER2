@@ -49,6 +49,13 @@ references:
     authors:
       - name: "The SageMath developers"
     url: "https://github.com/sagemath/cypari2"
+  - type: software
+    title: "mpmath: a Python library for arbitrary-precision floating-point arithmetic"
+    authors:
+      - name: "The mpmath development team"
+    version: "1.3.0"
+    year: 2023
+    url: "http://mpmath.org/"
   - type: article
     title: "SymPy: symbolic computing in Python"
     authors:

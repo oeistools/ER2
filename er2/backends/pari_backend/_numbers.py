@@ -25,7 +25,8 @@ def _positive_integer(n, function):
 
 def _call(pari_name, *args, **kwargs):
     function = getattr(PARI, pari_name)
-    args = [to_pari(arg) for arg in args]
+    # cypari2 converts a Python int itself, in C: no to_pari for it
+    args = [arg if type(arg) is int else to_pari(arg) for arg in args]
     kwargs = {key: to_pari(value) for key, value in kwargs.items()}
     return from_pari(function(*args, **kwargs))
 

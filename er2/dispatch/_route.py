@@ -139,7 +139,9 @@ def _accepting_rational(name, function):
 
     def wrapper(*args, **kwargs):
         try:
-            if _RATIONAL_MODULE not in sys.modules:
+            if _RATIONAL_MODULE not in sys.modules or (
+                not kwargs and all(type(a) is int for a in args)
+            ):
                 return function(*args, **kwargs)
             kinds = (*_er2_types(), list, tuple)
             values = (*args, *kwargs.values())

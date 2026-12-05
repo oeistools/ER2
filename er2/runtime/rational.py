@@ -422,9 +422,31 @@ class FactoredForm(RationalFunction):
     each factor, with its exponent, negative in the denominator.
     """
 
-    __slots__ = ("_factors", "_unit")
-    _factors: tuple[tuple[tuple[Any, ...], int], ...]
+    __slots__ = ("_raw", "_terms", "_unit")
+    _raw: tuple[tuple[Any, int], ...]
+    _terms: tuple[tuple[tuple[Any, ...], int], ...] | None
     _unit: Fraction
+
+    @property
+    def _factors(self) -> tuple[tuple[tuple[Any, ...], int], ...]:
+        """The factors as ``(terms, exponent)``, computed when first printed.
+
+        ``factor`` keeps PARI's polynomials (``_raw``) and orders their
+        terms as SymPy prints them only here: that ordering was most of a
+        call's time (×7 for ``factor(f, modulus=7)`` at degree 12).
+        """
+        if self._terms is None:
+            from er2.backends import pari_printing
+
+            terms = []
+            for p, k in self._raw:
+                if not isinstance(p, tuple):
+                    p = pari_printing.polynomial_terms(p)
+                    if p is None:
+                        raise TypeError("a factor is not a polynomial over Q")
+                terms.append((tuple(p), k))
+            self._terms = tuple(terms)
+        return self._terms
 
     def _node(self) -> Any:
         """Return the product as a ``sympy_like`` node."""
@@ -625,8 +647,10 @@ def factored(
 ) -> Any:
     """Return ``value`` as a ``FactoredForm``, or ``value`` if not factored.
 
-    ``value`` holds the product; ``factors`` are ``(terms, exponent)``,
-    the terms as ``pari_printing.polynomial_terms`` gives them.  A value
+    ``value`` holds the product; ``factors`` are ``(factor, exponent)``,
+    each factor a PARI polynomial over Q (its terms are ordered only
+    when printed) or its terms as ``pari_printing.polynomial_terms``
+    gives them.  A value
     with one factor to the first power and unit 1 is returned as it is.
     """
     # SymPy distributes a unit of ±1 over a single factor:
@@ -635,7 +659,10 @@ def factored(
         return value
     result = _new(FactoredForm, value._pari())
     result._unit = unit
-    result._factors = tuple((tuple(t), int(k)) for t, k in factors)
+    result._raw = tuple(
+        (tuple(t) if isinstance(t, list) else t, int(k)) for t, k in factors
+    )
+    result._terms = None
     return result
 
 

@@ -135,6 +135,7 @@ from ._numbers import (  # noqa: F401
 )
 from ._polynomials import (  # noqa: F401
     _GP_APART,
+    _GP_FACTOR_MOD,
     _series_tree,
     _sympy_rational,
     _univariate_poly,

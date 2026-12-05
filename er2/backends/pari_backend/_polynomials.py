@@ -222,3 +222,22 @@ _GP_APART = _gp(
     "   if(cj, listput(out, [cj, g, e - j]))));"
     " [q, Vec(out)]",
 )
+
+
+# factor(f, modulus=p) in SymPy's form, in one GP call (the profile showed
+# a dozen separate PARI calls costing three times factormod itself): the
+# integer content kept, the coefficients nearest to 0 (centerlift), the
+# value the product over Z.  0 when f is not a univariate polynomial over
+# Z that survives modulo p, so that the caller leaves it to SymPy.
+_GP_FACTOR_MOD = _gp(
+    "_GP_FACTOR_MOD",
+    "(g, p) -> my(v, c, h, u, F, H, E);"
+    ' if(type(g) != "t_POL" || #variables(g) != 1, return(0));'
+    ' v = Vec(g); for(i = 1, #v, if(type(v[i]) != "t_INT", return(0)));'
+    " if(Mod(1, p) * g == 0, return(0));"
+    " c = content(g); h = g / c;"
+    " u = c * centerlift(pollead(Mod(1, p) * h));"
+    " F = factormod(h, p); H = vector(#F~, i, centerlift(F[i, 1]));"
+    " E = vector(#F~, i, F[i, 2]);"
+    " [u, u * prod(i = 1, #H, H[i]^E[i]), H, E]",
+)

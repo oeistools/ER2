@@ -77,10 +77,10 @@ def _int_matrix(rows, cols, entries):
         raise TypeError("_int_matrix() takes Python ints only")
     if len(entries) != rows * cols or not rows or not cols:
         raise ValueError("_int_matrix() needs rows * cols entries")
-    text = ";".join(
-        ",".join(map(str, entries[i * cols : (i + 1) * cols]))
-        for i in range(rows)
-    )
+    # str() of the rows writes the digits in C: "[[1, 2], [3, 4]]" becomes
+    # "1, 2;3, 4" (a third of the time of joining entry by entry)
+    grid = [entries[i * cols : (i + 1) * cols] for i in range(rows)]
+    text = str(grid)[2:-2].replace("], [", ";")
     return PARI(f"Mat([{text}])" if rows == 1 else f"[{text}]")
 
 

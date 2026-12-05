@@ -182,8 +182,6 @@ def factor(f: Any, **options: Any) -> Any:
     """
     from fractions import Fraction
 
-    from er2.backends import pari_printing
-
     if set(options) - {"modulus"}:
         return NotImplemented
     if "modulus" in options:
@@ -199,10 +197,7 @@ def factor(f: Any, **options: Any) -> Any:
         u = PARI.simplify(piece / PARI.factorback(matrix))
         unit *= Fraction(int(u.numerator()), int(u.denominator())) ** sign
         for p, e in pari_backend._factor_rows(matrix):
-            terms = pari_printing.polynomial_terms(p)
-            if terms is None:
-                return _factor_sympy(f)
-            factors.append((terms, sign * int(e)))
+            factors.append((p, sign * int(e)))  # terms ordered when printed
     return rational.factored(f, unit, factors)
 
 
@@ -217,11 +212,7 @@ def _factor_mod(f: Any, modulus: Any) -> Any:
     Anything else, or a polynomial that vanishes modulo ``p``, goes to
     SymPy (``NotImplemented``).
     """
-    import math
     from fractions import Fraction
-
-    from er2.backends import pari_printing
-    from er2.backends.pari_backend._modular import _symmetric
 
     PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
     if isinstance(modulus, bool) or not isinstance(modulus, int):
@@ -229,35 +220,17 @@ def _factor_mod(f: Any, modulus: Any) -> Any:
     p = int(modulus)
     if p < 2 or not PARI.isprime(p) or f._gen is None:
         return NotImplemented
-    g = _pari(f)
-    if len(PARI.variables(g)) != 1 or str(g.type()) != "t_POL":
+    result = pari_backend._GP_FACTOR_MOD(_pari(f), p)
+    if result == 0:
         return NotImplemented
-    coefficients = (
-        [int(c) for c in PARI.Vec(g)]
-        if all(str(c.type()) == "t_INT" for c in PARI.Vec(g))
-        else None
-    )
-    if coefficients is None or not any(c % p for c in coefficients):
-        return NotImplemented
-    var = PARI.variable(g)
-    content = math.gcd(*coefficients)
-    primitive = PARI.Pol([c // content for c in coefficients], var)
-    unit = content * _symmetric(
-        PARI.lift(PARI.pollead(primitive * PARI.Mod(1, p))), p
-    )
-    value, factors = PARI(unit), []
-    for h, e in pari_backend._factor_rows(PARI.factormod(primitive, p)):
-        lifted = [_symmetric(c, p) for c in PARI.Vec(PARI.lift(h))]
-        h = PARI.Pol(lifted, var)
-        value *= h ** int(e)
-        terms = pari_printing.polynomial_terms(h)
-        if terms is None:
-            return NotImplemented
-        factors.append((terms, int(e)))
+    unit, value, polynomials, exponents = result
+    factors = [
+        (h, int(e)) for h, e in zip(polynomials, exponents, strict=True)
+    ]
     product = rational._wrap(value)
     if not isinstance(product, rational.RationalFunction):
         return product
-    return rational.factored(product, Fraction(unit), factors)
+    return rational.factored(product, Fraction(int(unit)), factors)
 
 
 def _factor_sympy(f: Any) -> Any:

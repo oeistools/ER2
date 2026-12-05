@@ -67,6 +67,12 @@ What is stable already, and what is not:
 - `generating_function` of exact numbers is built in PARI and returns a
   `PowerSeries` (D35c): it prints and typesets as before, needs no SymPy
   and is ×1.5–2 faster. With symbolic terms it is SymPy's, as before.
+- Less overhead over PARI: `factor(f, modulus=p)` runs in one GP call and
+  orders the factors' terms only when printed (212 µs to 81 µs at degree
+  12; PARI's `factormod` alone is 30 µs), `factor` over Q orders them
+  lazily too, a matrix is written for PARI with `str()` in C, and an
+  integer argument goes to PARI without conversion (`phi` 13.7 µs to
+  12.5 µs, PARI 9.4 µs).
 - `isprime` of an integer above 47 with a prime factor up to 47 answers
   False at once (one gcd in C) instead of calling PARI: composites take
   1.8–2.8 µs instead of 4.4 µs. Primes still get PARI's proof.

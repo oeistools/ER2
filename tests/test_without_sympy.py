@@ -66,6 +66,10 @@ def run(tmp_path, program):
             "2 1 1/2",
         ),
         (
+            "sym x\nprint(integrate(1/x^2 + 3*x^2, x))",
+            "(x^4 - 1)/x",
+        ),
+        (
             "sym x\nprint(apart(1/((x - 1)*(2*x + 1)), x))",
             "-2/(3*(2*x + 1)) + 1/(3*(x - 1))",
         ),

@@ -49,6 +49,7 @@ RATIONAL = {
     "generating_function": "generating_function",
     "limit": "limit",
     "apart": "apart",
+    "integrate": "integrate",
 }
 # ER2 trigonometric values (D27, step 2): the same, with ``pari_elementary``
 TRIG = {

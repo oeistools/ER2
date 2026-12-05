@@ -29,6 +29,12 @@ What is stable already, and what is not:
 
 ### Added
 
+- `integrate(f, x)` of an ER2 rational function over Q whose denominator
+  factors have degree ≤ 2 runs on PARI (D36a): `apart`, then `log` and
+  `atan` terms and Hermite's reduction, ×5–15 faster than SymPy end to
+  end. It is SymPy's antiderivative up to a constant (LANGUAGE.md §7 R3);
+  without `log` or `atan` terms it is an ER2 rational function, with no
+  SymPy.
 - `apart(f, x)`, the partial fraction decomposition (D35d). For a rational
   function over Q in one variable it is computed by PARI (factor the
   denominator, split it with Bézout) and returns `PartialFractions`: the

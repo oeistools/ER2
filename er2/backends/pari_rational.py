@@ -426,6 +426,105 @@ def apart(f: Any, x: Any = None) -> Any:
     return rational.partial_fractions(f, polynomial, fractions)
 
 
+def integrate(f: Any, *args: Any) -> Any:
+    """Integrate a rational function over Q in one variable (D36a).
+
+    ``integrate(f, x)``, indefinite: the polynomial part with
+    ``intformal``, then each partial fraction (``apart``, D35d) by its
+    formula, ``log`` for a linear factor, ``log`` and ``atan`` for an
+    irreducible quadratic one with complex roots, reducing powers with
+    Hermite's formula.  The same antiderivative as SymPy's up to a
+    constant (as D27f), in a fraction of its time.  With no ``log`` or
+    ``atan`` term the result is a rational function, with no SymPy; a
+    quadratic factor with real roots, a factor of degree 3 or more, or a
+    definite integral go to SymPy.
+    """
+    if not isinstance(f, rational.RationalFunction) or len(args) != 1:
+        return NotImplemented
+    (x,) = args
+    if not is_symbol(x):
+        return NotImplemented
+    variables = _variables(f)
+    xv = _variable(x)
+    if any(str(v) != str(xv) for v in variables):
+        return NotImplemented
+    PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
+    q, parts = pari_backend._GP_APART(_pari(f))
+    result = PARI.intformal(q, xv) if q != 0 else PARI(0)
+    logs: dict[str, list[Any]] = {}  # argument -> [coefficient, poly]
+    atans: list[tuple[Any, Any, Any]] = []  # (coefficient, 2ax + b, Δ)
+
+    def add_log(coefficient, g):
+        # g is primitive over Z, as SymPy writes it: log(3*x + 4)
+        entry = logs.setdefault(str(g), [PARI(0), g])
+        entry[0] += coefficient
+
+    for numerator, g, k in parts:
+        k = int(k)
+        degree = int(PARI.poldegree(g, xv))
+        if degree == 1:
+            a = PARI.polcoef(g, 1, xv)
+            p = PARI.polcoef(numerator, 0, xv)
+            if k == 1:
+                add_log(p / a, g)
+            else:
+                result += -p / (a * (k - 1)) / g ** (k - 1)
+            continue
+        if degree != 2:
+            return NotImplemented
+        a, b, c = (PARI.polcoef(g, i, xv) for i in (2, 1, 0))
+        delta = 4 * a * c - b * b
+        if delta <= 0:
+            return NotImplemented  # real roots: SymPy writes logs of them
+        u, v = PARI.polcoef(numerator, 1, xv), PARI.polcoef(numerator, 0, xv)
+        alpha, beta = u / (2 * a), v - u * b / (2 * a)
+        if alpha != 0:  # alpha g'/g^k
+            if k == 1:
+                add_log(alpha, g)
+            else:
+                result += -alpha / ((k - 1) * g ** (k - 1))
+        if beta != 0:  # beta/g^k, reduced to beta'/g (Hermite)
+            coefficient = beta
+            for j in range(k, 1, -1):
+                result += (
+                    coefficient
+                    * (2 * a * xv + b)
+                    / ((j - 1) * delta * g ** (j - 1))
+                )
+                coefficient *= 2 * (2 * j - 3) * a / ((j - 1) * delta)
+            atans.append((coefficient, 2 * a * xv + b, delta))
+    rational_part = rational._wrap(result)
+    terms = [(c, g) for c, g in logs.values() if c != 0]
+    if not terms and not atans:
+        return rational_part
+    from er2 import _lazy
+
+    try:
+        sympy = _lazy.sympy()
+    except ModuleNotFoundError:
+        raise _lazy.missing("`integrate()` with log or atan terms") from None
+
+    from er2.backends.pari_backend._output import sympy_form
+
+    def expr(gen):
+        if str(gen.type()) in ("t_POL", "t_RFRAC"):
+            return sympy_form(gen)
+        return sympy.sympify(pari_backend.from_pari(gen))
+
+    total = sympy.sympify(rational_part)
+    for c, g in terms:
+        total += sympy.sympify(pari_backend.from_pari(c)) * sympy.log(expr(g))
+    for c, linear, delta in atans:
+        root = sympy.sqrt(sympy.sympify(pari_backend.from_pari(delta)))
+        total += (
+            sympy.sympify(pari_backend.from_pari(c))
+            * 2
+            / root
+            * sympy.atan(sympy.expand(expr(linear) / root))  # as SymPy
+        )
+    return total
+
+
 def _infinity(point: Any) -> int:
     """Return 1 for SymPy's ``oo``, -1 for ``-oo``, 0 for anything else."""
     from er2 import _lazy

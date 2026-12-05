@@ -142,7 +142,7 @@ the values in SymPy form.
 | `factor` | `er2.backends.pari_rational.factor` |  |
 | `gcd` | `er2.backends.pari_rational.gcd` |  |
 | `generating_function` | `er2.backends.pari_rational.generating_function` |  |
-| `integrate` |  | `er2.backends.pari_elementary.integrate` |
+| `integrate` | `er2.backends.pari_rational.integrate` | `er2.backends.pari_elementary.integrate` |
 | `interpolate` | `er2.backends.pari_rational.interpolate` |  |
 | `lcm` | `er2.backends.pari_rational.lcm` |  |
 | `limit` | `er2.backends.pari_rational.limit` | `er2.backends.pari_elementary.limit` |

@@ -207,6 +207,18 @@ def cases(small=False):
             lambda e=e: sympy.series(e, X, 0, 12),
         )
     for label, f in (
+        ("1/(x^3 - 1)", 1 / (x**3 - 1)),
+        (
+            "(x + 3)/((x - 1)^2 (x^2 + 2x + 3))",
+            (x + 3) / ((x - 1) ** 2 * (x**2 + 2 * x + 3)),
+        ),
+    )[: 2 if big else 1]:
+        yield (
+            f"integrate {label}",
+            lambda f=f: F["integrate"](f, x),
+            lambda f=f: sympy.integrate(_sympy(f), X),
+        )
+    for label, f in (
         ("1/((x - 1)(2x + 1))", 1 / ((x - 1) * (2 * x + 1))),
         (
             "(x + 3)/((x^2 + 2x + 3)(x^3 - 3x^2 - 3)^2)",

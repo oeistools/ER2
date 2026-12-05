@@ -533,11 +533,13 @@ shape, and a program cannot tell which. An implementation is free to change the 
 speed; it is not free to change an answer.
 
 **R3.** A documented exception to R2 requires a recorded decision and a test that pins it. There
-are exactly two. D21: `expand` of a *quotient* of truncated power series returns the series
+are exactly three. D21: `expand` of a *quotient* of truncated power series returns the series
 expansion, where `sympy.expand` returns nested fractions and does not answer at all. D27f:
 `integrate` of an elementary value (§6.2 R6) returns the termwise antiderivative, with no
 constant added, which may differ from SymPy's by a constant (`∫ sin x cos x dx` is
-`-cos(2*x)/4`; SymPy gives `sin(x)^2/2`); the test checks that its derivative is the integrand.
+`-cos(2*x)/4`; SymPy gives `sin(x)^2/2`); the test checks that its derivative is the integrand. D36a: `integrate` of a rational function over Q on PARI is the same antiderivative
+as SymPy's up to a constant, and its rational part is one fraction (§6.2 R5) where SymPy may
+split it; the test checks that the derivative of the difference vanishes.
 
 Three tools look at the routing without making it part of the language (their output is not
 stable): [DISPATCH.md](DISPATCH.md) lists every implementation of every operation; `er2

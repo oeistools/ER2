@@ -881,7 +881,7 @@ This exercises all four pieces: preparser, printing, dispatch, and both backends
 
 ## 6. Design decisions
 
-Every design decision, D1–D35, with the date it was resolved and by whom; all are resolved. A
+Every design decision, D1–D36, with the date it was resolved and by whom; all are resolved. A
 new one is proposed to the maintainer and recorded here before it is implemented.
 
 - **D1 — `^` as power. ✅ Resolved (2026-09-18, Sage model, §1.1).** In `.er2` sources `^` means
@@ -1259,6 +1259,16 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   Bézout, each numerator expanded in powers of its factor), and returns `PartialFractions`, a
   `RationalFunction` that prints as SymPy's `apart` (content outside each term, primitive
   factors), like `FactoredForm` for `factor`. `tests/test_apart.py` compares it with SymPy.
+
+- **D36 — Fewer SymPy-only values, more calculus on PARI. ✅ Resolved 2026-12-05 (the proposal
+  as written).** `docs/NATIVE_VALUES_PROPOSAL.md` measured what still needed SymPy after D35. The
+  maintainer accepted: (a) `integrate` of a rational function over Q on PARI when every
+  irreducible factor of the denominator has degree ≤ 2 (`apart`, then `log`/`atan` terms; the
+  same antiderivative as SymPy's up to a constant, as D27f; SymPy 18–58 ms, PARI ≈ 0.2 ms);
+  (b) `I` as an ER2 Gaussian rational on PARI's `t_COMPLEX`; (c) `sqrt` of a rational that is not
+  a square as an ER2 quadratic number on `t_QUAD`; (d) `pi` and `E` stay SymPy's (a symbolic
+  constant type would be a second expression system); (e) `summation` of a polynomial over Q with
+  PARI's `sumformal`.
 
 ## 6.1 Code style: PEP 8
 

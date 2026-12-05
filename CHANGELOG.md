@@ -31,6 +31,8 @@ Nothing yet.
 
 ## [0.10.0] — 2026-12-05
 
+Upgrading from 0.9: [docs/UPGRADING.md](docs/UPGRADING.md).
+
 SymPy becomes optional (D34): `pip install er2` brings PARI only, and ER2 has its own types for
 what PARI returns (`Matrix`, `Real`, `PowerSeries`, `FactoredForm`, `PartialFractions`, and `I`
 and `sqrt` as exact quadratic numbers). With SymPy installed, each call takes the faster engine

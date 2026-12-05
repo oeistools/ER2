@@ -25,6 +25,8 @@ website:
         text: Home
       - href: start.qmd
         text: Get started
+      - href: upgrading.qmd
+        text: Upgrading
       - href: language.qmd
         text: Language
       - href: comparison.qmd

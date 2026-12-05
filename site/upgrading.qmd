@@ -1,0 +1,9 @@
+---
+title: "Upgrading to 0.10"
+---
+
+::: {.callout-note appearance="simple"}
+What changes from ER2 0.9: SymPy is optional, and some results are ER2 types.
+:::
+
+{{< include ../docs/UPGRADING.md >}}

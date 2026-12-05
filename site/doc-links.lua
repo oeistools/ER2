@@ -24,6 +24,7 @@ local pages = {
   ["PARI_FUNCTIONS.md"] = "reference.html",
   ["BENCHMARKS.md"] = "benchmarks.html",
   ["PERFORMANCE.md"] = "performance.html",
+  ["UPGRADING.md"] = "upgrading.html",
 }
 
 -- Everything else lives in the repository and is linked there.

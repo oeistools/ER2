@@ -39,6 +39,12 @@ def run(tmp_path, program):
         ("print(phi(123456789), isprime(2^127 - 1))", "82260072 True"),
         ("print(factor(360))", "2^3 * 3^2 * 5"),
         ("print(eval('1 + 1'))", "2"),
+        (
+            "z = pari.zeta(2)\nprint(z, 6*z > 9, latex(1/z))",
+            "1.6449340668482264364724151666460251892 True "
+            "0.60792710185402662866327677925836583343",
+        ),
+        ("sym x\nprint(series(1/(1 - x), x, 0, 3))", "1 + x + x^2 + O(x^3)"),
     ],
 )
 def test_runs_without_sympy(tmp_path, program, output):

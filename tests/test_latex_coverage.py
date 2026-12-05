@@ -10,6 +10,7 @@ cannot be added without LaTeX support.
 import importlib
 import inspect
 import pkgutil
+from fractions import Fraction
 
 import pytest
 import sympy
@@ -49,9 +50,12 @@ from er2.runtime.rational import (  # noqa: E402
     Symbol,
     symbol,
 )
+from er2.runtime.real import Real  # noqa: E402
+from er2.runtime.real import from_fraction as _real  # noqa: E402
 from er2.runtime.series import PowerSeries  # noqa: E402
 
 TYPE_SAMPLES = {
+    Real: _real(Fraction(1, 3), 53),
     PowerSeries: _series(1 / (1 - symbol("x")), symbol("x"), 0, 3),
     FactoredForm: _factor(2 * symbol("x") ** 2 - 2),
     RationalFunction: (symbol("x") ** 2 + 1) / symbol("y"),

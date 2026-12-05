@@ -15,6 +15,7 @@ from er2.runtime.factorization import Factorization
 from er2.runtime.finite_field import FiniteFieldElement
 from er2.runtime.modular import Mod
 from er2.runtime.numbers import Integer, Rational
+from er2.runtime.real import Real
 
 x = sympy.Symbol("x")
 
@@ -71,14 +72,14 @@ def test_finite_field_elements_come_back_as_er2_elements():
 
 def test_reals_keep_pari_precision():
     zeta2 = pari.zeta(2)
-    assert isinstance(zeta2, sympy.Float)
+    assert isinstance(zeta2, Real)  # D34 step 3: an ER2 Real
     expected = sympy.N(sympy.pi**2 / 6, 38)
     assert abs(zeta2 - expected) < sympy.Float("1e-37")
     assert str(pari.pi()) == "3.1415926535897932384626433832795028842"
     low = pari.zeta(2, precision=64)
     assert abs(low - expected) < 1e-18
     zero = from_pari(PARI(0.0))
-    assert isinstance(zero, sympy.Float) and zero.is_zero
+    assert isinstance(zero, Real) and not zero
 
 
 def test_set_precision():
@@ -202,7 +203,7 @@ def test_namespace():
     gamma = sympy.EulerGamma.evalf(40)
     assert abs(pari.digamma(1) + gamma) < sympy.Float("1e-37")
     assert abs(pari.factorial(5) - 120) < 1e-30  # a real, not exact
-    assert isinstance(pari.factorial(5), sympy.Float)
+    assert isinstance(pari.factorial(5), Real)
     assert pari.Mod(2, 5) == Mod(2, 5)
     assert pari.raw is PARI
     assert "zeta" in dir(pari) and "raw" in dir(pari)

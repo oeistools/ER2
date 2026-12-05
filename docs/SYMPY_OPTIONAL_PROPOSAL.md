@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | **Accepted** 2026-12-05: D34a–D34e as proposed (§4). Done: steps 1 and 2 of §5 |
+| Status | **Accepted** 2026-12-05: D34a–D34e as proposed (§4). Done: steps 1–3 of §5 |
 | Follows | The idea of 2026-11-27 (a symbolic core of ER2's own on PARI, SymPy an optional engine), after D25–D32 put that core in place |
 | Measurements | ER2 0.9.2 wheel on Python 3.14; PARI 2.17.2, cypari2 2.2.9, SymPy 1.14.0 |
 
@@ -81,7 +81,8 @@ To get there, ER2 needs its own form for the four types of §2:
    without SymPy; `tests/test_power_series.py` compares it with SymPy's series on random
    input).
    `05_algebra` also calls `solve`, which stays SymPy's.
-3. `Real` (D34c).
+3. `Real` (D34c). Done: `er2/runtime/real.py`; `tests/test_real.py` compares it with SymPy's
+   `Float` on random input (digits, LaTeX, rounding of every operation, powers, `==`, hash).
 4. `GF(q).modulus()` and `NumberField` without SymPy.
 5. `Matrix` (D34d), the largest step: `tests/` compares it with SymPy's on random input.
 6. `pyproject.toml`: SymPy to the extra (D34a, D34b); README, LANGUAGE.md §2 and CHANGELOG.

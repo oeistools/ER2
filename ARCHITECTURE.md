@@ -773,10 +773,10 @@ show(*objs)
     | ER2 / SymPy | PARI |
     |---|---|
     | `Integer`, `Rational` | `t_INT`, `t_FRAC` |
-    | SymPy `Float` (exact value and precision) | `t_REAL` |
+    | ER2 `Real` (D34 step 3), SymPy `Float` (exact value and precision) | `t_REAL` |
     | complex numbers | `t_COMPLEX` |
     | polynomials, rational functions | `t_POL`, `t_RFRAC` |
-    | series `p + O(x^n)` around 0 | `t_SER` |
+    | `PowerSeries` (D34 step 2b), SymPy series `p + O(x^n)` around 0 | `t_SER` |
     | `Mod(3, 7)`, `Mod(x, x^2 + 1)` | `t_INTMOD`, `t_POLMOD` |
     | `Qfb(a, b, c)` | `t_QFB` |
     | lists; SymPy `Matrix` | `t_VEC`/`t_COL`; `t_MAT` |
@@ -1211,7 +1211,10 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   `FactoredForm`, a `RationalFunction` that prints as SymPy's factored form and computes as its
   value (LANGUAGE.md §6.2 R5); `series` gets a power series type of ER2's own, in a separate
   step: `PowerSeries` (`er2/runtime/series.py`) holds PARI's `t_SER`, the third type allowed
-  to keep a PARI object alive (D26c), and its arithmetic is eager.
+  to keep a PARI object alive (D26c), and its arithmetic is eager. Step 3: a `t_REAL` is an ER2
+  `Real` (`er2/runtime/real.py`), plain Python integers (mantissa, exponent, precision in bits)
+  that round, print and compare as SymPy's `Float` (mpmath's rounding and `to_str`, ported);
+  `tests/test_real.py` compares both on random input.
 
 ## 6.1 Code style: PEP 8
 

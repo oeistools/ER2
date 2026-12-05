@@ -49,8 +49,15 @@ What is stable already, and what is not:
   `09_power_series.er2` runs without SymPy. `series` of a polynomial or Laurent polynomial
   now runs on PARI too, and gives the value itself, without `O`, when it is exact, as SymPy.
 
+- A PARI real (`pari.zeta(2)`, `pari.factorial(5)`) is an ER2 `Real` (D34 step 3), not a
+  SymPy `Float`: the same digits, precision, rounding, LaTeX and `==`, without loading SymPy.
+  An exact zero from arithmetic is the integer `0`, as in SymPy. SymPy's other `Float`
+  methods run on the SymPy form.
+
 ### Fixed
 
+- Without SymPy, a program that used `pari.log` or `pari.sqrt` was stopped as if it named
+  SymPy's `log` or `sqrt` (D34 step 1): only global names count now.
 - LaTeX of `1/x` alone in a value printed without SymPy (D32) was `\frac{1}{x^{1}}`.
 
 ### Documentation

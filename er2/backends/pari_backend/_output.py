@@ -34,6 +34,18 @@ def from_pari(obj):
 
 
 def _real(obj):
+    """Convert a ``t_REAL`` exactly to an ER2 ``Real`` (D34 step 3)."""
+    from er2.runtime import real
+
+    bits = int(PARI.bitprecision(obj))
+    if obj == 0:
+        return real.make(0, 0, bits)
+    shift = bits - 1 - int(PARI.exponent(obj))
+    mantissa = int(PARI.truncate(obj * PARI(2) ** shift))
+    return real.make(mantissa, -shift, bits)
+
+
+def _sympy_real(obj):
     """Convert a ``t_REAL`` exactly to a SymPy ``Float``."""
     bits = int(PARI.bitprecision(obj))
     if obj == 0:

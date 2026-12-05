@@ -197,6 +197,9 @@ jobs:
                    examples/ten/09_power_series.er2; do
             (cd "$(dirname "$f")" && "$bare/bin/er2" "$(basename "$f")" > /dev/null)
           done
+          printf 'print(pari.zeta(2) * 6)\n' > "$RUNNER_TEMP/real.er2"
+          test "$("$bare/bin/er2" "$RUNNER_TEMP/real.er2")" = \
+            "9.8696044010893586188344909998761511353"
           printf 'print(float(6/pi^2))\n' > "$RUNNER_TEMP/pi.er2"
           if "$bare/bin/er2" "$RUNNER_TEMP/pi.er2" 2> "$RUNNER_TEMP/err"; then
             echo "pi ran without SymPy"; exit 1

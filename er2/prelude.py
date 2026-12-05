@@ -12,6 +12,7 @@ them only if the program uses them (``er2._lazy``).
 
 from __future__ import annotations
 
+import dis
 import types
 
 from er2 import _lazy, config, dispatch, oeis, preparser
@@ -150,6 +151,26 @@ def _names(code: types.CodeType) -> set[str]:
     return found
 
 
+_LOAD_OPS = {"LOAD_NAME", "LOAD_GLOBAL", "LOAD_FROM_DICT_OR_GLOBALS"}
+
+
+def _loaded_names(code: types.CodeType) -> set[str]:
+    """Return the global names ``code`` reads (not ``pari.log``)."""
+    found: set[str] = set()
+    pending = [code]
+    while pending:
+        current = pending.pop()
+        found.update(
+            str(i.argval)
+            for i in dis.get_instructions(current)
+            if i.opname in _LOAD_OPS
+        )
+        pending.extend(
+            c for c in current.co_consts if isinstance(c, types.CodeType)
+        )
+    return found
+
+
 def needs_sympy(code: types.CodeType) -> bool:
     """Whether compiled ``code`` may use a SymPy value of the prelude."""
     return _uses(code, sympy_names() | _DYNAMIC_NAMES)
@@ -229,7 +250,7 @@ def _sympy_for(code: types.CodeType | None) -> Any:
             if code is None:
                 return None
             raise
-        used = sorted(_names(code) & sympy_names())
+        used = sorted(_loaded_names(code) & sympy_names())
         if not used:
             return None
         raise _lazy.missing(", ".join(f"`{n}`" for n in used)) from None

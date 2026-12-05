@@ -137,6 +137,19 @@ def _uses(code: types.CodeType, wanted: set[str]) -> bool:
     return False
 
 
+def _names(code: types.CodeType) -> set[str]:
+    """Return every global name that compiled ``code`` (or a function) uses."""
+    found: set[str] = set()
+    pending = [code]
+    while pending:
+        current = pending.pop()
+        found.update(current.co_names)
+        pending.extend(
+            c for c in current.co_consts if isinstance(c, types.CodeType)
+        )
+    return found
+
+
 def needs_sympy(code: types.CodeType) -> bool:
     """Whether compiled ``code`` may use a SymPy value of the prelude."""
     return _uses(code, sympy_names() | _DYNAMIC_NAMES)
@@ -182,12 +195,13 @@ def namespace(code: types.CodeType | None = None) -> dict[str, Any]:
         for name in PREDEFINED_SYMBOLS:
             ns[f"_{name}"] = rational.symbol(name)
     if code is None or needs_sympy(code):
-        sympy = _lazy.sympy()
-        for name in SYMPY_NAMES:
-            ns[name] = getattr(sympy, name)
-        if not config.rational_core:
-            for name in PREDEFINED_SYMBOLS:
-                ns[f"_{name}"] = sympy.Symbol(name)
+        sympy = _sympy_for(code)
+        if sympy is not None:
+            for name in SYMPY_NAMES:
+                ns[name] = getattr(sympy, name)
+            if not config.rational_core:
+                for name in PREDEFINED_SYMBOLS:
+                    ns[f"_{name}"] = sympy.Symbol(name)
     if _elementary_core() and (
         code is None or _uses(code, set(ELEMENTARY_NAMES) | _DYNAMIC_NAMES)
     ):
@@ -198,6 +212,27 @@ def namespace(code: types.CodeType | None = None) -> dict[str, Any]:
             {name: getattr(elementary, name) for name in ELEMENTARY_NAMES}
         )
     return ns
+
+
+def _sympy_for(code: types.CodeType | None) -> Any:
+    """Return SymPy for the prelude, or None where it can be done without.
+
+    Without SymPy installed (D34), a program that names one of its values
+    (``pi``, ``Matrix``…) stops at once with an error naming them; the
+    REPL, the kernel and a program that only uses ``eval`` start without
+    those names.
+    """
+    try:
+        return _lazy.sympy()
+    except ModuleNotFoundError as error:
+        if error.name != "sympy" or code is None:
+            if code is None:
+                return None
+            raise
+        used = sorted(_names(code) & sympy_names())
+        if not used:
+            return None
+        raise _lazy.missing(", ".join(f"`{n}`" for n in used)) from None
 
 
 def inject(

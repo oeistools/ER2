@@ -1,0 +1,63 @@
+# (c) ER2 2026
+"""ER2 without SymPy installed (D34).
+
+Each case runs in a fresh interpreter where ``import sympy`` fails, as
+it does when SymPy is not installed.  What PARI and ER2 compute alone
+must work; what needs SymPy must say so, naming the extra.
+"""
+
+import subprocess
+import sys
+
+import pytest
+
+RUN = """
+import sys
+sys.modules["sympy"] = None  # import sympy raises ModuleNotFoundError
+from er2.__main__ import main
+sys.argv = ["er2", sys.argv[1]]
+sys.exit(main())
+"""
+INSTALL = 'pip install "er2[sympy]"'
+
+
+def run(tmp_path, program):
+    path = tmp_path / "t.er2"
+    path.write_text(program, encoding="utf-8")
+    return subprocess.run(
+        [sys.executable, "-c", RUN, str(path)],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+
+
+@pytest.mark.parametrize(
+    ("program", "output"),
+    [
+        ("print(2^10, 1/3 + 1/6)", "1024 1/2"),
+        ("print(phi(123456789), isprime(2^127 - 1))", "82260072 True"),
+        ("print(factor(360))", "2^3 * 3^2 * 5"),
+        ("print(eval('1 + 1'))", "2"),
+    ],
+)
+def test_runs_without_sympy(tmp_path, program, output):
+    result = run(tmp_path, program)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == output
+
+
+@pytest.mark.parametrize(
+    ("program", "named"),
+    [
+        ("print(float(6/pi^2))", "`pi` needs SymPy"),
+        ("print(Matrix([[1]]), sqrt(2))", "`Matrix`, `sqrt` need SymPy"),
+        ("print(limit(1, 1, 0))", "`limit()` needs SymPy"),
+    ],
+)
+def test_what_needs_sympy_says_so(tmp_path, program, named):
+    result = run(tmp_path, program)
+    assert result.returncode != 0
+    last = result.stderr.strip().splitlines()[-1]
+    assert last.startswith("ModuleNotFoundError: " + named), last
+    assert last.endswith(INSTALL), last

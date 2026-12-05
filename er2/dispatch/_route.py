@@ -123,19 +123,26 @@ def _accepting_rational(name, function):
     """Wrap a public function so it takes ER2 symbolic values."""
 
     def wrapper(*args, **kwargs):
-        if _RATIONAL_MODULE not in sys.modules:
-            return function(*args, **kwargs)
-        kinds = (*_er2_types(), list, tuple)
-        if not any(isinstance(a, kinds) for a in (*args, *kwargs.values())):
-            return function(*args, **kwargs)
-        # NotImplemented: a case PARI's version leaves to SymPy
-        result = _pari_route(name, args, kwargs)
-        if result is not NotImplemented:
-            return result
-        return function(
-            *(_to_sympy(a) for a in args),
-            **{k: _to_sympy(v) for k, v in kwargs.items()},
-        )
+        try:
+            if _RATIONAL_MODULE not in sys.modules:
+                return function(*args, **kwargs)
+            kinds = (*_er2_types(), list, tuple)
+            values = (*args, *kwargs.values())
+            if not any(isinstance(a, kinds) for a in values):
+                return function(*args, **kwargs)
+            # NotImplemented: a case PARI's version leaves to SymPy
+            result = _pari_route(name, args, kwargs)
+            if result is not NotImplemented:
+                return result
+            return function(
+                *(_to_sympy(a) for a in args),
+                **{k: _to_sympy(v) for k, v in kwargs.items()},
+            )
+        except ModuleNotFoundError as error:
+            # without SymPy (D34): name the function the user called
+            if error.name == "sympy" and not str(error).startswith("`"):
+                raise _lazy.missing(f"`{name}()`") from None
+            raise
 
     wrapper.__name__ = wrapper.__qualname__ = function.__name__
     wrapper.__doc__ = function.__doc__

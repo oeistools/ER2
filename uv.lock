@@ -473,6 +473,9 @@ jupyter = [
 oeis = [
     { name = "oeis-tools" },
 ]
+sympy = [
+    { name = "sympy" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -494,8 +497,9 @@ requires-dist = [
     { name = "ipykernel", marker = "extra == 'jupyter'", specifier = ">=6.29" },
     { name = "oeis-tools", marker = "extra == 'oeis'", specifier = ">=0.2.1" },
     { name = "sympy", specifier = ">=1.14" },
+    { name = "sympy", marker = "extra == 'sympy'", specifier = ">=1.14" },
 ]
-provides-extras = ["jupyter", "oeis"]
+provides-extras = ["jupyter", "sympy", "oeis"]
 
 [package.metadata.requires-dev]
 dev = [

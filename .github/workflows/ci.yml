@@ -184,6 +184,23 @@ jobs:
           uv pip install --python "$sdist/bin/python" --no-binary er2 dist/er2-*.tar.gz
           "$sdist/bin/er2" "$RUNNER_TEMP/first.er2" > "$RUNNER_TEMP/actual"
           diff "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
+      - name: Without SymPy, what PARI computes alone runs (D34)
+        # The list grows with the steps of docs/SYMPY_OPTIONAL_PROPOSAL.md.
+        run: |
+          bare="$RUNNER_TEMP/bare"
+          uv venv "$bare" --python "${{ matrix.python-version }}"
+          uv pip install --python "$bare/bin/python" --no-deps dist/er2-*.whl
+          uv pip install --python "$bare/bin/python" "cypari2>=2.2.3"
+          for f in examples/hello.er2 examples/ten/01_mersenne.er2 \
+                   examples/ten/02_factorization.er2 examples/ten/04_moebius.er2; do
+            (cd "$(dirname "$f")" && "$bare/bin/er2" "$(basename "$f")" > /dev/null)
+          done
+          printf 'print(float(6/pi^2))\n' > "$RUNNER_TEMP/pi.er2"
+          if "$bare/bin/er2" "$RUNNER_TEMP/pi.er2" 2> "$RUNNER_TEMP/err"; then
+            echo "pi ran without SymPy"; exit 1
+          fi
+          grep -q 'needs SymPy, which is not installed: pip install "er2\[sympy\]"' \
+            "$RUNNER_TEMP/err"
       - name: A type checker reads the wheel's annotations (py.typed)
         run: |
           venv="$RUNNER_TEMP/clean"

@@ -37,10 +37,30 @@ def is_sympy(obj):
     return sympy_loaded() and isinstance(obj, sys.modules["sympy"].Basic)
 
 
-def sympy():
-    """Import SymPy (if needed) and return the module."""
-    import sympy as module
+INSTALL = 'pip install "er2[sympy]"'
 
+
+def missing(what="This"):
+    """Return the error for ``what`` needing SymPy when it is absent (D34e)."""
+    verb = "need" if ", " in what else "needs"
+    return ModuleNotFoundError(
+        f"{what} {verb} SymPy, which is not installed: {INSTALL}",
+        name="sympy",
+    )
+
+
+def sympy():
+    """Import SymPy (if needed) and return the module.
+
+    Without SymPy installed, raise ``missing()``: a ``ModuleNotFoundError``
+    that says how to install it (D34).
+    """
+    try:
+        import sympy as module
+    except ModuleNotFoundError as error:
+        if error.name != "sympy":
+            raise
+        raise missing() from None
     _run_hooks()
     return module
 

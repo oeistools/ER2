@@ -61,6 +61,10 @@ def run(tmp_path, program):
             "5 Matrix([[3/5, -1/5], [-1/5, 2/5]]) 2 x^2 - 1",
         ),
         (
+            "sym x\nprint(generating_function([0, 1, 1, 2, 3], x))",
+            "x + x^2 + 2*x^3 + 3*x^4 + O(x^5)",
+        ),
+        (
             "sym x\nprint(nroots(x^2 - 2), nroots(x^3 - x, n=5))",
             "[-1.41421356237310, 1.41421356237310] [-1.0000, 0, 1.0000]",
         ),

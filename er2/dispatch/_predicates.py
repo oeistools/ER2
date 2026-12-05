@@ -66,6 +66,26 @@ def extension_univariate(args, kwargs):
     )
 
 
+def exact_sequence(args, kwargs):
+    """Whether ``args`` is ``(terms, x)``: exact numbers and an ER2 symbol.
+
+    The case PARI builds as a series (D35c, ``generating_function``); a
+    SymPy symbol or a symbolic term keeps SymPy's construction.
+    """
+    if len(args) != 2 or set(kwargs) - {"exponential"}:
+        return False
+    terms, x = args
+    module = sys.modules.get("er2.runtime.rational")
+    if module is None or not isinstance(x, module.Symbol):
+        return False
+    return all(
+        type(t) is int
+        or isinstance(t, Fraction)
+        or getattr(t, "is_Rational", False) is True
+        for t in terms
+    )
+
+
 def number(args, kwargs):
     """Whether the first argument is an exact number."""
     if not args:

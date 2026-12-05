@@ -12,7 +12,7 @@ shows it, and `er2 --check-backends` runs the others too and reports
 any disagreement. `pari.<name>` is PARI's function of that name,
 called through the PARI table (`er2/data/pari_functions.csv`).
 
-69 operations; 17 have more than one implementation.
+69 operations; 18 have more than one implementation.
 
 ## The table
 
@@ -53,7 +53,8 @@ called through the PARI table (`er2/data/pari_functions.csv`).
 | `gcd` | `modular_polynomials`: Whether ``args`` are polynomials over Z and ``kwargs`` is ``modulus=p`` | PARI | `er2.backends.pari_backend._modular.gcd_mod` |
 |  | `symbolic`: Whether an argument is a symbolic (non-numeric) SymPy object | SymPy | `sympy.polys.polytools.gcd` |
 |  | `anything`: Accept any arguments | PARI | `pari.gcd` |
-| `generating_function` | `anything`: Accept any arguments | SymPy | `er2.backends.sympy_backend.generating_function` |
+| `generating_function` | `exact_sequence`: Whether ``args`` is ``(terms, x)``: exact numbers and an ER2 symbol | PARI | `er2.backends.pari_rational.generating_function` |
+|  | `anything`: Accept any arguments | SymPy | `er2.backends.sympy_backend.generating_function` |
 | `groebner` | `anything`: Accept any arguments | SymPy | `er2.backends.sympy_backend.groebner` |
 | `hadamard_product` | `truncated_series`: Whether every argument is a univariate series around 0 | PARI | `er2.backends.pari_backend._series.hadamard_product` |
 | `hermite_form` | `integer_matrix`: Whether the first argument is a matrix over Z | PARI | `er2.backends.pari_backend._matrices.hermite_form` |
@@ -137,6 +138,7 @@ the values in SymPy form.
 | `expand` | `er2.backends.pari_rational.unchanged` | `er2.backends.pari_elementary.unchanged` |
 | `factor` | `er2.backends.pari_rational.factor` |  |
 | `gcd` | `er2.backends.pari_rational.gcd` |  |
+| `generating_function` | `er2.backends.pari_rational.generating_function` |  |
 | `integrate` |  | `er2.backends.pari_elementary.integrate` |
 | `interpolate` | `er2.backends.pari_rational.interpolate` |  |
 | `lcm` | `er2.backends.pari_rational.lcm` |  |

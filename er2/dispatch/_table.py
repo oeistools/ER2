@@ -9,6 +9,7 @@ from er2.runtime import matrix as matrix_runtime
 from ._predicates import (
     _SympyBackend,
     anything,
+    exact_sequence,
     extension_univariate,
     number,
     power_series,
@@ -148,6 +149,7 @@ TABLE: dict[str, list[tuple[Callable[..., object], object]]] = {
         (truncated_series, pari_backend.hadamard_product),
     ],
     "generating_function": [
+        (exact_sequence, _pari_rational("generating_function")),
         (anything, sympy_backend("generating_function")),
     ],
     "series_reverse": [

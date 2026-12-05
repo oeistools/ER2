@@ -195,6 +195,15 @@ def cases(small=False):
             lambda f=f: dispatch.nroots(f, n=15),
             lambda f=f: sympy.nroots(_sympy(f), n=15),
         )
+    for size in (10, 30, 100) if big else (10,):
+        terms = [rng.randint(-99, 99) for _ in range(size)]
+        yield (
+            f"generating_function, {size} terms",
+            lambda t=terms: F["generating_function"](t, x),
+            lambda t=terms: sympy_backend.generating_function(
+                [sympy.Integer(v) for v in t], X
+            ),
+        )
     for n in (10**6 + 3, 2**61 - 1, 10**30 + 57)[: 3 if big else 2]:
         # a new input each call (SymPy caches totient), the same on both
         # sides: primes from n and the odd number after each, half and

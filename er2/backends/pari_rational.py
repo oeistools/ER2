@@ -417,6 +417,45 @@ def solve_linear(matrix: Any, rhs: Any) -> Any:
     return pari_backend.from_pari(v)
 
 
+def _exact(a: Any) -> Fraction | None:
+    """Return an exact number (int, Fraction, SymPy Rational), or None."""
+    if type(a) is int or isinstance(a, Fraction):
+        return Fraction(a)
+    if getattr(a, "is_Rational", False) is True:
+        return Fraction(int(a.p), int(a.q))
+    return None
+
+
+def generating_function(
+    terms: list[Any], x: Any, exponential: bool = False
+) -> Any:
+    """Return ``sum a_k x^k + O(x^n)`` as a ``PowerSeries`` (D35c).
+
+    Built in PARI, so no SymPy is needed; with ``exponential=True`` the
+    coefficients are ``a_k / k!``.  It prints as SymPy's construction
+    (``x + x^2 + 2*x^3 + O(x^4)``).  The route takes exact numbers and an
+    ER2 symbol; anything else is left to SymPy.
+    """
+    from math import factorial
+
+    from er2.runtime import series
+
+    read = [_exact(a) for a in terms]
+    exact = [a for a in read if a is not None]
+    if not isinstance(x, rational.Symbol) or len(exact) < len(read):
+        return NotImplemented
+    PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
+    coefficients = [
+        a / factorial(k) if exponential else a for k, a in enumerate(exact)
+    ]
+    g = PARI.Ser(
+        [pari_backend.to_pari(c) for c in coefficients],
+        _variable(x),
+        len(coefficients),
+    )
+    return series.make(g)
+
+
 def nroots(f: Any, n: int = 15, **options: Any) -> Any:
     """Return the numerical roots of a polynomial in one variable over Q.
 

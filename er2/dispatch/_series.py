@@ -1,6 +1,8 @@
 # (c) ER2 2026
 """Public functions of power series."""
 
+from er2 import config
+
 from ._route import _call, _variable
 
 
@@ -17,6 +19,11 @@ def generating_function(sequence, x=None, n=None, exponential=False):
     ``exponential=True`` the result is the exponential generating
     function, ``sum a_k x^k / k!``.
     """
+    if x is None and config.rational_core:
+        # ER2's own x: the series is built in PARI, without SymPy (D35c)
+        from er2.runtime.rational import symbol
+
+        x = symbol("x")
     terms = list(sequence)
     if n is not None:
         terms = terms[:n]

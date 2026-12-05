@@ -881,7 +881,7 @@ This exercises all four pieces: preparser, printing, dispatch, and both backends
 
 ## 6. Design decisions
 
-Every design decision, D1–D34, with the date it was resolved and by whom; all are resolved. A
+Every design decision, D1–D35, with the date it was resolved and by whom; all are resolved. A
 new one is proposed to the maintainer and recorded here before it is implemented.
 
 - **D1 — `^` as power. ✅ Resolved (2026-09-18, Sage model, §1.1).** In `.er2` sources `^` means
@@ -1239,6 +1239,17 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   a SymPy route for `isprime` below 2^64 only wins on composites (on a prime near 2^61, 141 µs
   against PARI's 6.8 µs). Primality stays proven (APRCL) where SymPy only runs BPSW: the one
   exception to R7, chosen by the maintainer.
+
+- **D35 — What only SymPy did and PARI does better. ✅ Resolved 2026-12-05 (the proposal as
+  written).** `docs/SYMPY_TO_PARI_PROPOSAL.md` measured the six candidates left when D34 closed:
+  `echelon_form` over Q was already done (D34 step 5) and `solve` of degree ≥ 3 has nothing to
+  add (an irreducible cubic needs radicals). The maintainer accepted: (a) `series` at 0 of
+  expressions built from rational functions over Q and `log`, `exp`, `sqrt`, the trigonometric
+  and hyperbolic functions and their inverses, of arguments regular at 0, on PARI, returning a
+  `PowerSeries` (SymPy 30–370 ms, PARI 0.01–0.08 ms, same coefficients); (b) `limit` of rational
+  functions over Q at a rational point or ±oo, with SymPy's direction, and of ER2 elementary
+  values at 0, on PARI; (c) `generating_function` built in PARI as a `PowerSeries`, so it needs
+  no SymPy; (d) no `apart` for now: a new public name is an API change (STABILITY.md).
 
 ## 6.1 Code style: PEP 8
 

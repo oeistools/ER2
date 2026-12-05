@@ -48,6 +48,9 @@ What is stable already, and what is not:
   `Real` values, so a polynomial with only real roots needs no SymPy;
   complex roots are SymPy's `a + b*I`, as before. A repeated root comes out
   exact, where `sympy.nroots` gives -3.00000000000002 for -3.
+- `generating_function` of exact numbers is built in PARI and returns a
+  `PowerSeries` (D35c): it prints and typesets as before, needs no SymPy
+  and is about ×9 faster. With symbolic terms it is SymPy's, as before.
 - `isprime` of an integer above 47 with a prime factor up to 47 answers
   False at once (one gcd in C) instead of calling PARI: composites take
   1.8–2.8 µs instead of 4.4 µs. Primes still get PARI's proof.

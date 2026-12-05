@@ -44,6 +44,10 @@ What is stable already, and what is not:
   arguments work and give the same answers; what needs SymPy (`limit`, `simplify`, `pi`,
   `sqrt`…) says so and names the extra. With SymPy installed, ER2 takes the faster engine for
   each call (LANGUAGE.md §7 R7), audited by `benchmarks/routes.py`.
+- `nroots` of an ER2 polynomial runs on PARI (D34): its real roots are ER2
+  `Real` values, so a polynomial with only real roots needs no SymPy;
+  complex roots are SymPy's `a + b*I`, as before. A repeated root comes out
+  exact, where `sympy.nroots` gives -3.00000000000002 for -3.
 - `charpoly` of a matrix over Q is computed from an integer matrix: ×20 faster at 20x20, and
   faster than SymPy's.
 - `factor` of a rational function runs on PARI (D34 step 2a) and returns a `FactoredForm`: it

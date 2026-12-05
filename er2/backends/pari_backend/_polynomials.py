@@ -66,23 +66,41 @@ def nroots(expr, n=15):
     """
     if _univariate_poly(expr).degree() < 1:
         return []
+    reals, complexes = polynomial_roots(to_pari(expr), n)
+
+    def q(value):
+        return sympy.Rational(value.numerator, value.denominator)
+
+    # a root at 0 is SymPy's exact 0, not 0.0
+    return [sympy.Float(q(re), n) if re else sympy.S.Zero for re in reals] + [
+        sympy.Float(q(re), n) + sympy.Float(q(im), n) * sympy.I
+        for re, im in complexes
+    ]
+
+
+def polynomial_roots(f, n):
+    """Return the roots of a PARI polynomial over Q, for ``nroots``.
+
+    ``(reals, complexes)``: the real roots as ``Fraction`` in increasing
+    order, and the others as ``(re, im)`` pairs, sorted; each part exact
+    to ``n + 30`` digits, so that rounding it to ``n`` digits gives the
+    correctly rounded value.
+    """
+    from fractions import Fraction
+
     bits = int((n + 40) * 3.33) + 64
     scale = 10 ** (n + 30)
     reals, complexes = [], []
-    for r in PARI.polroots(to_pari(expr), precision=bits):
-        re = sympy.Rational(int(PARI.round(PARI.real(r) * scale)), scale)
-        im = sympy.Rational(int(PARI.round(PARI.imag(r) * scale)), scale)
+    for r in PARI.polroots(f, precision=bits):
+        re = Fraction(int(PARI.round(PARI.real(r) * scale)), scale)
+        im = Fraction(int(PARI.round(PARI.imag(r) * scale)), scale)
         if im == 0:
             reals.append(re)
         else:
             complexes.append((re, im))
     reals.sort()
     complexes.sort()
-    # a root at 0 is SymPy's exact 0, not 0.0
-    return [sympy.Float(re, n) if re else sympy.S.Zero for re in reals] + [
-        sympy.Float(re, n) + sympy.Float(im, n) * sympy.I
-        for re, im in complexes
-    ]
+    return reals, complexes
 
 
 def _sympy_rational(c):

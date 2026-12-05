@@ -140,6 +140,7 @@ the values in SymPy form.
 | `integrate` |  | `er2.backends.pari_elementary.integrate` |
 | `interpolate` | `er2.backends.pari_rational.interpolate` |  |
 | `lcm` | `er2.backends.pari_rational.lcm` |  |
+| `nroots` | `er2.backends.pari_rational.nroots` |  |
 | `resultant` | `er2.backends.pari_rational.resultant` |  |
 | `series` | `er2.backends.pari_rational.series` | `er2.backends.pari_elementary.series` |
 | `simplify` |  | `er2.backends.pari_elementary.unchanged` |

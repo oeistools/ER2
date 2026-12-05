@@ -45,6 +45,7 @@ RATIONAL = {
     "resultant": "resultant",
     "discriminant": "discriminant",
     "factor": "factor",
+    "nroots": "nroots",
 }
 # ER2 trigonometric values (D27, step 2): the same, with ``pari_elementary``
 TRIG = {
@@ -56,7 +57,7 @@ TRIG = {
     "series": "series",
 }
 # the routed functions whose options PARI's version handles itself
-_RATIONAL_OPTIONS = {"series", "factor"}
+_RATIONAL_OPTIONS = {"series", "factor", "nroots"}
 _RATIONAL_MODULE = "er2.runtime.rational"
 _ELEMENTARY_MODULE = "er2.runtime.elementary"
 

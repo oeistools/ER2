@@ -417,6 +417,49 @@ def solve_linear(matrix: Any, rhs: Any) -> Any:
     return pari_backend.from_pari(v)
 
 
+def nroots(f: Any, n: int = 15, **options: Any) -> Any:
+    """Return the numerical roots of a polynomial in one variable over Q.
+
+    As SymPy's ``nroots``: real roots first, increasing, then the
+    complex ones, each rounded to ``n`` digits.  The real roots are ER2
+    ``Real`` values (D34), so a polynomial with only real roots needs no
+    SymPy; complex roots are SymPy's ``a + b*I``.  Other options, or a
+    rational function, go to SymPy.
+    """
+    PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
+    g = _pari(f)
+    if (
+        options
+        or isinstance(n, bool)
+        or not isinstance(n, int)
+        or str(g.type()) != "t_POL"
+        or len(PARI.variables(g)) != 1
+    ):
+        return NotImplemented
+    from er2.backends.pari_backend._polynomials import polynomial_roots
+    from er2.runtime import real
+
+    reals, complexes = polynomial_roots(g, n)
+    prec = real.dps_to_prec(n)
+    roots: list[Any] = [real.from_fraction(r, prec) if r else 0 for r in reals]
+    if complexes:
+        from er2 import _lazy
+
+        try:
+            sympy = _lazy.sympy()
+        except ModuleNotFoundError:
+            raise _lazy.missing(
+                "`nroots()` of a polynomial with complex roots"
+            ) from None
+        roots += [
+            sympy.Float(sympy.Rational(re.numerator, re.denominator), n)
+            + sympy.Float(sympy.Rational(im.numerator, im.denominator), n)
+            * sympy.I
+            for re, im in complexes
+        ]
+    return roots
+
+
 def _number(value):
     """Whether ``value`` is an exact number (not a RationalFunction)."""
     return isinstance(value, (int, Fraction)) and not isinstance(value, bool)

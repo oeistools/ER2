@@ -60,6 +60,10 @@ def run(tmp_path, program):
             "print(A.det(), A^-1, rank(A), det(Matrix([[x, 1], [1, x]])))",
             "5 Matrix([[3/5, -1/5], [-1/5, 2/5]]) 2 x^2 - 1",
         ),
+        (
+            "sym x\nprint(nroots(x^2 - 2), nroots(x^3 - x, n=5))",
+            "[-1.41421356237310, 1.41421356237310] [-1.0000, 0, 1.0000]",
+        ),
     ],
 )
 def test_runs_without_sympy(tmp_path, program, output):
@@ -73,6 +77,10 @@ def test_runs_without_sympy(tmp_path, program, output):
     [
         ("print(float(6/pi^2))", "`pi` needs SymPy"),
         ("print(I, sqrt(2))", "`I`, `sqrt` need SymPy"),
+        (
+            "sym x\nprint(nroots(x^2 + 1))",
+            "`nroots()` of a polynomial with complex roots needs SymPy",
+        ),
         ("print(limit(1, 1, 0))", "`limit()` needs SymPy"),
     ],
 )

@@ -383,6 +383,9 @@ class QuadraticNumber:
         """Fall back to the SymPy form for SymPy's other methods."""
         if name.startswith("_"):
             raise AttributeError(name)
+        form = self._sympy_()
+        if not hasattr(form, name):  # a probe (is_square): no warning
+            raise AttributeError(name)
         if name not in _WARNED:
             _WARNED.add(name)
             warnings.warn(
@@ -391,7 +394,7 @@ class QuadraticNumber:
                 ER2PerformanceWarning,
                 stacklevel=2,
             )
-        return getattr(self._sympy_(), name)
+        return getattr(form, name)
 
     # -- output ---------------------------------------------------------
 

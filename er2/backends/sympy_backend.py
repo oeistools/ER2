@@ -56,7 +56,10 @@ def to_sympy(obj):
         return sympy.Integer(int(obj))
     if isinstance(obj, Rational):
         return sympy.Rational(obj.numerator, obj.denominator)
-    if isinstance(obj, er2_matrix.Matrix):
+    if isinstance(obj, er2_matrix.Matrix) or type(obj).__name__ in (
+        "QuadraticNumber",
+        "Real",
+    ):
         return obj._sympy_()
     if isinstance(obj, (list, tuple, set, frozenset)):
         return type(obj)(map(to_sympy, obj))

@@ -17,10 +17,15 @@ from er2.runtime.numbers import Rational
 from er2.runtime.rational import symbol
 from er2.runtime.series import PowerSeries
 
-printing.install()
 x = symbol("x")
 X = sympy.Symbol("x")
 generating_function = dispatch.FUNCTIONS["generating_function"]
+
+
+@pytest.fixture(autouse=True)
+def _er2_printing():
+    """Print as ER2 (other tests may uninstall it: notebooks)."""
+    printing.install()
 
 
 def _term(rng):

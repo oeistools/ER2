@@ -282,12 +282,12 @@ ER2 does not introduce a new interpreter. It has three parts:
 
 ## Status and roadmap
 
-**Version 0.9.2, early development** (prepared 2026-12-03, not yet a release). Milestones M1–M7 are done (M3 was the MVP). Algebra
+**Version 0.10.0, early development** (prepared 2026-12-05, not yet a release). Milestones M1–M7 are done (M3 was the MVP). Algebra
 (matrices, finite fields, `F_p`, resultants, Gröbner bases, `NumberField`), series (power,
 Dirichlet, Euler products) and the language specification are all in.
 [docs/LANGUAGE.md](https://github.com/oeistools/ER2/blob/main/docs/LANGUAGE.md) now defines the language normatively, and
 [CHANGELOG.md](https://github.com/oeistools/ER2/blob/main/CHANGELOG.md) says what is stable, what is still experimental, and what has
-changed. 0.9.1 is [on PyPI](https://pypi.org/project/er2/), the
+changed. 0.9.2 is [on PyPI](https://pypi.org/project/er2/), the
 [documentation site](https://oeistools.github.io/ER2/) is live, and
 [docs/STABILITY.md](https://github.com/oeistools/ER2/blob/main/docs/STABILITY.md) sets the
 stability policy. What remains is 1.0 itself, which freezes the syntax and the public API.
@@ -303,6 +303,7 @@ stability policy. What remains is 1.0 itself, which freezes the syntax and the p
 | 0.7 | The language specification, `docs/LANGUAGE.md`; first PyPI release | ✅ |
 | 0.8 | Speed: integers are plain `int`, PARI loads on demand, faster rationals and matrices; better REPL and errors | ✅ |
 | 0.9 | Symbolic core on PARI: rational functions, `sin`/`cos`/`exp`… of linear arguments in canonical form, `solve` and linear systems (D25–D28); elliptic curves; arithmetic functions and the user's GP functions (D29, D30) | ✅ |
+| 0.10 | SymPy optional (`er2[sympy]`), ER2 types for what PARI returns (`Matrix`, `Real`, `PowerSeries`, exact `sqrt` and `I`), the faster engine per call; `series`, `limit`, `apart` and `integrate` of rational functions on PARI (D34–D36) | prepared |
 | 1.0 | Frozen syntax and public API (documentation site and stability policy done) | in progress |
 
 Beyond the table, every PARI function is available as `pari.<name>`, and PARI's sums and integrals

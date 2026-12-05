@@ -16,9 +16,14 @@ import sympy
 from er2 import dispatch, printing
 from er2.runtime.series import PowerSeries
 
-printing.install()
 x = sympy.Symbol("x")
 series = dispatch.FUNCTIONS["series"]
+
+
+@pytest.fixture(autouse=True)
+def _er2_printing():
+    """Print as ER2 (other tests may uninstall it: notebooks)."""
+    printing.install()
 
 
 def _small(rng):

@@ -27,6 +27,16 @@ What is stable already, and what is not:
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.10.0] — 2026-12-05
+
+SymPy becomes optional (D34): `pip install er2` brings PARI only, and ER2 has its own types for
+what PARI returns (`Matrix`, `Real`, `PowerSeries`, `FactoredForm`, `PartialFractions`, and `I`
+and `sqrt` as exact quadratic numbers). With SymPy installed, each call takes the faster engine
+(LANGUAGE.md §7 R7, `docs/ROUTES.md`); `series`, `limit`, `apart`, `generating_function` and
+`integrate` of rational functions moved to PARI (D35, D36).
+
 ### Added
 
 - `I` and `sqrt` are ER2's own (D36b, D36c): `sqrt` of a rational number is

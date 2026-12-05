@@ -38,7 +38,10 @@ def _pair(rng, rows, cols, functions=False):
     return m, sympy.Matrix(m.rows, m.cols, [sympy.sympify(e) for e in flat])
 
 
-printing.install()  # SymPy's str as ER2 prints it (x^2, not x**2)
+@pytest.fixture(autouse=True)
+def _er2_printing():
+    """SymPy's str as ER2 prints it (x^2, not x**2), before every test."""
+    printing.install()
 
 
 def _text(obj):

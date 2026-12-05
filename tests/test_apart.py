@@ -14,10 +14,15 @@ import sympy
 from er2 import dispatch, printing
 from er2.runtime.rational import PartialFractions, RationalFunction, symbol
 
-printing.install()
 x, y = symbol("x"), symbol("y")
 X = sympy.Symbol("x")
 apart = dispatch.FUNCTIONS["apart"]
+
+
+@pytest.fixture(autouse=True)
+def _er2_printing():
+    """Print as ER2 (other tests may uninstall it: notebooks)."""
+    printing.install()
 
 
 def _polynomial(rng, degree):

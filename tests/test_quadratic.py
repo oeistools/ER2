@@ -18,8 +18,13 @@ from er2.runtime import quadratic
 from er2.runtime.numbers import Rational
 from er2.runtime.quadratic import I, QuadraticNumber, sqrt
 
-printing.install()
 D_VALUES = [2, 3, 5, 6, 7, 10, -1, -2, -3, -5]
+
+
+@pytest.fixture(autouse=True)
+def _er2_printing():
+    """Print as ER2 (other tests may uninstall it: notebooks)."""
+    printing.install()
 
 
 def _rational(rng):

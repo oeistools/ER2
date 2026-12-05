@@ -875,7 +875,7 @@ This exercises all four pieces: preparser, printing, dispatch, and both backends
 
 ## 6. Design decisions
 
-Every design decision, D1–D33, with the date it was resolved and by whom; all are resolved. A
+Every design decision, D1–D34, with the date it was resolved and by whom; all are resolved. A
 new one is proposed to the maintainer and recorded here before it is implemented.
 
 - **D1 — `^` as power. ✅ Resolved (2026-09-18, Sage model, §1.1).** In `.er2` sources `^` means
@@ -1198,6 +1198,16 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   then `simplify(a - b) == 0`, floating point to the precision asked, with "not compared"
   counted apart; (d) the routes for ER2 values stay outside `TABLE` until a third ER2 type
   appears.
+- **D34 — SymPy as an optional engine. ✅ Resolved 2026-12-05 (the proposal as written).**
+  Installed without SymPy, 0.9.2 runs 4 of the 17 example programs: what ties ER2 to SymPy is
+  four types (the matrix, the real, the polynomial PARI returns, the constants outside D27–D28),
+  not the operations (5 of 69 have only SymPy). `docs/SYMPY_OPTIONAL_PROPOSAL.md` has the
+  measurements. The maintainer accepted: (a) SymPy becomes the extra `er2[sympy]`, and without
+  it everything in the PARI fragment works with the same answer; (b) the install changes in a
+  0.x release, under **Changed**, once the steps are done; (c) reals are an ER2 `Real` over
+  PARI's digits, printed as now; (d) an ER2 `Matrix` for Z, Q and rational functions, SymPy's
+  for other entries; (e) `pi`, `E`, `I`, `oo`, `sqrt`, `log` without SymPy raise an error naming
+  the extra.
 
 ## 6.1 Code style: PEP 8
 

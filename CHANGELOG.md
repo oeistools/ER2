@@ -2,7 +2,7 @@
 
 All notable changes to ER2 are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). [PLAN.md](PLAN.md) has the full detail of
-each milestone, and [ARCHITECTURE.md](ARCHITECTURE.md) §6 has the design decisions (D1–D33).
+each milestone, and [ARCHITECTURE.md](ARCHITECTURE.md) §6 has the design decisions (D1–D34).
 
 ## Versioning policy
 
@@ -27,7 +27,14 @@ What is stable already, and what is not:
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- D34, SymPy as an optional engine (`docs/SYMPY_OPTIONAL_PROPOSAL.md`), step 1. Without SymPy
+  installed, what needs it now says so and how to install it: `` `pi` needs SymPy, which is not
+  installed: pip install "er2[sympy]" `` (naming the prelude names the program uses, or the
+  function called), instead of a bare `ModuleNotFoundError`. The extra `er2[sympy]` exists; SymPy
+  stays a required dependency until the last step. CI installs the wheel without SymPy and runs
+  the examples that already work without it.
 
 ## [0.9.2] — 2026-12-03
 

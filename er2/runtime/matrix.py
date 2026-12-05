@@ -110,16 +110,20 @@ def _div(a: Any, b: Any) -> Any:
 
 
 def _kind_of(entries) -> str:
-    """Return ``ZZ``, ``QQ`` or ``RF`` (rational functions) for entries."""
-    kind = "ZZ"
-    for e in entries:
-        if isinstance(e, int):
-            continue
-        if isinstance(e, Fraction):
-            kind = "QQ"
-            continue
-        return "RF"
-    return kind
+    """Return ``ZZ``, ``QQ`` or ``RF`` (rational functions) for entries.
+
+    The entries are ER2's (``_entry``): ``int``, ``Rational`` or
+    ``RationalFunction``; the types are compared directly, since
+    ``isinstance`` on ``Fraction`` goes through the ABC machinery.
+    """
+    from er2.runtime.numbers import Rational
+
+    types = set(map(type, entries))
+    if types <= {int}:
+        return "ZZ"
+    if types <= {int, Rational}:
+        return "QQ"
+    return "RF"
 
 
 def _parse(args):
@@ -171,6 +175,7 @@ def make(rows: int, cols: int, flat: list[Any]) -> Matrix:
     """Return the ER2 matrix of ER2 entries ``flat`` (row by row)."""
     m = object.__new__(Matrix)
     m._r, m._c, m._flat = int(rows), int(cols), list(flat)
+    m._k = None
     return m
 
 
@@ -225,19 +230,25 @@ def _backend():
     return pari_backend
 
 
+# Products up to this many entry multiplications (4x4 times 4x4) are done
+# in Python: below it, the round trip to PARI costs more (measured).
+_SMALL_PRODUCT = 64
+
+
 # -- the type ---------------------------------------------------------------
 
 
 class Matrix:
     """A matrix over Z, Q or Q(x, ...) (see the module docstring)."""
 
-    __slots__ = ("_c", "_flat", "_r")
+    __slots__ = ("_c", "_flat", "_k", "_r")
     # Above SymPy's matrices (10.01): with one of them on the left, SymPy
     # calls this type's reflected operator, which computes on SymPy forms
     _op_priority = 10.02
     _r: int
     _c: int
     _flat: list[Any]
+    _k: str | None  # the kind, until an entry is set
 
     def __new__(cls, *args: Any, **kwargs: Any) -> Any:
         """Build a matrix with SymPy's constructor forms.
@@ -287,7 +298,9 @@ class Matrix:
 
     def _kind(self) -> str:
         """``ZZ``, ``QQ`` or ``RF``: where the entries live."""
-        return _kind_of(self._flat)
+        if self._k is None:
+            self._k = _kind_of(self._flat)
+        return self._k
 
     def tolist(self) -> list[list[Any]]:
         """Return the rows as lists."""
@@ -357,6 +370,7 @@ class Matrix:
         else:
             k = self._index(key, len(self._flat), flat=True)
         self._flat[k] = entry
+        self._k = None
 
     def row(self, i: int) -> Matrix:
         """Return row ``i`` as a 1 x n matrix."""
@@ -537,6 +551,16 @@ class Matrix:
             )
         if not (self._r and self._c and other._c):
             return zeros(self._r, other._c)
+        if self._r * self._c * other._c <= _SMALL_PRODUCT:
+            a, b, n, k = self._flat, other._flat, self._c, other._c
+            flat = []
+            for i in range(self._r):
+                for j in range(k):
+                    total: Any = 0
+                    for t in range(n):
+                        total = total + a[i * n + t] * b[t * k + j]
+                    flat.append(total)
+            return make(self._r, k, flat)
         backend = _backend()
         return backend.from_pari(
             backend.to_pari(self) * backend.to_pari(other)
@@ -674,6 +698,14 @@ class Matrix:
         """Return ``(reduced row echelon form, pivot columns)``."""
         if kwargs:
             return self._fallback("rref", **kwargs)
+        if self._flat and self._kind() != "RF":
+            # over Q, PARI's elimination: x12 faster at 30x30
+            found = _backend().rref(self)
+            if found is not None:
+                top, pivots = found
+                flat = top._flat if pivots else []
+                flat = flat + [0] * (len(self._flat) - len(flat))
+                return make(self._r, self._c, flat), pivots
         rows = [list(r) for r in self.tolist()]
         pivots = []
         done = 0

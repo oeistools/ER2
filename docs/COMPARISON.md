@@ -100,8 +100,8 @@ ER2 numbers and SymPy objects.
 Speed: every call converts its arguments to PARI and the result back, which is the price of
 mixing PARI with Python and SymPy objects. On integers the price is small (`isprime` ×1.0,
 `factor(n)` ×1.1, `phi` ×1.8 against cypari2 itself); on matrices and polynomials it is larger
-(×2–3 at size 20 or degree 48, up to ×14 for small polynomials over F_p), because a SymPy matrix
-or polynomial has to be read and rebuilt. Code written directly in GP avoids all of it; ER2 is
+(×2–3 at size 20 or degree 48, up to ×14 for small polynomials over F_p), because a matrix
+or polynomial has to be written out for PARI and read back. Code written directly in GP avoids all of it; ER2 is
 for programs that need PARI's algorithms and Python's ecosystem in the same file.
 
 Where ER2 stops: about a thousand PARI functions are reachable as `pari.<name>`

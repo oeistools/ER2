@@ -68,7 +68,10 @@ What is stable already, and what is not:
   native; SymPy's other methods run on the SymPy form. Other entries (`sqrt(2)`, floats) give
   SymPy's `Matrix`, as before; with one on either side, the result is SymPy's. A matrix of
   rational functions goes to PARI at any size. `07_matrix.er2` runs without SymPy (10 of the
-  14 example programs).
+  14 example programs). Against SymPy's `Matrix`, on random matrices up to 30x30 over Q: `str`
+  ×15, building ×6, products ×2–9, `nullspace` ×2–4, `det` of rational functions ×5–10,
+  `inverse` ×4–10; `inverse` and `kernel` over Q as before (PARI's time). `rref` over Q runs
+  on PARI.
 - `subs` of an ER2 polynomial with SymPy's symbol of the same name (no assumptions) runs on
   PARI.
 
@@ -80,6 +83,8 @@ What is stable already, and what is not:
 
 ### Documentation
 
+- ARCHITECTURE (dispatch table, D12), README, OVERVIEW, COMPARISON and the `algebra`, `demo`
+  and `series` examples describe the D34 types (`Matrix`, `PowerSeries`, `FactoredForm`).
 - README: **References**, citing PARI/GP and SymPy as their authors ask, with the BibTeX in
   `docs/references.bib`; `CITATION.cff` lists all SymPy authors.
 

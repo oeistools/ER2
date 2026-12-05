@@ -1,8 +1,6 @@
 # (c) ER2 2026
 """Conversion of PARI results to ER2 and SymPy (from_pari)."""
 
-import re
-
 from er2.runtime.finite_field import FiniteFieldElement
 from er2.runtime.modular import Mod
 from er2.runtime.numbers import Rational
@@ -172,10 +170,6 @@ def _matrix(obj):
     return matrix.from_entries(rows, cols, [from_pari(e) for e in entries])
 
 
-_INTEGER = re.compile(r"-?\d+")
-_FRACTION = re.compile(r"(-?\d+)/(\d+)")
-
-
 def _rational_entries(obj, count):
     """Read a matrix over Z or Q from PARI's text: ints and ``Rational``.
 
@@ -203,15 +197,14 @@ def _rational_entries(obj, count):
     except ValueError:
         pass
     values = []
-    for token in tokens:
-        token = token.strip()
-        if _INTEGER.fullmatch(token):
-            values.append(int(token))
-            continue
-        fraction = _FRACTION.fullmatch(token)
-        if fraction is None:
-            return None
-        values.append(Rational(int(fraction[1]), int(fraction[2])))
+    from_coprime = Rational._from_coprime_ints
+    try:
+        for token in tokens:
+            n, slash, d = token.partition("/")
+            # PARI writes a fraction in lowest terms, denominator positive
+            values.append(from_coprime(int(n), int(d)) if slash else int(n))
+    except ValueError:
+        return None
     return values
 
 

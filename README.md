@@ -127,6 +127,9 @@ Contributions written with AI assistants follow the same rules as any other ([CO
 
 ## Algebra (0.5)
 
+Matrices over Z, Q and rational functions are ER2's own `Matrix`, computed by PARI: they print,
+index and fail as SymPy's `Matrix`, and need no SymPy (D34). Other entries give SymPy's.
+
 ```python
 sym x, y
 

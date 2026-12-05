@@ -12,8 +12,10 @@ resultants, Gröbner bases and number fields.
 
 ## Linear algebra
 
-Matrices are SymPy's `Matrix`. Rational entries go to PARI and symbolic
-ones to SymPy, and both routes agree.
+A matrix over Z, Q or rational functions is ER2's `Matrix`, computed by
+PARI, and needs no SymPy; with other entries (`sqrt(2)`, a float) it is
+SymPy's `Matrix`. It prints, indexes and fails as SymPy's, and both
+routes agree.
 
 ```{python}
 A = Matrix([[2, 4, 4], [-6, 6, 12], [10, -4, -16]])

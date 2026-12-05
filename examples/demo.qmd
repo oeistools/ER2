@@ -202,8 +202,8 @@ q * q
 
 ## Algebra (0.5)
 
-Matrices are SymPy's. Rational entries go to PARI and symbolic ones to
-SymPy, and both routes give the same answer.
+Matrices over Z, Q and rational functions are ER2's `Matrix`, computed
+by PARI; other entries give SymPy's. Both routes give the same answer.
 
 ```{python}
 M = Matrix([[2, 1], [1, 3]])

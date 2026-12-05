@@ -529,12 +529,13 @@ Public functions are generic and choose a backend by type:
 
 ```text
 factor(n: integer or rational)          → PARI  factor → Factorization
-factor(p: univariate polynomial over Q) → PARI  factor → SymPy expression (M4)
+factor(p: rational function over Q)     → PARI  factor → FactoredForm (D34 step 2a)
 factor(p: any other Expr, or options)   → SymPy factor
 gcd(a, b), lcm(a, b)                    → SymPy for expressions, PARI for numbers
 isprime(n)                              → PARI  isprime (proof)
 det, inverse, rank, kernel, charpoly,
   minpoly, solve(A, b) of a matrix over Q → PARI  (matdet, M^-1, matrank, matker, …)
+the same, ER2 Matrix over Q(x, …)       → PARI  → ER2 Matrix (D34 step 5)
 the same, other entries (symbols, floats) → SymPy matrix methods
 hermite_form, smith_form (matrix over Z) → PARI  mathnf, matsnf
 factor(f, modulus=p), gcd(f, g, modulus=p) → PARI  factormod, gcd over F_p
@@ -544,7 +545,8 @@ resultant(f, g, x), discriminant(f, x)
 the same, symbolic coefficients         → SymPy resultant, discriminant
 groebner(F, *gens), reduce(f, G)        → SymPy groebner, reduced (PARI has none)
 NumberField(f): nf, bnf, ideals        → PARI  nfinit, bnfinit, idealprimedec
-echelon_form(M)                         → SymPy rref
+echelon_form(M), ER2 Matrix              → ER2 rref (PARI over Q)
+echelon_form(M), other entries          → SymPy rref
 expand(s * t), s, t truncated series    → PARI  t_SER arithmetic (M6)
 expand(anything else)                   → SymPy expand
 minpoly(algebraic number)               → SymPy minimal_polynomial

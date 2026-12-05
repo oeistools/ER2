@@ -179,9 +179,7 @@ from ._fields import (  # noqa: F401
     prime_power,
 )
 from ._output import (  # noqa: F401
-    _FRACTION,
     _FROM_PARI,
-    _INTEGER,
     _matrix,
     _polynomial,
     _rational_entries,
@@ -200,6 +198,7 @@ from ._matrices import (  # noqa: F401
     kernel,
     minpoly,
     rank,
+    rref,
     smith_form,
     solve_linear,
 )

@@ -1133,7 +1133,7 @@ as backends where they are measured to help.
 | D7  | expensive factorizations               | M3        | ✅ resolved: full + Ctrl-C + `limit=`              |
 | D8  | `Omega` → `bigomega`              | M3        | ✅ resolved: `bigomega`                            |
 | D10 | exposure of PARI functions             | M3        | ✅ resolved: curated prelude plus `pari.`          |
-| D12 | matrix type                            | M5        | ✅ resolved: SymPy `Matrix`, backend in `dispatch` |
+| D12 | matrix type                            | M5        | ✅ resolved: SymPy `Matrix`, backend in `dispatch`; revised by D34d: ER2 `Matrix` over Z, Q, Q(x) |
 | D13 | finite-field syntax                    | M5        | ✅ resolved: `GF(9)`, generator `a`, `ffinit`       |
 | D14 | number-field API                       | M5        | ✅ resolved: `NumberField` class, cached `bnf`     |
 | D15 | scope of 0.5                           | M5        | ✅ resolved: all of M5; number fields may slip to 0.5.1 |

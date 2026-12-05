@@ -83,6 +83,34 @@ def kernel(matrix):
     return _EchelonBasis(vectors) if echelon else vectors
 
 
+# The reduced row echelon form over Q in one GP call, the way of
+# _GP_KERNEL: B a basis of the row space, c its pivot columns, and
+# B[, c]^-1 * B is the echelon form when c are the leftmost independent
+# columns, which is checked.  [R, c, 1], or [R, c, 0] if not echelon.
+_GP_RREF = _gp(
+    "_GP_RREF",
+    "(A) -> my(B = matimage(A~)~, c, R);"
+    " if(#B == 0, return([B, [], 1]));"
+    " c = vecsort(Vec(matindexrank(B)[2]));"
+    " R = vecextract(B, c)^-1 * B;"
+    " for(i = 1, #c, for(j = 1, c[i] - 1, if(R[i, j], return([R, c, 0]))));"
+    " [R, c, 1]",
+)
+
+
+def rref(matrix):
+    """Return ``(rows, pivots)`` of the echelon form over Q, or None.
+
+    ``rows`` are the nonzero rows as an ER2 matrix, ``pivots`` the
+    pivot columns from 0; None when PARI's pivot columns were not the
+    leftmost ones (the caller does Gauss-Jordan itself).
+    """
+    result, pivots, echelon = _GP_RREF(to_pari(matrix))
+    if not echelon:
+        return None
+    return from_pari(result), tuple(int(c) - 1 for c in pivots)
+
+
 def charpoly(matrix, var):
     """Return the characteristic polynomial ``det(var*I - matrix)``."""
     return from_pari(PARI.charpoly(to_pari(matrix), variable(var.name)))

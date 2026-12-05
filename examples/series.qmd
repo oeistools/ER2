@@ -14,8 +14,9 @@ Euler products.
 
 ## Power series
 
-A power series is an ordinary expression with an `O()` term — not a new
-type (D18). So everything Python and SymPy already do keeps working.
+A power series prints as SymPy's, with an `O()` term (D18). Over Q,
+around 0, it is ER2's `PowerSeries`, held by PARI (D34); SymPy's other
+methods still work on it.
 
 ```{python}
 sym x
@@ -25,9 +26,9 @@ print(s)
 print(t)
 ```
 
-Multiplication is the one thing that needs care: SymPy leaves `s * t`
-**unevaluated**, so `expand` is what does the work. ER2 sends that to
-PARI, which is 3 to 13 times faster depending on the precision.
+Multiplication: SymPy leaves `s * t` **unevaluated** until `expand`;
+ER2 computes it at once in PARI, 3 to 13 times faster depending on the
+precision, and `expand` gives it back unchanged.
 
 ```{python}
 expand(s * t)

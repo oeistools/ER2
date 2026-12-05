@@ -1,0 +1,10 @@
+---
+title: "Values and types"
+---
+
+::: {.callout-note appearance="simple"}
+What ER2 computes with: its numbers and symbolic values, when a value becomes SymPy's, and how
+to work with SymPy and other libraries.
+:::
+
+{{< include ../docs/TYPES.md >}}

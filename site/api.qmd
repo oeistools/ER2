@@ -1,0 +1,9 @@
+---
+title: "API reference"
+---
+
+::: {.callout-note appearance="simple"}
+ER2's public functions and types, generated from their docstrings.
+:::
+
+{{< include ../docs/API.md >}}

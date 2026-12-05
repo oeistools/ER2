@@ -31,6 +31,10 @@ website:
         text: Language
       - href: comparison.qmd
         text: Compared
+      - href: types.qmd
+        text: Types
+      - href: api.qmd
+        text: API reference
       - href: reference.qmd
         text: PARI reference
       - href: quarto.qmd

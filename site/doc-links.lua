@@ -25,6 +25,8 @@ local pages = {
   ["BENCHMARKS.md"] = "benchmarks.html",
   ["PERFORMANCE.md"] = "performance.html",
   ["UPGRADING.md"] = "upgrading.html",
+  ["API.md"] = "api.html",
+  ["TYPES.md"] = "types.html",
 }
 
 -- Everything else lives in the repository and is linked there.

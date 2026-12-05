@@ -31,7 +31,9 @@ Nothing yet.
 
 ## [0.10.0] — 2026-12-05
 
-Upgrading from 0.9: [docs/UPGRADING.md](docs/UPGRADING.md).
+Upgrading from 0.9: [docs/UPGRADING.md](docs/UPGRADING.md). New documentation: the API
+reference generated from the docstrings ([docs/API.md](docs/API.md), `make sync-api`) and a
+guide to ER2's values and types ([docs/TYPES.md](docs/TYPES.md)), both on the site.
 
 SymPy becomes optional (D34): `pip install er2` brings PARI only, and ER2 has its own types for
 what PARI returns (`Matrix`, `Real`, `PowerSeries`, `FactoredForm`, `PartialFractions`, and `I`

@@ -309,9 +309,17 @@ stability policy. What remains is 1.0 itself, which freezes the syntax and the p
 Beyond the table, every PARI function is available as `pari.<name>`, and PARI's sums and integrals
 take Python functions (`pari.sum(lambda n: 1/n^2, 1, 10)`). Your own GP functions too: put `.gp`
 files in `~/.config/er2/gp/` (or in the directories of `ER2_GP_PATH`) and ER2 reads them when
-PARI starts, so `jordantot(n,k)=...` in a file is `pari.jordantot(10, 2)`. A `.gp` file runs as
-PARI code when it is read, so keep there only files you trust. Deeper CPython integration comes only
-after the syntax is stable.
+PARI starts, so `jordantot(n,k)=...` in a file is `pari.jordantot(10, 2)`. Deeper CPython
+integration comes only after the syntax is stable.
+
+**The `.gp` files run as code.** ER2 reads every `*.gp` in `$XDG_CONFIG_HOME/er2/gp/` (by default
+`~/.config/er2/gp/`) and in each directory of `ER2_GP_PATH` (separated like `PATH`), in name
+order, the first time a program uses PARI, in every program, the REPL and every notebook. Each
+file runs as GP code with your permissions, so keep there only files you wrote or trust, and do
+not add a directory others can write to `ER2_GP_PATH`. There is no switch to turn the loading off:
+to run without your files, point `XDG_CONFIG_HOME` to a directory without `er2/gp` (for example
+`XDG_CONFIG_HOME=$(mktemp -d) er2 program.er2`) and leave `ER2_GP_PATH` unset. A file PARI cannot
+read gives a warning naming it, and the others are still read.
 
 ## Development
 

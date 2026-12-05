@@ -43,6 +43,9 @@ and `sqrt` as exact quadratic numbers). With SymPy installed, each call takes th
 
 ### Added
 
+- The arithmetic functions of the prelude accept a `range` (D37a): `phi(range(1, 10001))` is
+  the list of values, computed in one GP call, ×6–7 faster than a loop; extra arguments too
+  (`sigma(range(1, 100), 2)`).
 - `ER2_NO_USER_GP=1` in the environment runs without the user's `.gp` files (D37c).
 - `I` and `sqrt` are ER2's own (D36b, D36c); a `QuadraticNumber` hashes as its SymPy form,
   importing SymPy when it is installed, so its hash never changes once SymPy loads: `sqrt` of a rational number is

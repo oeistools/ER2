@@ -18,6 +18,9 @@ why a SymPy method warns. The full list of names is in the [API reference](API.m
 | `Factorization` | `factor(n)` of an integer | `2^3 * 3^2 * 5` |
 | `float` | a float literal, as in Python | `2.5` |
 
+An arithmetic function given a `range` returns the list of its values, computed by PARI in one
+call: `phi(range(1, 10001))` is ×6–7 faster than `[phi(n) for n in range(1, 10001)]`.
+
 Integer and rational results stay exact: `1/3 + 1/6` is `1/2`, `2^-1` is `1/2`. A float enters only
 when the program writes one, and then the result is a float, as in Python.
 

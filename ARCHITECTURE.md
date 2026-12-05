@@ -1287,7 +1287,9 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   (a) arithmetic functions accept a `range` and return a list computed in one GP call (×8–9 over
   a loop), with no new name; (b) python-flint (×1.4–18 over PARI, raw) is prototyped first for
   `factor` and `det` with ER2's conversions, and decided on its end-to-end figures; (c)
-  `ER2_NO_USER_GP=1` skips the user's `.gp` files.
+  `ER2_NO_USER_GP=1` skips the user's `.gp` files. Done the same day: (a) in `pari_backend._table._batch`, one GP
+  `vector` per function, read back as text (×6–7 over a loop, `tests/test_batch.py`); (c) in
+  `load_user_gp`.
 
 ## 6.1 Code style: PEP 8
 

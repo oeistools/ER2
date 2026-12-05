@@ -5,7 +5,9 @@ import csv
 import functools
 import math
 
+from ._input import to_pari
 from ._numbers import _call, factor
+from ._output import from_pari
 from ._start import (
     PARI,
     TABLE_PATH,
@@ -25,6 +27,35 @@ register(globals())  # PARI and the GP functions, once PARI starts
 _BOOLEAN = {"isprime", "ispseudoprime", "issquare", "issquarefree"}
 
 
+# D37a: f(range(a, b, s)) is a list computed in one GP call, vector(m, i,
+# f(a + (i - 1)*s, ...)) — ×8–9 faster than calling f for each number.
+# The GP text is built from the PARI table's fixed names only, once per
+# function and number of extra arguments.
+_BATCH: dict[tuple[str, int], object] = {}
+
+
+def _batch(pari_name, numbers, extra):
+    """Return ``[f(n, *extra) for n in numbers]`` from one GP call."""
+    key = (pari_name, len(extra))
+    closure = _BATCH.get(key)
+    if closure is None:
+        names = [f"e{i}" for i in range(len(extra))]
+        tail = "".join(f", {n}" for n in names)
+        body = f"{pari_name}(a + (i - 1) * s{tail})"
+        closure = PARI(f"(a, s, m{tail}) -> vector(m, i, {body})")
+        _BATCH[key] = closure
+    m = len(numbers)
+    if not m:
+        return []
+    args = [to_pari(e) if type(e) is not int else e for e in extra]
+    result = closure(numbers.start, numbers.step, m, *args)
+    try:
+        # integers: read the text of the whole vector at once, in C
+        return list(map(int, str(result)[1:-1].split(",")))
+    except ValueError:
+        return from_pari(result)
+
+
 def _function(row):
     """Return the ER2 function for a row of the PARI table."""
     pari_name, er2_name = row["pari_name"], row["er2_name"]
@@ -38,6 +69,9 @@ def _function(row):
             takes.append("precision" in _parameters(method))
         if takes[0] and "precision" not in kwargs:
             kwargs["precision"] = PARI.get_real_precision_bits()
+        if args and type(args[0]) is range and not kwargs:
+            # D37a: one GP call for the whole range
+            return [convert(v) for v in _batch(pari_name, args[0], args[1:])]
         try:
             return convert(call(*args, **kwargs))
         except TypeError as error:

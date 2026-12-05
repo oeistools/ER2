@@ -111,9 +111,20 @@ def rref(matrix):
     return from_pari(result), tuple(int(c) - 1 for c in pivots)
 
 
+# The characteristic polynomial over Q from an integer matrix: with d the
+# common denominator, charpoly(A)(x) = charpoly(d*A)(d*x) / d^n, and PARI's
+# modular algorithm over Z is x20 faster than over Q at 20x20 (29 ms
+# against 1.4 ms; SymPy 17 ms; benchmarks/routes.py).
+_GP_CHARPOLY = _gp(
+    "_GP_CHARPOLY",
+    "(A, v) -> my(d = denominator(A));"
+    " if(d == 1, charpoly(A, v), subst(charpoly(d * A, v), v, d * v) / d^#A)",
+)
+
+
 def charpoly(matrix, var):
     """Return the characteristic polynomial ``det(var*I - matrix)``."""
-    return from_pari(PARI.charpoly(to_pari(matrix), variable(var.name)))
+    return from_pari(_GP_CHARPOLY(to_pari(matrix), variable(var.name)))
 
 
 def minpoly(obj, var):

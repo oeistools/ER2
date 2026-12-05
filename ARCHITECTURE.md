@@ -1231,7 +1231,14 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   and fails (SymPy's exception classes when installed, ER2's with the same names otherwise) as
   SymPy's mutable `Matrix`; `_op_priority` above SymPy's lets a SymPy matrix on the left hand
   the operation over, and a mixed result is SymPy's. `tests/test_matrix.py` compares both on
-  random input.
+  random input. Step 6: SymPy is the extra `er2[sympy]` (`pip install er2` brings cypari2
+  only), and dispatch takes the faster engine when both can answer (LANGUAGE.md §7 R7,
+  maintainer's addition of 2026-12-05). `benchmarks/routes.py` audits it: it times the chosen
+  route against SymPy's on the same ER2 values, conversions included, with fresh inputs (SymPy
+  caches results). It made `charpoly` over Q go through an integer matrix (×20) and showed that
+  a SymPy route for `isprime` below 2^64 only wins on composites (on a prime near 2^61, 141 µs
+  against PARI's 6.8 µs). Primality stays proven (APRCL) where SymPy only runs BPSW: the one
+  exception to R7, chosen by the maintainer.
 
 ## 6.1 Code style: PEP 8
 

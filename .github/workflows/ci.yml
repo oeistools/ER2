@@ -67,7 +67,8 @@ jobs:
       - name: Install the oldest sympy and cypari2 that pyproject.toml allows
         run: |
           pins=$(uv run --no-sync python -c 'import tomllib
-          deps = tomllib.load(open("pyproject.toml", "rb"))["project"]["dependencies"]
+          project = tomllib.load(open("pyproject.toml", "rb"))["project"]
+          deps = project["dependencies"] + project["optional-dependencies"]["sympy"]
           print(" ".join(d.replace(">=", "==") for d in deps))')
           echo "$pins"
           uv pip install $pins
@@ -84,7 +85,7 @@ jobs:
         with:
           cache-suffix: ${{ github.job }}
       - run: |
-          uv export --locked --no-dev --no-emit-project -o "$RUNNER_TEMP/req.txt"
+          uv export --locked --no-dev --all-extras --no-emit-project -o "$RUNNER_TEMP/req.txt"
           uvx pip-audit --strict --disable-pip -r "$RUNNER_TEMP/req.txt"
 
   quarto:
@@ -185,12 +186,12 @@ jobs:
           "$sdist/bin/er2" "$RUNNER_TEMP/first.er2" > "$RUNNER_TEMP/actual"
           diff "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
       - name: Without SymPy, what PARI computes alone runs (D34)
-        # The list grows with the steps of docs/SYMPY_OPTIONAL_PROPOSAL.md.
+        # pip install er2 brings no SymPy; what needs it says so.
         run: |
-          bare="$RUNNER_TEMP/bare"
-          uv venv "$bare" --python "${{ matrix.python-version }}"
-          uv pip install --python "$bare/bin/python" --no-deps dist/er2-*.whl
-          uv pip install --python "$bare/bin/python" "cypari2>=2.2.3"
+          bare="$RUNNER_TEMP/clean"
+          if "$bare/bin/python" -c "import sympy" 2> /dev/null; then
+            echo "pip install er2 installed SymPy"; exit 1
+          fi
           for f in examples/hello.er2 examples/mvp.er2 examples/syntax.er2 \
                    examples/ten/01_mersenne.er2 \
                    examples/ten/02_factorization.er2 examples/ten/04_moebius.er2 \
@@ -208,6 +209,12 @@ jobs:
           fi
           grep -q 'needs SymPy, which is not installed: pip install "er2\[sympy\]"' \
             "$RUNNER_TEMP/err"
+      - name: With the extra er2[sympy], SymPy's names work
+        run: |
+          venv="$RUNNER_TEMP/clean"
+          wheel=$(ls dist/er2-*.whl)
+          uv pip install --python "$venv/bin/python" "er2[sympy] @ file://$PWD/$wheel"
+          test "$("$venv/bin/er2" "$RUNNER_TEMP/pi.er2")" = "0.6079271018540267"
       - name: A type checker reads the wheel's annotations (py.typed)
         run: |
           venv="$RUNNER_TEMP/clean"

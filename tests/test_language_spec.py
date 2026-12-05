@@ -333,6 +333,8 @@ COVERAGE = {
     "§7 R3": "tests/test_series.py",
     "§7 R4": "tests/backends/test_pari_types.py",
     "§7 R5": "tests/backends/test_pari_closures.py",
+    "§7 R6": "tests/test_without_sympy.py",
+    "§7 R7": "tests/test_routes.py",
     "§8.2 R1": "tests/backends/test_sympy_backend.py",
     "§8.2 R2": PRINTING,
     "§8.2 R3": "tests/backends/test_sympy_backend.py",

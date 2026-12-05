@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | **Accepted** 2026-12-05: D34a–D34e as proposed (§4). Done: steps 1–5 of §5 |
+| Status | **Accepted** 2026-12-05: D34a–D34e as proposed (§4). Done: all six steps of §5 |
 | Follows | The idea of 2026-11-27 (a symbolic core of ER2's own on PARI, SymPy an optional engine), after D25–D32 put that core in place |
 | Measurements | ER2 0.9.2 wheel on Python 3.14; PARI 2.17.2, cypari2 2.2.9, SymPy 1.14.0 |
 
@@ -91,4 +91,10 @@ To get there, ER2 needs its own form for the four types of §2:
    compares it with SymPy's `Matrix` on random input (text, LaTeX, arithmetic, `det`, `inv`,
    `rank`, `nullspace`, `rref`, indexing, errors). `07_matrix` runs without SymPy: 10 of the 14
    `.er2` examples.
-6. `pyproject.toml`: SymPy to the extra (D34a, D34b); README, LANGUAGE.md §2 and CHANGELOG.
+6. `pyproject.toml`: SymPy to the extra (D34a, D34b); README, LANGUAGE.md and CHANGELOG. Done:
+   `pip install er2` brings cypari2 only. The maintainer added (2026-12-05) that with SymPy
+   installed ER2 must still take the faster engine for each call: LANGUAGE.md §7 R7, and
+   `benchmarks/routes.py`, which times every route with a SymPy alternative against it (114
+   cases). It found `charpoly` over Q slower than SymPy's (now ×20 faster, from an integer
+   matrix); the only cases left where SymPy is faster are primality *proofs* of large primes,
+   kept by the maintainer's decision.

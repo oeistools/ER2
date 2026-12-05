@@ -548,11 +548,25 @@ and reports where an answer differs, so a user can check R2 on their own input.
 NOT receive a raw `cypari2.gen`, and MUST NOT need to know that PARI was involved.
 
 **R5.** No backend object may outlive the call that produced it. ER2 types store plain Python
-data. There is exactly one exception (D26c, extended by D27b): a `RationalFunction` (§6.2 R5) or a
-`ElementaryFunction` (§6.2 R6) holds a PARI object that cypari2 has moved off PARI's stack, and tests
-pin that it survives `pari.set_stack`.
+data. There is exactly one exception (D26c, extended by D27b and D34): a `RationalFunction` (§6.2
+R5), an `ElementaryFunction` (§6.2 R6) or a `PowerSeries` holds a PARI object that cypari2 has
+moved off PARI's stack, and tests pin that it survives `pari.set_stack`.
 
 R5 is what makes `pari.set_stack` — which discards PARI's stack — safe to call at any time.
+
+**R6.** SymPy is an optional engine (D34): `pip install er2` brings PARI only, and `pip install
+"er2[sympy]"` adds SymPy. Without it, every call that PARI or ER2 computes MUST work and give the
+answer it gives with SymPy (R2); a call or a prelude name that needs SymPy (`limit`, `integrate`
+of a non-elementary value, `pi`, `sqrt`…) MUST fail at once with a `ModuleNotFoundError` naming
+it and the extra.
+
+**R7.** When both engines can compute a call, dispatch SHOULD take the faster one for that input
+(D34, 2026-12-05). The routes and their thresholds are measured, not assumed:
+`benchmarks/routes.py` times the chosen route against SymPy's on the same ER2 values, conversions
+included, and reports any case where SymPy's is faster. One exception is deliberate: `isprime`,
+`factor` and the functions built on them *prove* primality (PARI's APRCL) where SymPy only tests
+it (BPSW), so they keep PARI's route even where SymPy's is faster on large primes
+(`ispseudoprime` is the fast test).
 
 ---
 
@@ -731,6 +745,7 @@ below is the summary by area.
 | §3.5, §6.2 (symbols) | `tests/test_language_spec.py` |
 | §6.1 (the prelude) | `tests/test_lazy_sympy.py`, `tests/test_language_spec.py` |
 | §7 R2 (both backends agree) | `tests/test_dispatch.py` and each backend's tests |
+| §7 R6, R7 (SymPy optional; the faster engine) | `tests/test_without_sympy.py`, `tests/test_routes.py`, `benchmarks/routes.py` |
 | §9 (printing and LaTeX) | `tests/test_printing.py`, `tests/test_latex_coverage.py` |
 | §10 (notebooks and Quarto) | `tests/notebooks/test_notebooks.py` |
 | Appendix A (precedence) | `tests/test_language_spec.py` |

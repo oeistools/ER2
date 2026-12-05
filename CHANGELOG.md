@@ -38,6 +38,14 @@ What is stable already, and what is not:
 
 ### Changed
 
+- **SymPy is optional** (D34 step 6): `pip install er2` installs ER2 and cypari2 only, and
+  `pip install "er2[sympy]"` adds SymPy. Without it, number theory, exact arithmetic,
+  polynomials, rational functions, power series, matrices and elementary functions of linear
+  arguments work and give the same answers; what needs SymPy (`limit`, `simplify`, `pi`,
+  `sqrt`…) says so and names the extra. With SymPy installed, ER2 takes the faster engine for
+  each call (LANGUAGE.md §7 R7), audited by `benchmarks/routes.py`.
+- `charpoly` of a matrix over Q is computed from an integer matrix: ×20 faster at 20x20, and
+  faster than SymPy's.
 - `factor` of a rational function runs on PARI (D34 step 2a) and returns a `FactoredForm`: it
   prints and typesets as before, and computes as its value, so `factor(2*x^2 - 2) + 2` is
   `2*x^2`. `mvp.er2` and `syntax.er2` now run without SymPy.

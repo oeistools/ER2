@@ -43,9 +43,16 @@ inside the cypari2 wheel, so there is nothing else to install.
 
 ```bash
 pip install er2                 # or: uv tool install er2
+pip install "er2[sympy]"        # with SymPy, for limit, integrate, simplify, pi, sqrt…
 pip install "er2[jupyter]"      # with the Jupyter kernel
 pip install "er2[oeis]"         # with access to the OEIS
 ```
+
+`pip install er2` brings PARI only (through cypari2): number theory, exact arithmetic,
+polynomials, rational functions, power series, matrices and `sin`/`exp`… of linear arguments all
+work without SymPy. What only SymPy does (`limit`, `simplify`, Gröbner bases, `pi`, `sqrt`…) needs
+the `er2[sympy]` extra, and says so if it is missing. With SymPy installed, ER2 still takes the
+faster engine for each call.
 
 Save this as `hello.er2` and run `er2 hello.er2`:
 
@@ -270,7 +277,7 @@ ER2 does not introduce a new interpreter. It has three parts:
 
 1. **Preparser.** A token-level, source-to-source translation from `.er2` to Python.
 2. **Runtime.** The `er2` package provides the mathematical types and the functions (`factor`, `diff`, `phi`, …).
-3. **Backends.** PARI, through [cypari2](https://github.com/sagemath/cypari2), computes number theory and the symbolic values ER2 keeps in canonical form (rational functions, and `sin`, `cos`, `exp`… of linear arguments); [SymPy](https://www.sympy.org/) handles the rest of symbolic computation. ER2 chooses the backend automatically and both give the same answer, so `factor` works on both polynomials and integers.
+3. **Backends.** PARI, through [cypari2](https://github.com/sagemath/cypari2), computes number theory and the symbolic values ER2 keeps in canonical form (rational functions, and `sin`, `cos`, `exp`… of linear arguments); [SymPy](https://www.sympy.org/), optional (`er2[sympy]`), handles the rest of symbolic computation. ER2 chooses the faster backend automatically and both give the same answer, so `factor` works on both polynomials and integers.
 
 ## Status and roadmap
 
@@ -317,9 +324,9 @@ make preview FILE=my_doc.qmd    # live Quarto preview with the ER2 kernel
 `make` lists every target. `make install-global` puts `er2` in `~/.local/bin`. It is an editable
 install, so it follows changes to the code, and it registers the ER2 kernel for your user.
 
-We keep dependencies deliberately minimal: `sympy` and `cypari2` at runtime, plus `ipykernel` and
-`oeis-tools` as the optional `er2[jupyter]` and `er2[oeis]` extras. Development uses `pytest` and
-`ruff`. The code follows [PEP 8](https://peps.python.org/pep-0008/).
+We keep dependencies deliberately minimal: `cypari2` at runtime, plus `sympy`, `ipykernel` and
+`oeis-tools` as the optional `er2[sympy]`, `er2[jupyter]` and `er2[oeis]` extras. Development
+uses `pytest`, `ruff` and `sympy`. The code follows [PEP 8](https://peps.python.org/pep-0008/).
 
 ## Contributing
 

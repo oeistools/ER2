@@ -117,6 +117,8 @@ What is stable already, and what is not:
 
 ### Documentation
 
+- `docs/COMPARISON.md`: the SymPy and PARI/GP sections become advantages and disadvantages,
+  with the measured figures of BENCHMARKS.md and ROUTES.md (SymPy optional, D35 routes).
 - `docs/ROUTES.md` (`make routes`): how ER2 picks the faster engine, how it is measured, the
   exception for primality proofs, and the timings of 114 routes against SymPy's.
 - ARCHITECTURE (dispatch table, D12), README, OVERVIEW, COMPARISON and the `algebra`, `demo`

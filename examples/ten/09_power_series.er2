@@ -1,4 +1,4 @@
-# Power series: SymPy expressions with an O() term, multiplied by PARI.
+# Power series: computed by PARI, printed as SymPy prints them.
 sym x
 
 e = series(exp(x), x, 0, 8)

@@ -63,6 +63,21 @@ def _polynomial(obj):
 
 
 def _series(obj):
+    """Convert a ``t_SER`` to an ER2 ``PowerSeries`` (D34 step 2b).
+
+    Only a series in one variable with rational coefficients, and not
+    inside a callback that PARI runs (D26c); any other is SymPy's.
+    """
+    from er2.runtime import series
+
+    from ._input import in_callback
+
+    if not in_callback() and series.rational_coefficients(obj):
+        return series.make(obj)
+    return _sympy_series(obj)
+
+
+def _sympy_series(obj):
     """Convert a ``t_SER`` to a SymPy series ``p + O(x^n)``.
 
     ``expand`` only when there is something to expand.  ``_polynomial``
@@ -80,7 +95,9 @@ def _series(obj):
     body = _sympify(from_pari(truncated))
     if truncated.type() != "t_POL" or len(body.free_symbols) != 1:
         body = sympy.expand(body)
-    return body + sympy.O(sympy.Symbol(str(var)) ** precision)
+    symbol = sympy.Symbol(str(var))
+    # O(1) keeps its variable, as SymPy's own series write it
+    return body + sympy.Order(symbol**precision, (symbol, 0))
 
 
 def _matrix(obj):

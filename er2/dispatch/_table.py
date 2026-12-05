@@ -10,6 +10,7 @@ from ._predicates import (
     anything,
     extension_univariate,
     number,
+    power_series,
     rational_univariate,
     rational_univariate_digits,
     series_product,
@@ -33,8 +34,15 @@ from ._predicates_matrix import (
     square_rational_matrix,
 )
 
+
+def _unchanged(value):
+    """Return ``value``: it is already in canonical form."""
+    return value
+
+
 TABLE: dict[str, list[tuple[Callable[..., object], object]]] = {
     "expand": [
+        (power_series, _unchanged),
         (series_product, pari_backend.expand_series),
         (anything, sympy_backend("expand")),
     ],

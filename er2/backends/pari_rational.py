@@ -257,9 +257,11 @@ def series(
 ) -> Any:
     """Return the power series around 0 of a rational function in x.
 
-    The result is SymPy's ``p + O(x^n)``, the same as ``sympy.series``;
-    any other case (another point, a direction, several variables, a
-    polynomial, which SymPy returns without ``O``) goes to SymPy.
+    The result is ER2's ``PowerSeries`` ``p + O(x^n)``, the same as
+    ``sympy.series``.  A Laurent polynomial whose terms all have degree
+    below ``n`` is its own series, without ``O``, as SymPy gives it.
+    Any other case (another point, a direction, several variables) goes
+    to SymPy.
     """
     variables = _variables(f)
     if (
@@ -270,10 +272,18 @@ def series(
         or n < 1
         or len(variables) != 1
         or (x is not None and str(_variable(x)) != str(variables[0]))
-        or is_polynomial(f)
     ):
         return NotImplemented
-    s = pari_backend._GP_SERIES(_pari(f), variables[0], int(n))
+    PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
+    var = variables[0]
+    numerator, denominator = numerator_denominator(f)
+    if int(PARI.poldegree(denominator, var)) == int(
+        PARI.valuation(denominator, var)
+    ) and int(PARI.poldegree(numerator, var)) - int(
+        PARI.poldegree(denominator, var)
+    ) < int(n):
+        return f  # exact: SymPy writes no O term
+    s = pari_backend._GP_SERIES(_pari(f), var, int(n))
     return pari_backend.from_pari(s)
 
 

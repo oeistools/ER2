@@ -9,6 +9,7 @@ from er2.runtime.finite_field import FiniteFieldElement
 from er2.runtime.modular import Mod
 from er2.runtime.qfb import Qfb
 from er2.runtime.rational import RationalFunction
+from er2.runtime.series import PowerSeries
 
 from ._start import _GP_INFINITY, PARI, _Gen, _gp, register, start, sympy
 
@@ -26,6 +27,8 @@ def to_pari(obj):
         return obj
     if isinstance(obj, RationalFunction):
         return obj._pari()  # the PARI object it already holds (D26)
+    if isinstance(obj, PowerSeries):
+        return obj._pari()  # its t_SER (D34 step 2b)
     if isinstance(obj, (bool, int)):
         return PARI(int(obj))
     if isinstance(obj, Fraction):

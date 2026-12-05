@@ -138,16 +138,34 @@ def series_product(args, kwargs):
     return len(variables) == 1 and points == {sympy.S.Zero}
 
 
+def _is_power_series(value):
+    """Whether ``value`` is an ER2 ``PowerSeries`` (D34 step 2b)."""
+    module = sys.modules.get("er2.runtime.series")
+    return module is not None and isinstance(value, module.PowerSeries)
+
+
+def power_series(args, kwargs):
+    """Whether the one argument is an ER2 ``PowerSeries``."""
+    return len(args) == 1 and not kwargs and _is_power_series(args[0])
+
+
 def truncated_series(args, kwargs):
     """Whether every argument is a univariate series around 0.
 
     These operations exist only in PARI (M6 task 1), so the predicate
-    guards the conversion rather than choosing between backends.
+    guards the conversion rather than choosing between backends.  An
+    ER2 ``PowerSeries`` always is one.
     """
-    if not args or kwargs or not _lazy.sympy_loaded():
+    if not args or kwargs:
+        return False
+    if all(_is_power_series(a) for a in args):
+        return True
+    if not _lazy.sympy_loaded():
         return False
     sympy = sys.modules["sympy"]
     for expr in args:
+        if _is_power_series(expr):
+            continue
         if not isinstance(expr, sympy.Expr):
             return False
         order = expr.getO()

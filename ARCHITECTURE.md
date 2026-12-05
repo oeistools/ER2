@@ -1210,7 +1210,8 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   the extra. Step 2, decided the same day: `factor` of a rational function returns a
   `FactoredForm`, a `RationalFunction` that prints as SymPy's factored form and computes as its
   value (LANGUAGE.md §6.2 R5); `series` gets a power series type of ER2's own, in a separate
-  step.
+  step: `PowerSeries` (`er2/runtime/series.py`) holds PARI's `t_SER`, the third type allowed
+  to keep a PARI object alive (D26c), and its arithmetic is eager.
 
 ## 6.1 Code style: PEP 8
 

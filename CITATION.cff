@@ -40,9 +40,10 @@ references:
     authors:
       - name: "The PARI Group"
     version: "2.17.2"
+    year: 2025
     institution:
-      name: "Université de Bordeaux"
-    url: "https://pari.math.u-bordeaux.fr/"
+      name: "Univ. Bordeaux"
+    url: "http://pari.math.u-bordeaux.fr/"
   - type: software
     title: "cypari2"
     authors:
@@ -59,7 +60,52 @@ references:
         given-names: Mateusz
       - family-names: Čertík
         given-names: Ondřej
-      - name: "et al."
+      - family-names: Kirpichev
+        given-names: Sergey B.
+      - family-names: Rocklin
+        given-names: Matthew
+      - family-names: Kumar
+        given-names: AMiT
+      - family-names: Ivanov
+        given-names: Sergiu
+      - family-names: Moore
+        given-names: Jason K.
+      - family-names: Singh
+        given-names: Sartaj
+      - family-names: Rathnayake
+        given-names: Thilina
+      - family-names: Vig
+        given-names: Sean
+      - family-names: Granger
+        given-names: Brian E.
+      - family-names: Muller
+        given-names: Richard P.
+      - family-names: Bonazzi
+        given-names: Francesco
+      - family-names: Gupta
+        given-names: Harsh
+      - family-names: Vats
+        given-names: Shivam
+      - family-names: Johansson
+        given-names: Fredrik
+      - family-names: Pedregosa
+        given-names: Fabian
+      - family-names: Curry
+        given-names: Matthew J.
+      - family-names: Terrel
+        given-names: Andy R.
+      - family-names: Roučka
+        given-names: Štěpán
+      - family-names: Saboo
+        given-names: Ashutosh
+      - family-names: Fernando
+        given-names: Isuru
+      - family-names: Kulal
+        given-names: Sumith
+      - family-names: Cimrman
+        given-names: Robert
+      - family-names: Scopatz
+        given-names: Anthony
     journal: "PeerJ Computer Science"
     volume: 3
     start: e103

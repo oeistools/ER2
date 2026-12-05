@@ -330,8 +330,22 @@ start if you are new to the project.
 
 If you use ER2 in your work, please cite it. The metadata is in [CITATION.cff](https://github.com/oeistools/ER2/blob/main/CITATION.cff), and
 GitHub shows it through **"Cite this repository"**. Please also cite
-[PARI/GP](https://pari.math.u-bordeaux.fr/) and [SymPy](https://doi.org/10.7717/peerj-cs.103),
-which ER2 builds on.
+PARI/GP and SymPy, which ER2 builds on ([References](#references)).
+
+## References
+
+ER2 builds on these two systems; cite them as their authors ask
+([PARI/GP FAQ](https://pari.math.u-bordeaux.fr/faq.html),
+[SymPy: citing](https://docs.sympy.org/latest/citing.html)). The BibTeX entries are in
+[docs/references.bib](https://github.com/oeistools/ER2/blob/main/docs/references.bib).
+
+- The PARI Group, *PARI/GP version 2.17.2*, Univ. Bordeaux, 2025,
+  <http://pari.math.u-bordeaux.fr/>.
+- Meurer A, Smith CP, Paprocki M, Čertík O, Kirpichev SB, Rocklin M, Kumar A, Ivanov S,
+  Moore JK, Singh S, Rathnayake T, Vig S, Granger BE, Muller RP, Bonazzi F, Gupta H, Vats S,
+  Johansson F, Pedregosa F, Curry MJ, Terrel AR, Roučka Š, Saboo A, Fernando I, Kulal S,
+  Cimrman R, Scopatz A. (2017) SymPy: symbolic computing in Python. *PeerJ Computer Science*
+  3:e103 <https://doi.org/10.7717/peerj-cs.103>
 
 ## License
 

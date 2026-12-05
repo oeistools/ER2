@@ -41,6 +41,22 @@ What is stable already, and what is not:
 - `factor` of a rational function runs on PARI (D34 step 2a) and returns a `FactoredForm`: it
   prints and typesets as before, and computes as its value, so `factor(2*x^2 - 2) + 2` is
   `2*x^2`. `mvp.er2` and `syntax.er2` now run without SymPy.
+- `series` of a rational or elementary function around 0, and every PARI result that is a
+  power series with rational coefficients (`series_reverse`, `hadamard_product`…), is a
+  `PowerSeries` (D34 step 2b): it prints and typesets as SymPy's series, and its arithmetic is
+  PARI's and eager, so `s*t` and `s^2` are series at once where SymPy waited for `expand`.
+  `coeff`, `removeO`, `diff` and `expand` are native; other SymPy methods run on the SymPy form.
+  `09_power_series.er2` runs without SymPy. `series` of a polynomial or Laurent polynomial
+  now runs on PARI too, and gives the value itself, without `O`, when it is exact, as SymPy.
+
+### Fixed
+
+- LaTeX of `1/x` alone in a value printed without SymPy (D32) was `\frac{1}{x^{1}}`.
+
+### Documentation
+
+- README: **References**, citing PARI/GP and SymPy as their authors ask, with the BibTeX in
+  `docs/references.bib`; `CITATION.cff` lists all SymPy authors.
 
 ## [0.9.2] — 2026-12-03
 

@@ -37,6 +37,7 @@ f = x**2 + 2 * x + 1
 
 # One instance of every public class in ``er2.runtime``.
 from er2.backends.pari_rational import factor as _factor  # noqa: E402
+from er2.backends.pari_rational import series as _series  # noqa: E402
 from er2.runtime.elementary import ElementaryFunction, from_sympy  # noqa: E402
 from er2.runtime.elliptic import (  # noqa: E402
     EllipticCurve,
@@ -48,8 +49,10 @@ from er2.runtime.rational import (  # noqa: E402
     Symbol,
     symbol,
 )
+from er2.runtime.series import PowerSeries  # noqa: E402
 
 TYPE_SAMPLES = {
+    PowerSeries: _series(1 / (1 - symbol("x")), symbol("x"), 0, 3),
     FactoredForm: _factor(2 * symbol("x") ** 2 - 2),
     RationalFunction: (symbol("x") ** 2 + 1) / symbol("y"),
     Symbol: symbol("x"),
@@ -292,6 +295,7 @@ DISPLAY_TYPES = {
     "Symbol",
     "RationalFunction",
     "FactoredForm",
+    "PowerSeries",
     "ElementaryFunction",
 }
 

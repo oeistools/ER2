@@ -485,7 +485,7 @@ def _latex(node):
         if not isinstance(node.base, Sym):
             raise Unsupported("power of a function or a sum")
         if node.exp < 0:
-            return rf"\frac{{1}}{{{_latex(Pow(node.base, -node.exp))}}}"
+            return rf"\frac{{1}}{{{_latex(_power(node.base, -node.exp))}}}"
         return f"{_latex(node.base)}^{{{node.exp}}}"
     if isinstance(node, Add):
         out = ""

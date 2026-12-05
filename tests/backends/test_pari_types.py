@@ -80,7 +80,9 @@ def test_a_series_comes_back_expanded(text):
     checked against expanding unconditionally, which is what it did
     before.
     """
-    result = from_pari(PARI(text))
+    from er2.backends.pari_backend import _output
+
+    result = _output._sympy_series(PARI(text))
     body, order = result.removeO(), result.getO()
     assert body == sympy.expand(body)
     assert from_pari(PARI(text)) == sympy.expand(body) + (order or 0)

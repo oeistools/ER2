@@ -37,7 +37,8 @@ called through the PARI table (`er2/data/pari_functions.csv`).
 |  | `anything`: Accept any arguments | SymPy | `er2.backends.sympy_backend.discriminant` |
 | `divisors` | `anything`: Accept any arguments | PARI | `pari.divisors` |
 | `echelon_form` | `matrix`: Whether the first argument is a matrix | SymPy | `er2.backends.sympy_backend.echelon_form` |
-| `expand` | `series_product`: Whether ``expand`` was given arithmetic on truncated series | PARI | `er2.backends.pari_backend._polynomials.expand_series` |
+| `expand` | `power_series`: Whether the one argument is an ER2 ``PowerSeries`` | ER2 | `er2.dispatch._table._unchanged` |
+|  | `series_product`: Whether ``expand`` was given arithmetic on truncated series | PARI | `er2.backends.pari_backend._polynomials.expand_series` |
 |  | `anything`: Accept any arguments | SymPy | `sympy.core.function.expand` |
 | `factor` | `modular_polynomials`: Whether ``args`` are polynomials over Z and ``kwargs`` is ``modulus=p`` | PARI | `er2.backends.pari_backend._modular.factor_polynomial_mod` |
 |  | `rational_univariate`: Whether ``args`` is one univariate polynomial over Q, no options | PARI | `er2.backends.pari_backend._polynomials.factor_polynomial` |

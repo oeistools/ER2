@@ -13,6 +13,7 @@ why a SymPy method warns. The full list of names is in the [API reference](API.m
 | `Rational` | exact division of integers; a `fractions.Fraction` | `1/3` |
 | `Real` | a PARI real number, with its precision in bits (D34) | `pari.zeta(2)` |
 | `QuadraticNumber` | `sqrt` of a rational, and `I`: `a + b*sqrt(d)` exact (D36) | `sqrt(8)`, `1 + I` |
+| `Infinity` | `oo` and `-oo`: a point of `limit`, an infinite limit (D38) | `limit(1/x^2, x, 0)` |
 | `Mod` | integers modulo n | `Mod(3, 7)` |
 | `FiniteFieldElement` | elements of `GF(q)` | `GF(9).gen()` |
 | `Factorization` | `factor(n)` of an integer | `2^3 * 3^2 * 5` |

@@ -40,7 +40,7 @@ route, it times the route `er2.dispatch` picks against SymPy's, on the same ER2 
 ## The one exception: proofs
 
 `isprime`, `factor` and the functions built on them (`phi`, `sigma`…) **prove** primality with
-PARI's APRCL; SymPy only runs BPSW, a probable-prime test with no known counterexample, proven
+PARI's APRCL (or FLINT's proof, where it is faster: BATCH_FLINT_PROPOSAL.md §7); SymPy only runs BPSW, a probable-prime test with no known counterexample, proven
 correct below 2^64. On large primes the proof costs more (31 digits: about 2 ms against 0.1 ms),
 so SymPy is faster there, but its answer is weaker. The maintainer chose to keep the proof
 (2026-12-05): those cases are marked *[ER2 proves]* and not flagged. `ispseudoprime` is the fast

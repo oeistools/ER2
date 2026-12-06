@@ -16,7 +16,7 @@ says so:
 ModuleNotFoundError: `pi` needs SymPy, which is not installed: pip install "er2[sympy]"
 ```
 
-**What to do:** if your programs use `pi`, `E`, `oo`, `log`, `simplify`, general integrals or
+**What to do:** if your programs use `pi`, `E`, `log`, `simplify`, general integrals or
 limits, `solve` with radicals or Gröbner bases, install the extra:
 
 ```bash

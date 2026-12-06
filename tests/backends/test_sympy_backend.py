@@ -37,7 +37,8 @@ def test_from_sympy_converts_numbers_and_containers():
     ]
     assert type(from_sympy({x: sympy.Integer(2)})[x]) is int
     assert from_sympy(sympy.pi) is sympy.pi
-    assert from_sympy(sympy.oo) is sympy.oo
+    assert from_sympy(sympy.oo) == sympy.oo  # ER2's oo (D38), equal
+    assert type(from_sympy(-sympy.oo)).__name__ == "Infinity"
 
 
 def test_round_trip():

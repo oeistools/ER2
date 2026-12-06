@@ -440,9 +440,9 @@ class EllipticCurvePoint:
         backend = _backend()
         n = int(backend.PARI.ellorder(self._curve._ell(), self._pari()))
         if n == 0:
-            from er2 import _lazy
+            from er2.runtime.infinity import oo
 
-            return _lazy.sympy().oo
+            return oo  # ER2's (D38)
         return n
 
     def height(self) -> Any:

@@ -27,6 +27,7 @@ from er2.runtime.dirichlet import DirichletSeries
 from er2.runtime.elliptic import EllipticCurve
 from er2.runtime.factorization import Factorization
 from er2.runtime.finite_field import GF
+from er2.runtime.infinity import oo
 from er2.runtime.matrix import Matrix
 from er2.runtime.modular import Mod
 from er2.runtime.number_field import NumberField
@@ -52,7 +53,6 @@ FUNCTIONS = tuple(dispatch.FUNCTIONS)
 SYMPY_NAMES = (
     "pi",
     "E",
-    "oo",
     "exp",
     "log",
     "sin",
@@ -195,6 +195,7 @@ def namespace(code: types.CodeType | None = None) -> dict[str, Any]:
         "Mod": Mod,
         "Matrix": Matrix,
         "I": I,
+        "oo": oo,
         "sqrt": sqrt,
         "Factorization": Factorization,
         "Qfb": Qfb,

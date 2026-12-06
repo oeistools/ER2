@@ -433,6 +433,10 @@ A real number with a precision in bits (see the module docstring).
 
 `a + b*sqrt(d)`, `a` and `b` rational, `d` squarefree.
 
+### `oo` (`er2.runtime.infinity`)
+
+`oo` (sign 1) or `-oo` (sign -1).  See the module docstring.
+
 ### `Mod` (`er2.runtime.modular`)
 
 The residue class of `value` modulo `modulus`.

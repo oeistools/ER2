@@ -80,6 +80,10 @@ def from_sympy(obj):
         return Rational(int(obj.p), int(obj.q))
     if isinstance(obj, sympy.MatrixBase):
         return er2_matrix.from_sympy_matrix(obj)
+    if obj is sympy.S.Infinity or obj is sympy.S.NegativeInfinity:
+        from er2.runtime.infinity import oo
+
+        return oo if obj is sympy.S.Infinity else -oo  # D38
     if isinstance(obj, (list, tuple, set, frozenset)):
         return type(obj)(map(from_sympy, obj))
     if isinstance(obj, dict):

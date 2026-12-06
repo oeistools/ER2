@@ -130,8 +130,9 @@ def _leaves(other):
     if isinstance(other, float) or type(other).__name__ in (
         "Real",
         "QuadraticNumber",
+        "Infinity",
     ):
-        return True  # a float, an ER2 Real (D34) or sqrt(2), I (D36)
+        return True  # a float, a Real (D34), sqrt(2), I (D36), oo (D38)
     return _lazy.sympy_loaded() and isinstance(other, _lazy.sympy().Basic)
 
 

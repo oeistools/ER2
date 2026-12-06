@@ -2,7 +2,7 @@
 
 All notable changes to ER2 are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). [PLAN.md](PLAN.md) has the full detail of
-each milestone, and [ARCHITECTURE.md](ARCHITECTURE.md) §6 has the design decisions (D1–D34).
+each milestone, and [ARCHITECTURE.md](ARCHITECTURE.md) §6 has the design decisions (D1–D38).
 
 ## Versioning policy
 
@@ -185,6 +185,10 @@ and `sqrt` as exact quadratic numbers). With SymPy installed, each call takes th
   `simplify`, `series(c, x, 0, n)`, `collect(c, x)`, `integrate(c, x)` (now `c*x`) and
   `solve(c, x)` (now `[]`), also when it cancels to one (`integrate((x + 1)/(x + 1), x)`).
   Found by the new random tests.
+- `oo` is ER2's own (D38): `limit(f, x, oo)` and infinite limits need no SymPy. It prints,
+  typesets and compares as SymPy's `oo`, equals it, and computes `oo + 1`, `-2*oo`, `1/oo`,
+  `oo^2` itself; indeterminate forms (`oo - oo`) give SymPy's `nan`. A limit with a direction,
+  `limit(1/x, x, 0, "-")`, no longer needs SymPy either.
 - Without SymPy, `solve` with irrational roots needed it to put them in SymPy's order: ER2
   computes that order itself now (`quadratic.sort_key`, the same as SymPy's on 20 000 random
   lists), so `solve(x^2 - 2, x)` is `[-sqrt(2), sqrt(2)]` with PARI alone.

@@ -238,7 +238,7 @@ for _name, _function in pari_backend.PRELUDE.items():
 for _name in ("gcd", "lcm"):
     TABLE[_name].insert(0, (symbolic, sympy_backend(_name)))
 TABLE["gcd"].insert(0, (modular_polynomials, pari_backend.gcd_mod))
-# FLINT below 2^64, where its answer is a proof too (D37b, 2026-12-06)
+# FLINT's proof where it is faster than PARI's: below 2^80, from 2^360 (D37b)
 TABLE["isprime"].insert(0, (flint_prime_test, _flint("isprime")))
 
 

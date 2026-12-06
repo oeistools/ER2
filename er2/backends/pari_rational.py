@@ -543,9 +543,12 @@ def integrate(f: Any, *args: Any) -> Any:
 
 
 def _infinity(point: Any) -> int:
-    """Return 1 for SymPy's ``oo``, -1 for ``-oo``, 0 for anything else."""
+    """Return 1 for ``oo``, -1 for ``-oo`` (ER2's or SymPy's), else 0."""
     from er2 import _lazy
+    from er2.runtime.infinity import Infinity
 
+    if isinstance(point, Infinity):
+        return point._sign
     if not _lazy.is_sympy(point):
         return 0
     sympy = _lazy.sympy()
@@ -560,13 +563,12 @@ def limit_of_series(s: Any, dir: str) -> Any:  # noqa: A002 (SymPy's name)
     """Return the limit at 0 of a PARI Laurent series or rational function.
 
     From the valuation ``v`` and the leading coefficient ``c``: 0 when
-    ``v > 0``, ``c`` when ``v = 0``, and SymPy's ``oo`` or ``-oo`` when
+    ``v > 0``, ``c`` when ``v = 0``, and ``oo`` or ``-oo`` (D38) when
     ``v < 0``, as the sign of ``c t^v`` for ``t`` on the side ``dir``
     gives it (``"+-"`` needs both sides to agree; if they do not, the
-    call goes to SymPy, which raises its own error).  An infinite limit
-    needs SymPy.
+    call goes to SymPy, which raises its own error).
     """
-    from er2 import _lazy
+    from er2.runtime.infinity import oo
 
     PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
     if s == 0:
@@ -592,11 +594,7 @@ def limit_of_series(s: Any, dir: str) -> Any:  # noqa: A002 (SymPy's name)
         result = sign
     else:
         return NotImplemented
-    try:
-        sympy = _lazy.sympy()
-    except ModuleNotFoundError:
-        raise _lazy.missing("An infinite `limit()`") from None
-    return sympy.oo if result > 0 else -sympy.oo
+    return oo if result > 0 else -oo
 
 
 def limit(

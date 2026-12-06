@@ -74,7 +74,9 @@ def _statement(rng):
         lambda: f"diff({f}, x)",
         lambda: f"integrate({f}, x)",
         lambda: f"series({f}, x, 0, 5)",
-        lambda: f"limit({f}, x, {rng.choice(['0', '1', '-1/2'])})",
+        lambda: (
+            f"limit({f}, x, {rng.choice(['0', '1', '-1/2', 'oo', '-oo'])})"
+        ),
         lambda: f"solve({f}, x)",
         lambda: f"factor({n})",
         lambda: f"isprime({n})",
@@ -162,6 +164,9 @@ CONSTANTS = {
     "solve(3, x)": "[]",
     "solve(x - x, x)": "[]",
     "solve(x^2 - 2, x)": "[-sqrt(2), sqrt(2)]",
+    "limit((2*x^2 + 1)/(x^2 - 3), x, oo)": "2",
+    'limit(1/x, x, 0, "-")': "-oo",
+    "-2*oo, oo/3, 1/oo, oo > 10^100": "-oo oo 0 True",
     "solve((x - 1)*(x^2 + x + 1), x)": (
         "[1, -1/2 - sqrt(3)*I/2, -1/2 + sqrt(3)*I/2]"
     ),

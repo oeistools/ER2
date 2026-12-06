@@ -885,7 +885,7 @@ This exercises all four pieces: preparser, printing, dispatch, and both backends
 
 ## 6. Design decisions
 
-Every design decision, D1–D37, with the date it was resolved and by whom; all are resolved. A
+Every design decision, D1–D38, with the date it was resolved and by whom; all are resolved. A
 new one is proposed to the maintainer and recorded here before it is implemented.
 
 - **D1 — `^` as power. ✅ Resolved (2026-09-18, Sage model, §1.1).** In `.er2` sources `^` means
@@ -1303,6 +1303,13 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   `solve(A, b)` over Q; the kernel's echelon basis by FLINT's `rref`. At equal speed PARI is preferred,
   the more mature engine (the maintainer, 2026-12-06): FLINT takes a call only where it is at
   least ×1.3 faster, so the arithmetic functions go to it from 10^6 (`flint_arithmetic`).
+- **D38 — ER2's own `oo`. ✅ Resolved 2026-12-06 (the maintainer).** The random tests showed that
+  `limit(f, x, oo)`, which PARI computes (D35b), stopped a program without SymPy, because `oo`
+  was SymPy's. The maintainer chose an ER2 value, as `I` and `sqrt` (D36): `er2.runtime.infinity`,
+  `oo` and `-oo`, which print, typeset and compare as SymPy's, compute what has one answer
+  (`oo + 1`, `-2*oo`, `1/oo`, `oo^2`) and give SymPy's value for the rest (`oo - oo`, symbols),
+  equal to SymPy's `oo` and converted to it. An infinite limit computed by PARI is ER2's `oo`, and
+  so is SymPy's, converted on the way back (`sympy_backend.from_sympy`). `tests/test_infinity.py`.
 
 ## 6.1 Code style: PEP 8
 

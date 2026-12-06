@@ -45,6 +45,7 @@ from er2.runtime.elliptic import (  # noqa: E402
     EllipticCurve,
     EllipticCurvePoint,
 )
+from er2.runtime.infinity import Infinity, oo  # noqa: E402
 from er2.runtime.matrix import Matrix  # noqa: E402
 from er2.runtime.quadratic import QuadraticNumber  # noqa: E402
 from er2.runtime.quadratic import sqrt as _sqrt  # noqa: E402
@@ -60,6 +61,7 @@ from er2.runtime.real import from_fraction as _real  # noqa: E402
 from er2.runtime.series import PowerSeries  # noqa: E402
 
 TYPE_SAMPLES = {
+    Infinity: -oo,
     QuadraticNumber: (1 + _sqrt(2)) / 3,
     Matrix: Matrix([[1, Fraction(1, 2)], [symbol("x"), 3]]),
     Real: _real(Fraction(1, 3), 53),
@@ -315,6 +317,7 @@ DISPLAY_TYPES = {
     "FactoredForm",
     "PartialFractions",
     "QuadraticNumber",
+    "Infinity",
     "PowerSeries",
     "ElementaryFunction",
 }

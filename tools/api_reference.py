@@ -49,6 +49,7 @@ TYPES = [
     ("Rational", "er2.runtime.numbers:Rational"),
     (None, "er2.runtime.real:Real"),
     (None, "er2.runtime.quadratic:QuadraticNumber"),
+    ("oo", "er2.runtime.infinity:Infinity"),
     ("Mod", "er2.runtime.modular:Mod"),
     ("GF", "er2.runtime.finite_field:GF"),
     ("NumberField", "er2.runtime.number_field:NumberField"),

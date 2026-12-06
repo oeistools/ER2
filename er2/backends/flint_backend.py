@@ -395,10 +395,7 @@ def factor_mod(f: Any, p: int) -> Any:
     return rational.factored(product, Fraction(unit), pieces)
 
 
-# Primality below 2^64 (2026-12-06): BPSW is deterministic there, so FLINT's
-# answer is a proof, as PARI's; ×6–10 faster per number (0.2–0.8 µs against
-# PARI's 4–6 µs through ER2) and ×2 over a range.  Above 2^64 PARI proves
-# (APRCL), by the maintainer's decision.
+# Primality (2026-12-06; BATCH_FLINT_PROPOSAL.md §5, §7).
 WORD = 2**64
 # isprime: FLINT's ``fmpz_is_prime`` is a proof at every size (below 2^64
 # deterministic BPSW, above it Pocklington, Morrison, ECPP or APRCL, and

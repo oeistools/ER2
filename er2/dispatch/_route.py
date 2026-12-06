@@ -159,7 +159,9 @@ def _pari_route(name, args, kwargs):
 
     kind = sys.modules[_RATIONAL_MODULE].RationalFunction
     if any(isinstance(a, kind) for a in args) and all(
-        map(_rational_argument, args)
+        _rational_argument(a)
+        or (name == "limit" and isinstance(a, str))  # the direction
+        for a in args
     ):
         function = getattr(pari_rational, target)
         if _trace is not None:

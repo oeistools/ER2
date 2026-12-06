@@ -97,7 +97,7 @@ def test_runs_without_sympy(tmp_path, program, output):
     ("program", "named"),
     [
         ("print(float(6/pi^2))", "`pi` needs SymPy"),
-        ("print(pi, oo)", "`oo`, `pi` need SymPy"),
+        ("print(pi, oo)", "`pi` needs SymPy"),  # oo is ER2's (D38)
         (
             "sym x\nprint(nroots(x^2 + 1))",
             "`nroots()` of a polynomial with complex roots needs SymPy",

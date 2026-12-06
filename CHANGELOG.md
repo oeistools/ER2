@@ -181,6 +181,10 @@ and `sqrt` as exact quadratic numbers). With SymPy installed, each call takes th
 - Without SymPy, a program that used `pari.log` or `pari.sqrt` was stopped as if it named
   SymPy's `log` or `sqrt` (D34 step 1): only global names count now.
 - LaTeX of `1/x` alone in a value printed without SymPy (D32) was `\frac{1}{x^{1}}`.
+- Highlighting in Quarto (`examples/er2.xml`): inside brackets (`f(3r)`, `[x^^2]`) none of ER2's
+  rules applied, because Pandoc's Python definition reads brackets in contexts of its own; the
+  file opens its own now. It also highlights the prelude's `oo`, `I`, `pi` and `E` as constants,
+  as Python's `True` (not after a dot: `pari.pi`), the same rule as ER2-VSCODE's.
 - Without SymPy, an expression that is a number needed it: `expand(1/2)`, `cancel`,
   `simplify`, `series(c, x, 0, n)`, `collect(c, x)`, `integrate(c, x)` (now `c*x`) and
   `solve(c, x)` (now `[]`), also when it cancels to one (`integrate((x + 1)/(x + 1), x)`).

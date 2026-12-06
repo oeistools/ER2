@@ -76,6 +76,9 @@ and `sqrt` as exact quadratic numbers). With SymPy installed, each call takes th
   (`(1 + sqrt(2))^10` in a few microseconds) and without SymPy. Other
   values (`sqrt(2) + sqrt(3)`, `x + I`, `sqrt(x)`) are SymPy's, as before;
   a PARI complex number with rational parts comes back as one.
+- Without SymPy, `simplify(f)` of an ER2 rational function returns it, in
+  lowest terms (D40); with SymPy it is SymPy's `simplify`, as before,
+  whose form may be another (`(3*x + 5)/(2*(x^2 + 1))`).
 - `integrate(f, x)` of an ER2 rational function over Q whose denominator
   factors have degree ≤ 2 runs on PARI (D36a): `apart`, then `log` and
   `atan` terms and Hermite's reduction, ×5–15 faster than SymPy end to

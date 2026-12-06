@@ -304,6 +304,17 @@ class RationalFunction:
 
         return pari_rational.diff(self, *symbols)
 
+    def simplify(self, *args: Any, **kwargs: Any) -> Any:
+        """Return SymPy's ``simplify``; without SymPy, ``self`` (D40).
+
+        The value is always in lowest terms; SymPy's form may be
+        another, shorter one (``(3*x + 5)/(2*(x^2 + 1))``), equal in
+        value.
+        """
+        if not args and not kwargs and not _lazy.sympy_installed():
+            return self
+        return self._fallback("simplify", *args, **kwargs)
+
     def expand(self, *args: Any, **kwargs: Any) -> Any:
         """Return ``self``: it is always expanded (options go to SymPy)."""
         if args or kwargs:

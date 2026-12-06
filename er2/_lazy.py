@@ -40,6 +40,16 @@ def is_sympy(obj):
 INSTALL = 'pip install "er2[sympy]"'
 
 
+def sympy_installed():
+    """Whether SymPy can be imported, without importing it."""
+    import importlib.util
+
+    try:
+        return importlib.util.find_spec("sympy") is not None
+    except ValueError:  # a module without a spec
+        return "sympy" in sys.modules
+
+
 def missing(what="This"):
     """Return the error for ``what`` needing SymPy when it is absent (D34e)."""
     verb = "need" if ", " in what else "needs"

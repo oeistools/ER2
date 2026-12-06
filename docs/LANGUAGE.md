@@ -560,7 +560,8 @@ R5 is what makes `pari.set_stack` — which discards PARI's stack — safe to ca
 "er2[sympy]"` adds SymPy. Without it, every call that PARI or ER2 computes MUST work and give the
 answer it gives with SymPy (R2); a call or a prelude name that needs SymPy (`limit` or `integrate`
 of a non-elementary value, `pi`, `log`…) MUST fail at once with a `ModuleNotFoundError` naming
-it and the extra. FLINT is another optional engine
+it and the extra. One exception, D40: without SymPy, `simplify` of a rational function returns
+it in lowest terms, equal in value to SymPy's answer but not always written as it. FLINT is another optional engine
 (`er2[flint]`, D37b): with it, some calls run faster and give the same answers (R2); without
 it, nothing changes.
 

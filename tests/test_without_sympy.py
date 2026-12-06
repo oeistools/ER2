@@ -92,6 +92,11 @@ def run(tmp_path, program):
             "[-sqrt(2), sqrt(2)] {x: 2, y: 1} "
             "{x: 4/(a + 1), y: (3 - a)/(a + 1)}",
         ),
+        (  # D40: lowest terms; SymPy would write (3*x + 5)/(2*(x^2 + 1))
+            "sym x\nf = (3*x + 5)/(2*x^2 + 2)\n"
+            "print(simplify(f), f.simplify(), simplify((x^2 - 1)/(x + 1)))",
+            "(3*x + 5)/(2*x^2 + 2) (3*x + 5)/(2*x^2 + 2) x - 1",
+        ),
         (
             "sym x\nF = integrate(1/(x^3 - 1), x)\n"
             "print(F)\nprint(diff(F, x), F.diff(x) == 1/(x^3 - 1))",

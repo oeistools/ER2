@@ -216,6 +216,17 @@ def _accepting_rational(name, function):
                 and isinstance(args[0], logarithmic.LogarithmicFunction)
             ):
                 return args[0].diff(*args[1:], **kwargs)  # D39, on PARI
+            if (
+                name == "simplify"
+                and len(args) == 1
+                and not kwargs
+                and _RATIONAL_MODULE in sys.modules
+                and isinstance(
+                    args[0], sys.modules[_RATIONAL_MODULE].RationalFunction
+                )
+                and not _lazy.sympy_installed()
+            ):
+                return args[0]  # D40: lowest terms, without SymPy
             if _RATIONAL_MODULE not in sys.modules or (
                 not kwargs and all(type(a) is int for a in args)
             ):

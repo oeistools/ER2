@@ -129,7 +129,7 @@ The documentation site is at **<https://oeistools.github.io/ER2/>**, built by Qu
 | **Use ER2** | This README, the [examples](#examples), and [docs/PARI_FUNCTIONS.md](https://github.com/oeistools/ER2/blob/main/docs/PARI_FUNCTIONS.md) (every PARI function and its ER2 name) |
 | **Decide whether ER2 fits** | [docs/COMPARISON.md](https://github.com/oeistools/ER2/blob/main/docs/COMPARISON.md): what ER2 gives over Python, SymPy, SageMath and PARI/GP, the measured costs, and where it stops |
 | **Know exactly what the language is** | [docs/LANGUAGE.md](https://github.com/oeistools/ER2/blob/main/docs/LANGUAGE.md): the normative specification — the differences from Python, precedence, the number model, and what is stable before 1.0 |
-| **Understand the design** | [ARCHITECTURE.md](https://github.com/oeistools/ER2/blob/main/ARCHITECTURE.md): the compatibility contract, the components, and the design decisions D1–D39 |
+| **Understand the design** | [ARCHITECTURE.md](https://github.com/oeistools/ER2/blob/main/ARCHITECTURE.md): the compatibility contract, the components, and the design decisions D1–D40 |
 | **Follow the project** | [PLAN.md](https://github.com/oeistools/ER2/blob/main/PLAN.md) (milestones and acceptance criteria), [CHANGELOG.md](https://github.com/oeistools/ER2/blob/main/CHANGELOG.md) (releases and versioning policy), [docs/BENCHMARKS.md](https://github.com/oeistools/ER2/blob/main/docs/BENCHMARKS.md) |
 | **Contribute** | [docs/OVERVIEW.md](https://github.com/oeistools/ER2/blob/main/docs/OVERVIEW.md) (the pipeline and the modules in two pages), then [CONTRIBUTING.md](https://github.com/oeistools/ER2/blob/main/CONTRIBUTING.md): setup, tests, rules for each part of the code, good first contributions |
 
@@ -315,7 +315,7 @@ stability policy. What remains is 1.0 itself, which freezes the syntax and the p
 | 0.7 | The language specification, `docs/LANGUAGE.md`; first PyPI release | ✅ |
 | 0.8 | Speed: integers are plain `int`, PARI loads on demand, faster rationals and matrices; better REPL and errors | ✅ |
 | 0.9 | Symbolic core on PARI: rational functions, `sin`/`cos`/`exp`… of linear arguments in canonical form, `solve` and linear systems (D25–D28); elliptic curves; arithmetic functions and the user's GP functions (D29, D30) | ✅ |
-| 0.10 | SymPy optional (`er2[sympy]`), ER2 types for what PARI returns (`Matrix`, `Real`, `PowerSeries`, exact `sqrt` and `I`), the faster engine per call, FLINT as an optional engine (`er2[flint]`), `oo` of its own; `series`, `limit`, `apart` and `integrate` of rational functions on PARI, with `log` and `atan` (D34–D39) | prepared |
+| 0.10 | SymPy optional (`er2[sympy]`), ER2 types for what PARI returns (`Matrix`, `Real`, `PowerSeries`, exact `sqrt` and `I`), the faster engine per call, FLINT as an optional engine (`er2[flint]`), `oo` of its own; `series`, `limit`, `apart` and `integrate` of rational functions on PARI, with `log` and `atan` (D34–D40) | prepared |
 | 1.0 | Frozen syntax and public API (documentation site and stability policy done) | in progress |
 
 Beyond the table, every PARI function is available as `pari.<name>`, and PARI's sums and integrals

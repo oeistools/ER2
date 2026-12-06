@@ -70,3 +70,16 @@ def test_same_text_as_sympy(f, text):
 def test_rational_antiderivatives_need_no_sympy_types():
     for f in (1 / x**2, x**2 + 1, (2 * x + 1) / (x**2 + x + 1) ** 2):
         assert isinstance(integrate(f, x), RationalFunction)
+
+
+def test_simplify_is_sympys_when_sympy_is_installed():
+    """D40 changes nothing with SymPy: its form, not the lowest terms."""
+    import warnings
+
+    from er2 import config
+
+    f = (3 * x + 5) / (2 * x**2 + 2)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", config.ER2PerformanceWarning)
+        assert str(f.simplify()) == "(3*x + 5)/(2*(x^2 + 1))"
+        assert str(dispatch.simplify(f)) == "(3*x + 5)/(2*(x^2 + 1))"

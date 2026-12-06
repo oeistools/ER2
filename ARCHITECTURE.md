@@ -885,7 +885,7 @@ This exercises all four pieces: preparser, printing, dispatch, and both backends
 
 ## 6. Design decisions
 
-Every design decision, D1–D39, with the date it was resolved and by whom; all are resolved. A
+Every design decision, D1–D40, with the date it was resolved and by whom; all are resolved. A
 new one is proposed to the maintainer and recorded here before it is implemented.
 
 - **D1 — `^` as power. ✅ Resolved (2026-09-18, Sage model, §1.1).** In `.er2` sources `^` means
@@ -1323,6 +1323,15 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   ×44–50 over SymPy. A quadratic factor with real roots (logarithms of `x - sqrt(2)`) and
   factors of degree 3 or more (SymPy's `RootSum`) stay SymPy's. `tests/test_logarithmic.py`
   compares text, LaTeX and value with SymPy on random integrands.
+
+- **D40 — `simplify` of a rational function without SymPy. ✅ Resolved 2026-12-06 (the
+  maintainer).** A `RationalFunction` is always in lowest terms, but `simplify` still needed
+  SymPy, whose heuristics pick the shortest of several forms: on 200 random rational functions
+  its text differed from the lowest terms in 120 (`(3*x + 5)/(2*(x^2 + 1))` for
+  `(3*x + 5)/(2*x^2 + 2)`), always with the same value. The maintainer chose: without SymPy
+  installed, `simplify(f)` and `f.simplify()` return `f` (equal in value, as D27d); with SymPy,
+  SymPy's form, as before. The one place where the answer without SymPy is not the text SymPy
+  gives (LANGUAGE.md §7 R6). `tests/test_without_sympy.py`, `test_integrate_rational.py`.
 
 ## 6.1 Code style: PEP 8
 

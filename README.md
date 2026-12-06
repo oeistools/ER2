@@ -52,8 +52,10 @@ pip install "er2[oeis]"         # with access to the OEIS
 `pip install er2` brings PARI only (through cypari2): number theory, exact arithmetic,
 polynomials, rational functions, power series, matrices, exact `sqrt` and `I`, and `sin`/`exp`…
 of linear arguments all work without SymPy. What only SymPy does (`simplify`, Gröbner bases, `pi`, `log`, general limits…) needs
-the `er2[sympy]` extra, and says so if it is missing. With SymPy installed, ER2 still takes the
-faster engine for each call.
+the `er2[sympy]` extra, and says so if it is missing. A program never chooses an engine: ER2
+takes the faster one that can answer each call, and they all give the same answer, so the
+[everyday examples](https://github.com/oeistools/ER2/tree/main/examples/everyday) print the same
+whatever is installed.
 
 Save this as `hello.er2` and run `er2 hello.er2`:
 

@@ -1,0 +1,13 @@
+# Power series and limits, computed exactly.
+
+sym x
+
+print(series(1/(1 - x - x^2), x, 0, 8))       # the Fibonacci numbers
+print(series(sin(x)/x, x, 0, 7))
+print(series(exp(x)*cos(x), x, 0, 6))
+
+print(limit((x^2 - 1)/(x - 1), x, 1))
+print(limit(sin(x)/x, x, 0))
+print(limit((1 - cos(x))/x^2, x, 0))
+
+print(generating_function([1, 1, 2, 5, 14, 42], x))   # the Catalan numbers

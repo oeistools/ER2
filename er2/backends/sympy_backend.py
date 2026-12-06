@@ -56,11 +56,10 @@ def to_sympy(obj):
         return sympy.Integer(int(obj))
     if isinstance(obj, Rational):
         return sympy.Rational(obj.numerator, obj.denominator)
-    if isinstance(obj, er2_matrix.Matrix) or type(obj).__name__ in (
-        "QuadraticNumber",
-        "Real",
+    if type(obj).__module__.startswith("er2.runtime") and hasattr(
+        obj, "_sympy_"
     ):
-        return obj._sympy_()
+        return obj._sympy_()  # any ER2 value: Matrix, Real, x^2 + 1...
     if isinstance(obj, (list, tuple, set, frozenset)):
         return type(obj)(map(to_sympy, obj))
     if isinstance(obj, dict):

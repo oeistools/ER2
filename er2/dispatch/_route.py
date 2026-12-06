@@ -20,8 +20,20 @@ def _call(name, *args, **kwargs):
 
 
 def _variable(x):
-    """Return ``x``, or the symbol ``x`` when it is ``None``."""
-    return _lazy.sympy().Symbol("x") if x is None else x
+    """Return ``x``, or the symbol ``x`` when it is ``None``.
+
+    ER2's own ``x`` (D26), so that ``charpoly(A)`` needs no SymPy; with
+    the rational core switched off, SymPy's.
+    """
+    if x is not None:
+        return x
+    from er2 import config
+
+    if config.rational_core:
+        from er2.runtime.rational import symbol
+
+        return symbol("x")
+    return _lazy.sympy().Symbol("x")
 
 
 # ER2 rational functions (D26, step 2).  Every public function goes

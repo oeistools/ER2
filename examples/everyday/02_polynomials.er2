@@ -1,0 +1,13 @@
+# Polynomials and rational functions over Q.
+
+sym x
+
+f = x^4 - 1
+print(factor(f))                         # factored over Q
+print(expand((x + 1)^5))
+print(gcd(x^4 - 1, x^6 - 1))
+print(apart(1/((x - 1)*(2*x + 1)), x))   # partial fractions
+print(diff(x^3/(x + 1), x))
+print(integrate(1/x^2 + 3*x^2, x))       # a rational antiderivative
+print(solve(x^2 - 5*x + 6, x))
+print(discriminant(x^3 - x + 1, x))

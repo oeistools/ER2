@@ -233,7 +233,7 @@ def _random_equation(rnd):
 
 @pytest.mark.parametrize("seed", range(60))
 def test_solve_matches_sympy(seed):
-    """Same list, same order and same ER2 number types as SymPy's route."""
+    """Same list, order and text as SymPy's route; ER2 numbers for roots."""
     from er2.backends import sympy_backend
 
     f = _random_equation(random.Random(seed))
@@ -242,7 +242,14 @@ def test_solve_matches_sympy(seed):
     result = dispatch.solve(f, x)
     expected = sympy_backend.solve(f._sympy_(), X)
     assert result == expected, f
-    assert [type(r) for r in result] == [type(r) for r in expected]
+    assert str(result) == str(expected)
+    from er2.runtime.quadratic import QuadraticNumber
+
+    for ours, theirs in zip(result, expected, strict=True):
+        if isinstance(ours, QuadraticNumber):  # irrational roots (D36)
+            assert not getattr(theirs, "is_Rational", True)
+        else:  # rational roots: the same ER2 number types
+            assert type(ours) is type(theirs)
 
 
 def test_solve_cases():

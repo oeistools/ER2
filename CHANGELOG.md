@@ -43,6 +43,12 @@ and `sqrt` as exact quadratic numbers). With SymPy installed, each call takes th
 
 ### Added
 
+- `examples/everyday/`: five programs for everyday mathematics that print the same with PARI
+  alone, with FLINT, with SymPy or with both; `tests/examples/test_engines.py` runs each in the
+  four installations. Get started explains that a program never chooses an engine.
+- `charpoly(A)` and `minpoly(A)` without a variable, and `solve` of a polynomial with rational
+  roots, need no SymPy: the default `x` is ER2's, and the roots of `solve` are ER2 numbers
+  (irrational ones are exact quadratic numbers, ordered as SymPy orders them).
 - An optional engine, FLINT (D37b): with `pip install "er2[flint]"` (python-flint), `det` of
   an ER2 matrix over Z (×4) and `factor` of an ER2 polynomial over Z (×3–9.5) run on FLINT,
   with PARI's answers; without it nothing changes. `er2 --trace-backend` names it.

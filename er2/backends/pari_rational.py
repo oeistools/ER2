@@ -331,10 +331,11 @@ def solve(f: Any, x: Any = None) -> Any:
     """Solve ``f = 0`` for one variable, when every root has degree <= 2.
 
     PARI factors the numerator over Q; a linear factor gives a rational
-    root and a quadratic one the two roots of the formula, written in
-    SymPy (``5/6 - sqrt(13)/6``, ``-sqrt(3)*I/2 - 1/2``).  The list is
-    SymPy's: distinct roots sorted by ``default_sort_key``, rational
-    ones as ER2 numbers.  A factor of degree 3 or more, or another
+    root and a quadratic one the two roots of the formula, exact ER2
+    quadratic numbers (``5/6 - sqrt(13)/6``, ``-1/2 - sqrt(3)*I/2``,
+    D36).  The list is SymPy's: distinct roots sorted by
+    ``default_sort_key``; rational roots need no SymPy, irrational ones
+    need it for that order.  A factor of degree 3 or more, or another
     symbol in ``f``, leaves the whole call to SymPy (``NotImplemented``).
     """
     variables = _variables(f)
@@ -342,34 +343,41 @@ def solve(f: Any, x: Any = None) -> Any:
         x is not None and str(_variable(x)) != str(variables[0])
     ):
         return NotImplemented
-    sympy = pari_backend.sympy
+    from er2.runtime import quadratic
+    from er2.runtime.numbers import normalize
+
     PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
     numerator, _ = numerator_denominator(f)
     if int(PARI.poldegree(numerator)) < 1:
         return []
-    roots = []
+    roots: list[Any] = []
     for p, _ in pari_backend._factor_rows(PARI.factor(numerator)):
         coefficients = [
-            sympy.Rational(int(c.numerator()), int(c.denominator()))
+            Fraction(int(c.numerator()), int(c.denominator()))
             for c in reversed(list(PARI.Vec(p)))
         ]  # constant term first
         if len(coefficients) == 2:
             c0, c1 = coefficients
-            roots.append(-c0 / c1)
+            roots.append(normalize(-c0 / c1))
         elif len(coefficients) == 3:
             c, b, a = coefficients
-            root = sympy.sqrt(b**2 - 4 * a * c)
+            root = quadratic.sqrt(b * b - 4 * a * c)  # exact (D36)
             roots += [(-b - root) / (2 * a), (-b + root) / (2 * a)]
         else:
             return NotImplemented
-    result = []
-    for root in sorted(set(roots), key=sympy.default_sort_key):
-        if root.is_Rational:
-            from er2.runtime.numbers import normalize
+    distinct = list(dict.fromkeys(roots))
+    if all(isinstance(r, (int, Fraction)) for r in distinct):
+        return sorted(distinct)  # SymPy's order for rationals: by value
+    from er2 import _lazy
 
-            root = normalize(Fraction(int(root.p), int(root.q)))
-        result.append(root)
-    return result
+    try:
+        sympy = _lazy.sympy()
+    except ModuleNotFoundError:
+        raise _lazy.missing("`solve()` with irrational roots") from None
+    # SymPy's order (default_sort_key) for sums with radicals
+    return sorted(
+        distinct, key=lambda r: sympy.default_sort_key(sympy.sympify(r))
+    )
 
 
 def solve_linear(matrix: Any, rhs: Any) -> Any:

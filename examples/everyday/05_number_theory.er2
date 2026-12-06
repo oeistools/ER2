@@ -1,0 +1,13 @@
+# Number theory: one value, or a whole range at once.
+
+print(factor(2^64 + 1))
+print(isprime(2^127 - 1))
+print(divisors(360))
+print(phi(36), sigma(28), mu(30))
+
+# a function of a range is the list of its values
+print(phi(range(1, 13)))
+print([n for n, p in zip(range(1, 30), isprime(range(1, 30))) if p])
+print(sum(phi(range(1, 1001))))          # 1000 values in one call
+
+print(Mod(3, 7)^100)

@@ -43,7 +43,7 @@ and `sqrt` as exact quadratic numbers). With SymPy installed, each call takes th
 
 ### Added
 
-- `examples/everyday/`: five programs for everyday mathematics that print the same with PARI
+- `examples/basics/`: five programs for everyday mathematics that print the same with PARI
   alone, with FLINT, with SymPy or with both; `tests/examples/test_engines.py` runs each in the
   four installations. Get started explains that a program never chooses an engine.
 - `charpoly(A)` and `minpoly(A)` without a variable, and `solve` of a polynomial with rational

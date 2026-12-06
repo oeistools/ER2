@@ -54,7 +54,7 @@ polynomials, rational functions, power series, matrices, exact `sqrt` and `I`, a
 of linear arguments all work without SymPy. What only SymPy does (`simplify`, Gröbner bases, `pi`, `log`, general limits…) needs
 the `er2[sympy]` extra, and says so if it is missing. A program never chooses an engine: ER2
 takes the faster one that can answer each call, and they all give the same answer, so the
-[everyday examples](https://github.com/oeistools/ER2/tree/main/examples/everyday) print the same
+[basic examples](https://github.com/oeistools/ER2/tree/main/examples/basics) print the same
 whatever is installed.
 
 Save this as `hello.er2` and run `er2 hello.er2`:

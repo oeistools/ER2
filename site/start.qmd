@@ -44,7 +44,7 @@ change, but some results are now ER2 types rather than SymPy objects.
 ER2 computes with PARI, and with FLINT and SymPy when they are installed. A program never says
 which: for each call ER2 takes the faster engine that can answer, and they all give the same
 answer. So the same program prints the same with `pip install er2` alone or with any extra, and
-there is nothing to configure. The [everyday examples](https://github.com/oeistools/ER2/tree/main/examples/everyday)
+there is nothing to configure. The [basic examples](https://github.com/oeistools/ER2/tree/main/examples/basics)
 are checked that way, in four installations.
 
 To see the choice, run a program with `er2 --trace-backend`; to have the other engines check

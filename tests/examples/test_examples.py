@@ -4,8 +4,8 @@
 Every ``examples/*.er2`` and ``tests/examples/*.er2`` program has a
 ``tests/examples/<name>.out`` file with its exact expected output; the
 programs of ``examples/ten/`` ("Ten programs in ER2") and
-``examples/everyday/`` have theirs in ``tests/examples/ten/`` and
-``tests/examples/everyday/``.
+``examples/basics/`` have theirs in ``tests/examples/ten/`` and
+``tests/examples/basics/``.
 
 The outputs are those of ER2 as it ships, so the programs run without
 ``ER2_RATIONAL_CORE`` and ``ER2_ELEMENTARY_CORE`` even when the suite runs
@@ -25,7 +25,7 @@ PROGRAMS = sorted(
     [
         *ROOT.glob("examples/*.er2"),
         *ROOT.glob("examples/ten/*.er2"),
-        *ROOT.glob("examples/everyday/*.er2"),
+        *ROOT.glob("examples/basics/*.er2"),
         *HERE.glob("*.er2"),
     ]
 )
@@ -33,7 +33,7 @@ PROGRAMS = sorted(
 
 def expected_output(program):
     """Return the path of the expected output of ``program``."""
-    if program.parent.name in ("ten", "everyday"):
+    if program.parent.name in ("ten", "basics"):
         folder = HERE / program.parent.name
     else:
         folder = HERE

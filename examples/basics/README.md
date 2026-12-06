@@ -1,4 +1,4 @@
-# Everyday ER2
+# ER2 basics
 
 Five short programs for everyday mathematics. None of them says which engine computes what, or
 configures anything: ER2 chooses PARI, FLINT or SymPy for each call by itself, and they all give
@@ -14,6 +14,6 @@ installations (`tests/examples/test_engines.py`).
 | [04_linear_algebra.er2](04_linear_algebra.er2) | `det`, the inverse, `solve`, `charpoly`, `kernel`, `rref`, a matrix of polynomials |
 | [05_number_theory.er2](05_number_theory.er2) | `factor`, `isprime`, `phi`, `sigma`, `mu`; a function of a whole `range` at once; `Mod` |
 
-Run one with `er2 examples/everyday/02_polynomials.er2`. To see which engine computed each call,
-`er2 --trace-backend examples/everyday/02_polynomials.er2`; to check that the others agree,
+Run one with `er2 examples/basics/02_polynomials.er2`. To see which engine computed each call,
+`er2 --trace-backend examples/basics/02_polynomials.er2`; to check that the others agree,
 `er2 --check-backends …`. Neither changes the output.

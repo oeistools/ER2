@@ -177,7 +177,9 @@ Engines: PARI, SymPy, FLINT.
 Solve `expr = 0` (or an `Eq`, or a list of them).
 
 `solve(A, b)` with two matrices solves the linear system
-`A * v = b` and returns `v`.
+`A * v = b` and returns `v`.  A list of linear equations with a
+unique solution gives a dict, as SymPy's:
+`solve([x + y - 3, x - y - 1], [x, y])` is `{x: 2, y: 1}`.
 
 ### `summation(f, *limits)`
 

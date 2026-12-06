@@ -158,7 +158,15 @@ def _pari_route(name, args, kwargs):
     from er2.backends import pari_rational
 
     kind = sys.modules[_RATIONAL_MODULE].RationalFunction
-    if any(isinstance(a, kind) for a in args) and all(
+    if any(
+        isinstance(a, kind)
+        or (
+            name == "solve"  # a system: solve([x + y - 3, ...], [x, y])
+            and isinstance(a, (list, tuple))
+            and any(isinstance(e, kind) for e in a)
+        )
+        for a in args
+    ) and all(
         _rational_argument(a)
         or (name == "limit" and isinstance(a, str))  # the direction
         for a in args

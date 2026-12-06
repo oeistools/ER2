@@ -351,6 +351,8 @@ def solve(f: Any, x: Any = None) -> Any:
     (``quadratic.sort_key``).  A factor of degree 3 or more, or another
     symbol in ``f``, leaves the whole call to SymPy (``NotImplemented``).
     """
+    if isinstance(f, (list, tuple)):
+        return _solve_system(f, x)
     if _constant(f) and (x is None or is_symbol(x)):
         return []  # SymPy's answer for a constant, 0 included
     variables = _variables(f)
@@ -385,6 +387,72 @@ def solve(f: Any, x: Any = None) -> Any:
         return sorted(distinct)  # SymPy's order for rationals: by value
     # SymPy's order (default_sort_key), computed without SymPy
     return sorted(distinct, key=quadratic.sort_key)
+
+
+def _solve_system(equations: Any, unknowns: Any) -> Any:
+    """Solve a linear system given as equations, as ``sympy.solve`` does.
+
+    ``solve([x + y - 3, x - y - 1], [x, y])`` is ``{x: 2, y: 1}``: each
+    equation is ``e = 0`` with ``e`` linear in the unknowns, whose
+    coefficients may hold other symbols (``a*x + y``).  PARI solves the
+    matrix form (``solve_linear``).  Only a unique solution is computed
+    here; a system that is not linear, not square, singular (no
+    solution, or infinitely many) or not in ER2 values goes to SymPy.
+    Without unknowns, they are the variables of the equations, as
+    SymPy's, when there are as many as equations.
+    """
+    from er2.runtime.matrix import Matrix
+
+    if not equations or not all(
+        isinstance(e, rational.RationalFunction) or _constant(e)
+        for e in equations
+    ):
+        return NotImplemented
+    if unknowns is None:
+        names = sorted({str(v) for e in equations for v in _variables(e)})
+        unknowns = [rational.symbol(name) for name in names]
+    if isinstance(unknowns, tuple):
+        unknowns = list(unknowns)
+    if (
+        not isinstance(unknowns, list)
+        or len(unknowns) != len(equations)
+        or not all(isinstance(u, rational.Symbol) for u in unknowns)
+        or len({str(u) for u in unknowns}) != len(unknowns)
+    ):
+        return NotImplemented
+    PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
+    variables = [_variable(u) for u in unknowns]
+    rows, rhs = [], []
+    for e in equations:
+        g = _pari(e)
+        if str(g.type()) == "t_RFRAC" and any(
+            int(PARI.poldegree(PARI.denominator(g), v)) > 0 for v in variables
+        ):
+            return NotImplemented  # an unknown in a denominator
+        coefficients = [PARI.deriv(g, v) for v in variables]
+        constant = g
+        for v in variables:
+            constant = PARI.subst(constant, v, 0)
+        linear = constant + sum(
+            c * v for c, v in zip(coefficients, variables, strict=True)
+        )
+        if PARI.simplify(g - linear) != 0 or any(
+            c != 0 and int(PARI.poldegree(c, v)) > 0
+            for c in coefficients
+            for v in variables
+        ):
+            return NotImplemented  # not linear in the unknowns
+        rows.append([pari_backend.from_pari(c) for c in coefficients])
+        rhs.append(pari_backend.from_pari(-constant))
+    n = len(unknowns)
+    matrix = Matrix(n, n, [c for row in rows for c in row])
+    try:
+        values = solve_linear(matrix, Matrix(n, 1, rhs))
+    except (ZeroDivisionError, ValueError, pari_backend.PariError):
+        return NotImplemented  # singular: SymPy's [] or its family
+    solution = {u: values[i, 0] for i, u in enumerate(unknowns)}
+    # SymPy's order: the unknowns by name (default_sort_key of a symbol)
+    return {u: solution[u] for u in sorted(unknowns, key=str)}
 
 
 def solve_linear(matrix: Any, rhs: Any) -> Any:

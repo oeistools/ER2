@@ -85,6 +85,18 @@ def run(tmp_path, program):
             "sym x\nprint(nroots(x^2 - 2), nroots(x^3 - x, n=5))",
             "[-1.41421356237310, 1.41421356237310] [-1.0000, 0, 1.0000]",
         ),
+        (
+            "sym x, y, a\nprint(solve(x^2 - 2, x), "
+            "solve([x + y - 3, x - y - 1], [x, y]), "
+            "solve([a*x + y - 3, x - y - 1], [x, y]))",
+            "[-sqrt(2), sqrt(2)] {x: 2, y: 1} "
+            "{x: 4/(a + 1), y: (3 - a)/(a + 1)}",
+        ),
+        (
+            "print(oo + 1, -2*oo, 1/oo)\nsym x\n"
+            "print(limit(1/x, x, oo), limit(1/x^2, x, 0))",
+            "oo -oo 0\n0 oo",
+        ),
     ],
 )
 def test_runs_without_sympy(tmp_path, program, output):

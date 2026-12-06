@@ -45,7 +45,7 @@ change, but some results are now ER2 types rather than SymPy objects.
 flowchart LR
     PROG[".er2 program<br/>REPL · notebook"] --> DIS{"dispatch<br/>for each call: the arguments<br/>and the engines installed"}
     DIS --> PARI["<b>PARI</b> · always<br/>number theory · polynomials<br/>series · matrices<br/>sin, exp… of linear arguments"]
-    DIS -. "er2[flint]" .-> FLINT["<b>FLINT</b> · optional<br/>factor · gcd · det · rank<br/>charpoly · minpoly · kernel · rref<br/>resultant · isprime below 2^64"]
+    DIS -. "er2[flint]" .-> FLINT["<b>FLINT</b> · optional<br/>factor · gcd · resultant<br/>det · rank · charpoly · minpoly<br/>kernel · rref · solve · A*B<br/>isprime · phi · sigma · mu below 2^64"]
     DIS -. "er2[sympy]" .-> SYMPY["<b>SymPy</b> · optional<br/>simplify · general integrals<br/>and limits · pi, E, log<br/>solve with radicals · Gröbner"]
     DIS --> OWN["<b>ER2 itself</b><br/>exact numbers<br/>sqrt and I · printing, LaTeX"]
     PARI --> ANS["one answer<br/>as ER2 values"]

@@ -1298,7 +1298,11 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   measured end to end: `rank` and `charpoly` over Z, `factor` over Q, `gcd` over Z; FLINT's
   `inverse` (slower from 10x10) and `det` over Q (×1.1–1.3) stay PARI's. Then `minpoly`, `kernel`, `rref`,
   `smith_form`, `factor` modulo a prime, `resultant`, `discriminant`, and `isprime` below 2^64
-  (a proof there); `hermite_form` stays PARI's (another convention).
+  (a proof there); `hermite_form` stays PARI's (another convention). Then the arithmetic functions
+  and `factor(n)` of 1 <= n < 2^64, where FLINT's factorization is certain; products and
+  `solve(A, b)` over Q; the kernel's echelon basis by FLINT's `rref`. At equal speed PARI is preferred,
+  the more mature engine (the maintainer, 2026-12-06): FLINT takes a call only where it is at
+  least ×1.3 faster, so the arithmetic functions go to it from 10^6 (`flint_arithmetic`).
 
 ## 6.1 Code style: PEP 8
 

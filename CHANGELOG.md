@@ -54,7 +54,12 @@ and `sqrt` as exact quadratic numbers). With SymPy installed, each call takes th
   (×1.9–7.4), `smith_form` (×2.6–4.2) of an ER2 matrix over Z; `minpoly` (×4–250), `kernel`
   (×11–46) and `rref` (×16–23) over Q; `factor` of an ER2 polynomial over Q (×3–9.5) and modulo
   a prime (×2.9–4.6), `gcd` (×2–2.8), `resultant` and `discriminant` (×1.7–2.8) over Z; and
-  `isprime` below 2^64, where BPSW is a proof (×2 over a range). Without it nothing changes.
+  `isprime` below 2^64, where BPSW is a proof (×2 over a range); `factor(n)`, `phi`, `sigma`,
+  `mu`, `numdiv`, `omega`, `bigomega` and `issquarefree` of 1 <= n < 2^64, where FLINT's
+  factorization is certain (×2–4.5 on numbers near 10^18, more for `mu`; the functions from
+  10^6, where FLINT is clearly faster: at equal speed ER2 prefers PARI, the more mature engine); the product of two
+  matrices over Q (×3) and `solve(A, b)` over Q (×4.6, a singular matrix still raising PARI's
+  error). Without it nothing changes.
   `er2 --trace-backend` names it. The README and Get started show the engines in a diagram.
   A program called `flint.er2` beside the one that runs does not break it: ER2 then
   runs on PARI.

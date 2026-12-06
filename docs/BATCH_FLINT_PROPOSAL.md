@@ -101,3 +101,18 @@ At 31 digits FLINT's `is_prime` takes as long as PARI's APRCL proof (1.7 ms agai
 which suggests it proves too; until its documentation says so, numbers from 2^64 up stay with
 PARI's proof, by the maintainer's decision.
 
+## 6. Number theory below 2^64, products and systems (2026-12-06)
+
+Below 2^64 FLINT's factorization is certain (BPSW is deterministic there), and much faster than
+PARI's, which proves every factor. End to end, against ER2 on PARI:
+
+| Operation | Gain | Taken |
+| --- | --- | --- |
+| `factor(n)`, `phi`, `sigma`, `numdiv`, `omega`, `bigomega`, `issquarefree`, random n near 10^18 | ×4–5 (×1.6 near 10^9; level below 10^6, where dispatch dominates) | yes, for 1 <= n < 2^64 |
+| `mu`, random n near 10^18 | ×55 | yes |
+| `A*B`, 10x10 / 40x40 over Q | ×3 / ×3.2 | yes |
+| `solve(A, b)`, 10x10 over Q | ×4.6 | yes; a singular `A` gets PARI's error |
+| `kernel`, regular / singular / wide, 5x5 to 40x40 | ×1.4–4.2 | yes, the echelon basis computed by FLINT too |
+
+0, negative numbers and n >= 2^64 keep PARI (its conventions, and its proofs above 2^64).
+

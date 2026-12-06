@@ -209,22 +209,32 @@ def _rational_matrix(matrix):
     """Return an ER2 ``Matrix`` over Z or Q as FLINT's ``fmpq_mat``."""
     import flint
 
-    entries = [Fraction(e) for e in matrix._flat]
-    return flint.fmpq_mat(
-        matrix.rows,
-        matrix.cols,
-        [flint.fmpq(e.numerator, e.denominator) for e in entries],
-    )
+    fmpq = flint.fmpq
+    flat = [
+        fmpq(e) if type(e) is int else fmpq(e.numerator, e.denominator)
+        for e in matrix._flat
+    ]
+    return flint.fmpq_mat(matrix.rows, matrix.cols, flat)
 
 
 def _er2_matrix(rows, cols, values):
-    """Return FLINT's entries (row by row) as an ER2 ``Matrix``."""
-    from er2.runtime import matrix as er2_matrix
-    from er2.runtime.numbers import normalize
+    """Return FLINT's entries (row by row) as an ER2 ``Matrix``.
 
-    return er2_matrix.make(
-        rows, cols, [normalize(_fraction(v)) for v in values]
-    )
+    FLINT keeps fractions in lowest terms with a positive denominator,
+    so each becomes an ER2 ``Rational`` without another gcd.
+    """
+    from er2.runtime import matrix as er2_matrix
+    from er2.runtime.numbers import Rational
+
+    make = Rational._from_coprime_ints
+    flat = []
+    for v in values:
+        if hasattr(v, "q"):
+            q = int(v.q)
+            flat.append(int(v.p) if q == 1 else make(int(v.p), q))
+        else:
+            flat.append(int(v))
+    return er2_matrix.make(rows, cols, flat)
 
 
 def minpoly(matrix: Any, var: Any) -> Any:
@@ -250,30 +260,42 @@ def minpoly(matrix: Any, var: Any) -> Any:
     )
 
 
+class _EchelonBasis(list):
+    """A kernel basis already in reduced echelon form (``dispatch.kernel``)."""
+
+    echelon = True
+
+
 def kernel(matrix: Any) -> list[Any]:
     """Return a basis of the right kernel of an ER2 ``Matrix`` over Q.
 
-    FLINT's nullspace (×11–46 against PARI's, end to end); ``dispatch``
-    puts the basis in reduced echelon form, as for every engine.
+    FLINT's nullspace, put in reduced echelon form by FLINT's ``rref``:
+    the basis every engine gives (``dispatch.kernel``).
     """
     import flint
 
     if not matrix.rows or not matrix.cols:
         return NotImplemented
-    # a matrix over Q has the kernel of its integer multiple
-    rows = []
-    for row in matrix.tolist():
-        values = [Fraction(e) for e in row]
-        scale = math.lcm(*(v.denominator for v in values))
-        rows.append([int(v * scale) for v in values])
+    if matrix._kind() == "ZZ":
+        rows = matrix.tolist()
+    else:  # a matrix over Q has the kernel of its integer multiple
+        rows = []
+        for row in matrix.tolist():
+            scale = math.lcm(*(getattr(e, "denominator", 1) for e in row))
+            rows.append([int(e * scale) for e in row])
     space, nullity = flint.fmpz_mat(rows).nullspace()
+    k, n = int(nullity), matrix.cols
+    if not k:
+        return _EchelonBasis()
+    # the basis as rows, in reduced echelon form, by FLINT too
     columns = space.tolist()
-    return [
-        _er2_matrix(
-            matrix.cols, 1, [columns[i][j] for i in range(matrix.cols)]
-        )
-        for j in range(int(nullity))
-    ]
+    basis = flint.fmpq_mat(
+        k, n, [columns[i][j] for j in range(k) for i in range(n)]
+    )
+    form = basis.rref()[0].entries()
+    return _EchelonBasis(
+        _er2_matrix(n, 1, form[j * n : (j + 1) * n]) for j in range(k)
+    )
 
 
 def rref(matrix: Any) -> tuple[Any, tuple[int, ...]]:
@@ -387,3 +409,103 @@ def isprime(n: Any) -> Any:
     if type(n) is range:
         return [bool(flint.fmpz(k).is_prime()) for k in n]
     return bool(flint.fmpz(n).is_prime())
+
+
+# Arithmetic functions of 1 <= n < 2^64 (2026-12-06).  Below 2^64 FLINT's
+# factorization is certain (BPSW is deterministic there), and it is ×7–55
+# faster than PARI's proven one on random n near 10^18.  0 and negative n
+# keep PARI's conventions (eulerphi(0) is 2, sigma(0) is an error).
+
+
+def _factors(n):
+    import flint
+
+    # increasing primes, as PARI's and ER2's (FLINT's order may differ)
+    return sorted((int(p), int(e)) for p, e in flint.fmpz(n).factor())
+
+
+def factor_integer(n: int) -> Any:
+    """Return ``factor(n)`` as an ER2 ``Factorization``."""
+    from er2.runtime.factorization import Factorization
+
+    return Factorization(_factors(n))
+
+
+def phi(n: int) -> int:
+    """Return Euler's totient of ``n``."""
+    import flint
+
+    return int(flint.fmpz(n).euler_phi())
+
+
+def sigma(n: int, k: int = 1) -> int:
+    """Return the sum of the ``k``-th powers of the divisors of ``n``."""
+    import flint
+
+    return int(flint.fmpz(n).divisor_sigma(k))
+
+
+def mu(n: int) -> int:
+    """Return the Moebius function of ``n``."""
+    import flint
+
+    return int(flint.fmpz(n).moebius_mu())
+
+
+def numdiv(n: int) -> int:
+    """Return the number of divisors of ``n``."""
+    import flint
+
+    return int(flint.fmpz(n).divisor_sigma(0))
+
+
+def omega(n: int) -> int:
+    """Return the number of distinct prime factors of ``n``."""
+    return len(_factors(n))
+
+
+def bigomega(n: int) -> int:
+    """Return the number of prime factors of ``n``, with multiplicity."""
+    return sum(e for _, e in _factors(n))
+
+
+def issquarefree(n: int) -> bool:
+    """Return whether no square of a prime divides ``n``."""
+    return all(e == 1 for _, e in _factors(n))
+
+
+ARITHMETIC = {
+    "factor": "factor_integer",
+    "phi": "phi",
+    "sigma": "sigma",
+    "mu": "mu",
+    "numdiv": "numdiv",
+    "omega": "omega",
+    "bigomega": "bigomega",
+    "issquarefree": "issquarefree",
+}
+
+
+def _flint_matrix(matrix):
+    """Return an ER2 ``Matrix`` as ``fmpz_mat`` (over Z) or ``fmpq_mat``."""
+    import flint
+
+    if matrix._kind() == "ZZ":
+        return flint.fmpz_mat(matrix.tolist())
+    return _rational_matrix(matrix)
+
+
+def matmul(a: Any, b: Any) -> Any:
+    """Return the product of two ER2 matrices over Q (×2.3–2.9 over PARI)."""
+    product = _flint_matrix(a) * _flint_matrix(b)
+    return _er2_matrix(a.rows, b.cols, product.entries())
+
+
+def solve_linear(matrix: Any, rhs: Any) -> Any:
+    """Return ``v`` with ``matrix * v = rhs`` over Q (×1.3–2.5 over PARI).
+
+    A singular matrix raises ``ZeroDivisionError``; ``dispatch`` then asks
+    PARI, so the error is the one PARI's route raises.
+    """
+    solution = _rational_matrix(matrix).solve(_rational_matrix(rhs))
+    return _er2_matrix(rhs.rows, rhs.cols, solution.entries())

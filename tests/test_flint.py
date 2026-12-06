@@ -160,6 +160,52 @@ def test_isprime_below_two_to_the_64_matches_pari():
     )
 
 
+def test_arithmetic_functions_below_two_to_the_64_match_pari():
+    """FLINT's factorization is certain below 2^64; PARI's above."""
+    P = pari_backend.PARI  # noqa: N806 (PARI's name)
+    names = {
+        "phi": "eulerphi",
+        "sigma": "sigma",
+        "mu": "moebius",
+        "numdiv": "numdiv",
+        "omega": "omega",
+        "bigomega": "bigomega",
+    }
+    rng = random.Random(7)
+    numbers = [*range(1, 400), 2**64 - 1, 2**63 + 1]
+    numbers += [rng.randrange(1, 2**64) for _ in range(150)]
+    for n in numbers:
+        for ours, theirs in names.items():
+            assert F[ours](n) == int(getattr(P, theirs)(n)), (ours, n)
+        assert F["issquarefree"](n) is bool(P.issquarefree(n))
+        assert F["sigma"](n, 2) == int(P.sigma(n, 2))
+        assert str(F["factor"](n)) == str(pari_backend.factor(n))
+    # zero, negatives and 2^64 keep PARI's conventions
+    assert F["phi"](0) == 2 and str(F["factor"](-12)) == "-1 * 2^2 * 3"
+    assert _table.implementation("phi", (2**64,), {}).__module__ != (
+        "er2.backends.flint_backend"
+    )
+
+
+@pytest.mark.parametrize("seed", range(30))
+def test_products_and_systems_match_pari(seed):
+    from er2.runtime.numbers import Rational
+
+    rng = random.Random(8000 + seed)
+    k = rng.randint(2, 9)
+    a = Matrix(
+        k, k, lambda i, j: Rational(rng.randint(-9, 9), rng.randint(1, 4))
+    )
+    b = Matrix(k, rng.randint(1, 3), lambda i, j: rng.randint(-5, 5))
+    pari = pari_backend
+    assert a * b == pari.from_pari(pari.to_pari(a) * pari.to_pari(b))
+    if pari.det(a) != 0:
+        assert F["solve"](a, b) == pari.solve_linear(a, b)
+    singular = Matrix([[1, 2], [2, 4]])
+    with pytest.raises(ValueError, match="not invertible"):
+        F["solve"](singular, Matrix([1, 0]))
+
+
 def test_routes_name_flint():
     m = Matrix([[2, 1], [1, 3]])
     for name, args in (("det", (m,)), ("rank", (m,)), ("charpoly", (m, x))):

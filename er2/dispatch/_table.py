@@ -25,10 +25,13 @@ from ._predicates_matrix import (
     _pari_rational,
     er2_matrix,
     finite_field_element,
+    flint_arithmetic,
     flint_charpoly,
     flint_integer_any_matrix,
     flint_integer_matrix,
+    flint_linear_system,
     flint_minpoly,
+    flint_one_positive,
     flint_rational_matrix,
     flint_smith,
     flint_word_integer,
@@ -58,6 +61,26 @@ def _elementary_series(expr, x, x0, n, dir):  # noqa: A002 (SymPy's name)
     if result is not None:
         return result
     return sympy_backend("series").resolve()(expr, x, x0, n, dir)
+
+
+def flint_backend_arithmetic():
+    """Return FLINT's arithmetic routes: ER2 name -> ``flint_backend`` name."""
+    from er2.backends import flint_backend
+
+    return flint_backend.ARITHMETIC
+
+
+def _flint_solve(matrix, rhs):
+    """FLINT's ``solve(A, b)``; a singular ``A`` gets PARI's error (D37b)."""
+    from er2.backends import flint_backend
+
+    try:
+        return flint_backend.solve_linear(matrix, rhs)
+    except ZeroDivisionError:
+        return pari_backend.solve_linear(matrix, rhs)  # raises its error
+
+
+_flint_solve.__module__ = "er2.backends.flint_backend"
 
 
 def _flint(name):
@@ -105,6 +128,7 @@ TABLE: dict[str, list[tuple[Callable[..., object], object]]] = {
         (anything, sympy_backend("nroots")),
     ],
     "solve": [
+        (flint_linear_system, _flint_solve),
         (rational_linear_system, pari_backend.solve_linear),
         (rational_function_system, _pari_rational("solve_linear")),
         (linear_system, sympy_backend("solve_linear")),
@@ -216,6 +240,16 @@ for _name in ("gcd", "lcm"):
 TABLE["gcd"].insert(0, (modular_polynomials, pari_backend.gcd_mod))
 # FLINT below 2^64, where its answer is a proof too (D37b, 2026-12-06)
 TABLE["isprime"].insert(0, (flint_word_integer, _flint("isprime")))
+
+
+# FLINT for arithmetic functions of 1 <= n < 2^64, where its factorization
+# is certain: ×7–55 over PARI's proven one on random n near 10^18
+for _name, _target in flint_backend_arithmetic().items():
+    if _name == "factor":  # ×2 over PARI at every size (10^3 included)
+        _accepts = flint_one_positive
+    else:
+        _accepts = flint_arithmetic
+    TABLE[_name].insert(0, (_accepts, _flint(_target)))
 
 
 def implementation(name, args, kwargs=None):

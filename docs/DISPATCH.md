@@ -12,14 +12,15 @@ shows it, and `er2 --check-backends` runs the others too and reports
 any disagreement. `pari.<name>` is PARI's function of that name,
 called through the PARI table (`er2/data/pari_functions.csv`).
 
-70 operations; 21 have more than one implementation.
+70 operations; 28 have more than one implementation.
 
 ## The table
 
 | Operation | Accepts | Backend | Implementation |
 |-----------|---------|---------|----------------|
 | `apart` | `anything`: Accept any arguments | SymPy | `sympy.polys.partfrac.apart` |
-| `bigomega` | `anything`: Accept any arguments | PARI | `pari.bigomega` |
+| `bigomega` | `flint_arithmetic`: Whether ``phi(n)``, ``sigma(n[, k])``… has ``10^6 <= n < 2^64`` | FLINT | `er2.backends.flint_backend.bigomega` |
+|  | `anything`: Accept any arguments | PARI | `pari.bigomega` |
 | `binomial` | `anything`: Accept any arguments | PARI | `pari.binomial` |
 | `cancel` | `anything`: Accept any arguments | SymPy | `sympy.polys.polytools.cancel` |
 | `carmichael` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._numbers.carmichael` |
@@ -45,7 +46,8 @@ called through the PARI table (`er2/data/pari_functions.csv`).
 | `expand` | `power_series`: Whether the one argument is an ER2 ``PowerSeries`` | ER2 | `er2.dispatch._table._unchanged` |
 |  | `series_product`: Whether ``expand`` was given arithmetic on truncated series | PARI | `er2.backends.pari_backend._polynomials.expand_series` |
 |  | `anything`: Accept any arguments | SymPy | `sympy.core.function.expand` |
-| `factor` | `modular_polynomials`: Whether ``args`` are polynomials over Z and ``kwargs`` is ``modulus=p`` | PARI | `er2.backends.pari_backend._modular.factor_polynomial_mod` |
+| `factor` | `flint_one_positive`: Whether the call is ``f(n)``, one ``1 <= n < 2^64``, with FLINT | FLINT | `er2.backends.flint_backend.factor_integer` |
+|  | `modular_polynomials`: Whether ``args`` are polynomials over Z and ``kwargs`` is ``modulus=p`` | PARI | `er2.backends.pari_backend._modular.factor_polynomial_mod` |
 |  | `rational_univariate`: Whether ``args`` is one univariate polynomial over Q, no options | PARI | `er2.backends.pari_backend._polynomials.factor_polynomial` |
 |  | `extension_univariate`: Whether ``factor(f, extension=alpha)`` is over Q(alpha), f over Q | PARI | `er2.backends.pari_backend._polynomials.factor_extension` |
 |  | `symbolic`: Whether an argument is a symbolic (non-numeric) SymPy object | SymPy | `sympy.polys.polytools.factor` |
@@ -75,7 +77,8 @@ called through the PARI table (`er2/data/pari_functions.csv`).
 | `isprimepower` | `anything`: Accept any arguments | PARI | `pari.isprimepower` |
 | `ispseudoprime` | `anything`: Accept any arguments | PARI | `pari.ispseudoprime` |
 | `issquare` | `anything`: Accept any arguments | PARI | `pari.issquare` |
-| `issquarefree` | `anything`: Accept any arguments | PARI | `pari.issquarefree` |
+| `issquarefree` | `flint_arithmetic`: Whether ``phi(n)``, ``sigma(n[, k])``… has ``10^6 <= n < 2^64`` | FLINT | `er2.backends.flint_backend.issquarefree` |
+|  | `anything`: Accept any arguments | PARI | `pari.issquarefree` |
 | `jordan_totient` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._numbers.jordan_totient` |
 | `kernel` | `flint_rational_matrix`: Whether ``args[0]`` is a non-empty ER2 ``Matrix`` over Q, with FLINT | FLINT | `er2.backends.flint_backend.kernel` |
 |  | `rational_matrix`: Whether the first argument is a matrix over Q (PARI's domain) | PARI | `er2.backends.pari_backend._matrices.kernel` |
@@ -91,13 +94,17 @@ called through the PARI table (`er2/data/pari_functions.csv`).
 |  | `square_rational_matrix`: Whether the first argument is a square matrix over Q | PARI | `er2.backends.pari_backend._matrices.minpoly` |
 |  | `polynomial_mod`: Whether the first argument is a ``Mod`` with a polynomial modulus | PARI | `er2.backends.pari_backend._matrices.minpoly` |
 |  | `anything`: Accept any arguments | SymPy | `sympy.polys.numberfields.minpoly.minimal_polynomial` |
-| `mu` | `anything`: Accept any arguments | PARI | `pari.moebius` |
+| `mu` | `flint_arithmetic`: Whether ``phi(n)``, ``sigma(n[, k])``… has ``10^6 <= n < 2^64`` | FLINT | `er2.backends.flint_backend.mu` |
+|  | `anything`: Accept any arguments | PARI | `pari.moebius` |
 | `nextprime` | `anything`: Accept any arguments | PARI | `pari.nextprime` |
 | `nroots` | `rational_univariate_digits`: Whether ``nroots(f, n=...)`` has a polynomial over Q, no options | PARI | `er2.backends.pari_backend._polynomials.nroots` |
 |  | `anything`: Accept any arguments | SymPy | `sympy.polys.polytools.nroots` |
-| `numdiv` | `anything`: Accept any arguments | PARI | `pari.numdiv` |
-| `omega` | `anything`: Accept any arguments | PARI | `pari.omega` |
-| `phi` | `anything`: Accept any arguments | PARI | `pari.eulerphi` |
+| `numdiv` | `flint_arithmetic`: Whether ``phi(n)``, ``sigma(n[, k])``… has ``10^6 <= n < 2^64`` | FLINT | `er2.backends.flint_backend.numdiv` |
+|  | `anything`: Accept any arguments | PARI | `pari.numdiv` |
+| `omega` | `flint_arithmetic`: Whether ``phi(n)``, ``sigma(n[, k])``… has ``10^6 <= n < 2^64`` | FLINT | `er2.backends.flint_backend.omega` |
+|  | `anything`: Accept any arguments | PARI | `pari.omega` |
+| `phi` | `flint_arithmetic`: Whether ``phi(n)``, ``sigma(n[, k])``… has ``10^6 <= n < 2^64`` | FLINT | `er2.backends.flint_backend.phi` |
+|  | `anything`: Accept any arguments | PARI | `pari.eulerphi` |
 | `piltz_tau` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._numbers.piltz_tau` |
 | `precprime` | `anything`: Accept any arguments | PARI | `pari.precprime` |
 | `prime` | `anything`: Accept any arguments | PARI | `pari.prime` |
@@ -115,11 +122,13 @@ called through the PARI table (`er2/data/pari_functions.csv`).
 |  | `anything`: Accept any arguments | SymPy | `sympy.series.series.series` |
 | `series_laplace` | `truncated_series`: Whether every argument is a univariate series around 0 | PARI | `er2.backends.pari_backend._series.series_laplace` |
 | `series_reverse` | `truncated_series`: Whether every argument is a univariate series around 0 | PARI | `er2.backends.pari_backend._series.series_reverse` |
-| `sigma` | `anything`: Accept any arguments | PARI | `pari.sigma` |
+| `sigma` | `flint_arithmetic`: Whether ``phi(n)``, ``sigma(n[, k])``… has ``10^6 <= n < 2^64`` | FLINT | `er2.backends.flint_backend.sigma` |
+|  | `anything`: Accept any arguments | PARI | `pari.sigma` |
 | `simplify` | `anything`: Accept any arguments | SymPy | `sympy.simplify.simplify.simplify` |
 | `smith_form` | `flint_smith`: Whether ``args[0]`` is a non-empty ER2 ``Matrix`` over Z, with FLINT | FLINT | `er2.backends.flint_backend.smith_form` |
 |  | `integer_matrix`: Whether the first argument is a matrix over Z | PARI | `er2.backends.pari_backend._matrices.smith_form` |
-| `solve` | `rational_linear_system`: Whether ``args`` is a square regular-sized linear system over Q | PARI | `er2.backends.pari_backend._matrices.solve_linear` |
+| `solve` | `flint_linear_system`: Whether ``solve(A, b)`` is a square system of ER2 matrices over Q | FLINT | `er2.backends.flint_backend._flint_solve` |
+|  | `rational_linear_system`: Whether ``args`` is a square regular-sized linear system over Q | PARI | `er2.backends.pari_backend._matrices.solve_linear` |
 |  | `rational_function_system`: Whether ``args`` is ``(A, b)`` over Q(x, y, ...), A square | PARI | `er2.backends.pari_rational.solve_linear` |
 |  | `linear_system`: Whether ``args`` is ``(A, b)``, two matrices: ``solve(A, b)`` | SymPy | `er2.backends.sympy_backend.solve_linear` |
 |  | `anything`: Accept any arguments | SymPy | `sympy.solvers.solvers.solve` |

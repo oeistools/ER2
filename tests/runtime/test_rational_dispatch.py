@@ -289,7 +289,11 @@ def test_linear_system_of_rational_functions(seed, monkeypatch):
     if a.det() == 0:
         return
     b = sympy.Matrix(n, 1, lambda i, j: rnd.randint(-3, 3) * X + 1)
-    route = dispatch.TABLE["solve"][1][1]  # rational_function_system's
+    route = next(  # rational_function_system's route, wherever it is
+        f
+        for accepts, f in dispatch.TABLE["solve"]
+        if accepts.__name__ == "rational_function_system"
+    )
     assert dispatch.implementation("solve", (a, b)) is route
     v = dispatch.solve(a, b)
     assert sympy.simplify(v - a.solve(b)) == sympy.zeros(n, 1)

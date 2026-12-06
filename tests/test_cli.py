@@ -259,7 +259,10 @@ def test_trace_backend(tmp_path):
     assert len(lines) == 2
     # factor(360) is PARI's; factor(x^4 - 1) FLINT's when python-flint
     # is installed (D37b), else PARI's
-    assert lines[0].startswith("er2 trace: factor -> PARI (")
+    # factor(360) is FLINT's when python-flint is installed (×2), else PARI's
+    assert lines[0].startswith(
+        ("er2 trace: factor -> PARI (", "er2 trace: factor -> FLINT (")
+    )
     assert lines[1].startswith(
         ("er2 trace: factor -> PARI (", "er2 trace: factor -> FLINT (")
     )
@@ -282,7 +285,8 @@ def test_trace_backend_can_be_turned_off():
         assert pari_backend.to_pari is not original[0]
     finally:
         _trace.disable()
-    assert stream.getvalue().count("er2 trace: factor -> PARI") == 2
+    # PARI or FLINT, whichever is installed and faster
+    assert stream.getvalue().count("er2 trace: factor -> ") == 2
     assert (pari_backend.to_pari, pari_closures.from_pari) == original
     assert dispatch._route._trace is None
 

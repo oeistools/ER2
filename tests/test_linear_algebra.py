@@ -43,7 +43,8 @@ def test_backend_choice():
     assert impl("solve", (A, Matrix([1, 2, 3]))) is pari_backend.solve_linear
     symbolic = impl("solve", (S, Matrix([1, 2])))
     if config.rational_core:  # D26: Q(x) systems go to PARI from 2x2
-        assert symbolic is dispatch.TABLE["solve"][1][1]
+        assert symbolic.__module__ == "er2.backends.pari_rational"
+        assert symbolic.__name__ == "solve_linear"
     else:
         assert symbolic is sympy_backend.solve_linear
     # A list keeps SymPy's meaning: solve equations for symbols.

@@ -561,6 +561,11 @@ class Matrix:
                         total = total + a[i * n + t] * b[t * k + j]
                     flat.append(total)
             return make(self._r, k, flat)
+        if "RF" not in (self._kind(), other._kind()):
+            from er2.backends import flint_backend
+
+            if flint_backend.available():  # FLINT: x2.3-2.9 over PARI
+                return flint_backend.matmul(self, other)
         backend = _backend()
         return backend.from_pari(
             backend.to_pari(self) * backend.to_pari(other)

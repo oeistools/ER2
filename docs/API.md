@@ -172,7 +172,7 @@ Return the simplest form of `expr` that SymPy finds.
 
 ### `solve(expr, *symbols, **kwargs)`
 
-Engines: PARI, SymPy.
+Engines: PARI, SymPy, FLINT.
 
 Solve `expr = 0` (or an `Eq`, or a list of them).
 

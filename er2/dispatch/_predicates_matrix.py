@@ -138,6 +138,58 @@ def flint_integer_any_matrix(args, kwargs):
     )
 
 
+def flint_rational_matrix(args, kwargs):
+    """Whether ``args[0]`` is a non-empty ER2 ``Matrix`` over Q, with FLINT."""
+    from er2.backends import flint_backend
+
+    return (
+        bool(args)
+        and not kwargs
+        and isinstance(args[0], Matrix)
+        and args[0].rows > 0
+        and args[0].cols > 0
+        and args[0]._kind() in ("ZZ", "QQ")
+        and flint_backend.available()
+    )
+
+
+def flint_minpoly(args, kwargs):
+    """Whether ``minpoly(A, x)`` has ``A`` square over Q and ``x`` ER2's."""
+    return (
+        len(args) == 2
+        and flint_rational_matrix(args[:1], kwargs)
+        and args[0].is_square
+        and type(args[1]).__name__ == "Symbol"
+        and type(args[1]).__module__ == "er2.runtime.rational"
+    )
+
+
+def flint_smith(args, kwargs):
+    """Whether ``args[0]`` is a non-empty ER2 ``Matrix`` over Z, with FLINT."""
+    return flint_rational_matrix(args, kwargs) and args[0]._kind() == "ZZ"
+
+
+def flint_word_integer(args, kwargs):
+    """Whether ``isprime`` has an ``int`` or ``range`` below 2^64, with FLINT.
+
+    Below 2^64 BPSW is deterministic: FLINT's answer is a proof too.
+    """
+    from er2.backends import flint_backend
+
+    if kwargs or len(args) != 1:
+        return False
+    n = args[0]
+    if type(n) is int:
+        inside = 0 <= n < flint_backend.WORD
+    elif type(n) is range:
+        inside = not n or (
+            0 <= min(n[0], n[-1]) and max(n[0], n[-1]) < flint_backend.WORD
+        )
+    else:
+        return False
+    return inside and flint_backend.available()
+
+
 def flint_charpoly(args, kwargs):
     """Whether ``charpoly(A, x)`` has ``A`` square over Z and ``x`` ER2's."""
     return (

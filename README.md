@@ -269,15 +269,24 @@ definition of the language.
 
 ER2 does not introduce a new interpreter. It has three parts:
 
-```text
-.er2 source ──► preparser ──► plain Python ──► CPython
-                                                  │
-                                    ER2 runtime (types, printing, dispatch)
-                                          │                 │
-                                        SymPy          cypari2 → PARI
-                                 (general calculus)   (number theory, polynomials,
-                                                       rational and elementary functions)
+```mermaid
+flowchart LR
+    PROG[".er2 program<br/>REPL · notebook"] --> DIS{"dispatch<br/>for each call: the arguments<br/>and the engines installed"}
+    DIS --> PARI["<b>PARI</b> · always<br/>number theory · polynomials<br/>series · matrices<br/>sin, exp… of linear arguments"]
+    DIS -. "er2[flint]" .-> FLINT["<b>FLINT</b> · optional<br/>factor · gcd · det · rank<br/>charpoly · minpoly · kernel · rref<br/>resultant · isprime below 2^64"]
+    DIS -. "er2[sympy]" .-> SYMPY["<b>SymPy</b> · optional<br/>simplify · general integrals<br/>and limits · pi, E, log<br/>solve with radicals · Gröbner"]
+    DIS --> OWN["<b>ER2 itself</b><br/>exact numbers<br/>sqrt and I · printing, LaTeX"]
+    PARI --> ANS["one answer<br/>as ER2 values"]
+    FLINT --> ANS
+    SYMPY --> ANS
+    OWN --> ANS
 ```
+
+The preparser turns `.er2` source into plain Python, which CPython runs; ER2's runtime holds the
+types, the printing and the dispatch, which sends each call to the fastest engine that gives the
+same answer. PARI is always there; FLINT and SymPy are optional extras, and a program never names
+an engine ([docs/ROUTES.md](https://github.com/oeistools/ER2/blob/main/docs/ROUTES.md) times the
+choices).
 
 1. **Preparser.** A token-level, source-to-source translation from `.er2` to Python.
 2. **Runtime.** The `er2` package provides the mathematical types and the functions (`factor`, `diff`, `phi`, …).

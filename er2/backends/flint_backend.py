@@ -138,6 +138,13 @@ def factor(f: Any, **options: Any) -> Any:
     """
     from er2.runtime import rational
 
+    if set(options) == {"modulus"}:
+        p = options["modulus"]
+        if isinstance(p, bool) or not isinstance(p, int) or p < 2:
+            return NotImplemented
+        if not _pari().isprime(p):
+            return NotImplemented
+        return factor_mod(f, p)
     if options or not isinstance(f, rational.RationalFunction):
         return NotImplemented
     if f._gen is None:
@@ -193,3 +200,190 @@ def _fraction(c: Any) -> Fraction:
     if hasattr(c, "q"):
         return Fraction(int(c.p), int(c.q))
     return Fraction(int(c))
+
+
+# -- more routes (2026-12-06), measured end to end against PARI's ---------
+
+
+def _rational_matrix(matrix):
+    """Return an ER2 ``Matrix`` over Z or Q as FLINT's ``fmpq_mat``."""
+    import flint
+
+    entries = [Fraction(e) for e in matrix._flat]
+    return flint.fmpq_mat(
+        matrix.rows,
+        matrix.cols,
+        [flint.fmpq(e.numerator, e.denominator) for e in entries],
+    )
+
+
+def _er2_matrix(rows, cols, values):
+    """Return FLINT's entries (row by row) as an ER2 ``Matrix``."""
+    from er2.runtime import matrix as er2_matrix
+    from er2.runtime.numbers import normalize
+
+    return er2_matrix.make(
+        rows, cols, [normalize(_fraction(v)) for v in values]
+    )
+
+
+def minpoly(matrix: Any, var: Any) -> Any:
+    """Return the minimal polynomial of a square ER2 ``Matrix`` over Q.
+
+    ×4 at 5x5 to ×250 at 20x20 against PARI's, end to end.
+    """
+    from er2.runtime import rational
+
+    PARI = _pari()  # noqa: N806 (PARI's name)
+    if matrix._kind() == "ZZ":
+        import flint
+
+        found = flint.fmpz_mat(matrix.tolist()).minpoly()
+    else:
+        found = _rational_matrix(matrix).minpoly()
+    coefficients = [_fraction(c) for c in found.coeffs()]
+    return rational._wrap(
+        PARI.Pol(
+            [PARI(c.numerator) / c.denominator for c in coefficients][::-1],
+            var._pari(),
+        )
+    )
+
+
+def kernel(matrix: Any) -> list[Any]:
+    """Return a basis of the right kernel of an ER2 ``Matrix`` over Q.
+
+    FLINT's nullspace (×11–46 against PARI's, end to end); ``dispatch``
+    puts the basis in reduced echelon form, as for every engine.
+    """
+    import flint
+
+    if not matrix.rows or not matrix.cols:
+        return NotImplemented
+    # a matrix over Q has the kernel of its integer multiple
+    rows = []
+    for row in matrix.tolist():
+        values = [Fraction(e) for e in row]
+        scale = math.lcm(*(v.denominator for v in values))
+        rows.append([int(v * scale) for v in values])
+    space, nullity = flint.fmpz_mat(rows).nullspace()
+    columns = space.tolist()
+    return [
+        _er2_matrix(
+            matrix.cols, 1, [columns[i][j] for i in range(matrix.cols)]
+        )
+        for j in range(int(nullity))
+    ]
+
+
+def rref(matrix: Any) -> tuple[Any, tuple[int, ...]]:
+    """Return ``(reduced row echelon form, pivot columns)`` over Q (×16–23)."""
+    form, _ = _rational_matrix(matrix).rref()
+    result = _er2_matrix(matrix.rows, matrix.cols, form.entries())
+    pivots = []
+    for i in range(matrix.rows):
+        row = result._flat[i * matrix.cols : (i + 1) * matrix.cols]
+        pivot = next((j for j, v in enumerate(row) if v != 0), None)
+        if pivot is None:
+            break
+        pivots.append(pivot)
+    return result, tuple(pivots)
+
+
+def smith_form(matrix: Any) -> Any:
+    """Return the Smith normal form of an ER2 ``Matrix`` over Z (×2.6–4.2)."""
+    import flint
+
+    if not matrix.rows or not matrix.cols:
+        return NotImplemented
+    form = flint.fmpz_mat(matrix.tolist()).snf()
+    return _er2_matrix(matrix.rows, matrix.cols, form.entries())
+
+
+def _same_variable(polynomials, x):
+    """Return the integer coefficients of each polynomial in ``x``, or None."""
+    found = [_integer_polynomial(p) for p in polynomials]
+    if any(f is None for f in found):
+        return None
+    name = str(x._pari()) if hasattr(x, "_pari") else str(x)
+    if any(str(f[1]) != name or len(f[0]) < 2 for f in found):
+        return None
+    return [f[0] for f in found]
+
+
+def resultant(f: Any, g: Any, x: Any = None) -> Any:
+    """Return the resultant of two ER2 polynomials over Z in ``x`` (×1.7–2)."""
+    import flint
+
+    found = _same_variable((f, g), x if x is not None else f)
+    if found is None:
+        return NotImplemented
+    a, b = found
+    return int(flint.fmpz_poly(a).resultant(flint.fmpz_poly(b)))
+
+
+def discriminant(f: Any, x: Any = None) -> Any:
+    """Return the discriminant of an ER2 polynomial over Z (×2–2.8)."""
+    import flint
+
+    found = _same_variable((f,), x if x is not None else f)
+    if found is None:
+        return NotImplemented
+    return int(flint.fmpz_poly(found[0]).discriminant())
+
+
+def factor_mod(f: Any, p: int) -> Any:
+    """Factor an ER2 polynomial over Z modulo a prime ``p`` (×2.9–4.6).
+
+    SymPy's form, as PARI's route gives it (``_GP_FACTOR_MOD``): the
+    integer content kept, the coefficients nearest to 0, and the value
+    the product of what is printed, over Z.
+    """
+    import flint
+
+    from er2.runtime import rational
+
+    found = _integer_polynomial(f)
+    if found is None:
+        return NotImplemented
+    coefficients, var = found
+    if all(c % p == 0 for c in coefficients):
+        return NotImplemented  # zero modulo p: SymPy's answer, as PARI's route
+    content = math.gcd(*coefficients)
+    primitive = [c // content for c in coefficients]
+    reduced = flint.nmod_poly([c % p for c in primitive], p)
+    if reduced.is_zero():
+        return NotImplemented
+
+    def centered(c):
+        c = int(c)
+        return c if c <= p // 2 else c - p
+
+    unit = content * centered(reduced.leading_coefficient())
+    PARI = _pari()  # noqa: N806 (PARI's name)
+    value = PARI(unit)
+    pieces = []
+    for h, e in reduced.factor()[1]:
+        lifted = PARI.Pol([centered(c) for c in h.coeffs()][::-1], var)
+        value *= lifted ** int(e)
+        pieces.append((lifted, int(e)))
+    product = rational._wrap(value)
+    if not isinstance(product, rational.RationalFunction):
+        return product
+    return rational.factored(product, Fraction(unit), pieces)
+
+
+# Primality below 2^64 (2026-12-06): BPSW is deterministic there, so FLINT's
+# answer is a proof, as PARI's; ×6–10 faster per number (0.2–0.8 µs against
+# PARI's 4–6 µs through ER2) and ×2 over a range.  Above 2^64 PARI proves
+# (APRCL), by the maintainer's decision.
+WORD = 2**64
+
+
+def isprime(n: Any) -> Any:
+    """Return ``isprime`` of an ``int`` (or a ``range``) in [0, 2^64)."""
+    import flint
+
+    if type(n) is range:
+        return [bool(flint.fmpz(k).is_prime()) for k in n]
+    return bool(flint.fmpz(n).is_prime())

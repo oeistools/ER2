@@ -28,6 +28,10 @@ from ._predicates_matrix import (
     flint_charpoly,
     flint_integer_any_matrix,
     flint_integer_matrix,
+    flint_minpoly,
+    flint_rational_matrix,
+    flint_smith,
+    flint_word_integer,
     integer_matrix,
     linear_system,
     matrix,
@@ -143,6 +147,7 @@ TABLE: dict[str, list[tuple[Callable[..., object], object]]] = {
         (matrix, sympy_backend("rank")),
     ],
     "kernel": [
+        (flint_rational_matrix, _flint("kernel")),
         (rational_matrix, pari_backend.kernel),
         (er2_matrix, pari_backend.kernel),
         (matrix, sympy_backend("kernel")),
@@ -156,6 +161,7 @@ TABLE: dict[str, list[tuple[Callable[..., object], object]]] = {
     ],
     "minpoly": [
         (finite_field_element, pari_backend.ff_minpoly),
+        (flint_minpoly, _flint("minpoly")),
         (square_rational_matrix, pari_backend.minpoly),
         (polynomial_mod, pari_backend.minpoly),
         (anything, sympy_backend("minimal_polynomial")),
@@ -196,7 +202,10 @@ TABLE: dict[str, list[tuple[Callable[..., object], object]]] = {
         (truncated_series, pari_backend.series_laplace),
     ],
     "hermite_form": [(integer_matrix, pari_backend.hermite_form)],
-    "smith_form": [(integer_matrix, pari_backend.smith_form)],
+    "smith_form": [
+        (flint_smith, _flint("smith_form")),
+        (integer_matrix, pari_backend.smith_form),
+    ],
 }
 # The other PARI prelude functions; gcd and lcm of expressions use SymPy.
 for _name, _function in pari_backend.PRELUDE.items():
@@ -205,6 +214,8 @@ for _name, _function in pari_backend.PRELUDE.items():
 for _name in ("gcd", "lcm"):
     TABLE[_name].insert(0, (symbolic, sympy_backend(_name)))
 TABLE["gcd"].insert(0, (modular_polynomials, pari_backend.gcd_mod))
+# FLINT below 2^64, where its answer is a proof too (D37b, 2026-12-06)
+TABLE["isprime"].insert(0, (flint_word_integer, _flint("isprime")))
 
 
 def implementation(name, args, kwargs=None):

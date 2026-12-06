@@ -699,6 +699,10 @@ class Matrix:
         if kwargs:
             return self._fallback("rref", **kwargs)
         if self._flat and self._kind() != "RF":
+            from er2.backends import flint_backend
+
+            if flint_backend.available():  # FLINT: x16-23 over PARI (D37b)
+                return flint_backend.rref(self)
             # over Q, PARI's elimination: x12 faster at 30x30
             found = _backend().rref(self)
             if found is not None:

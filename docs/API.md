@@ -44,7 +44,7 @@ Differentiate: `diff(f, x)`, `diff(f, x, 2)`, `diff(f, x, y)`.
 
 ### `discriminant(f, x=None)`
 
-Engines: PARI, SymPy.
+Engines: PARI, SymPy, FLINT.
 
 Return the discriminant of `f` with respect to `x`.
 
@@ -142,7 +142,7 @@ This is not `functools.reduce`; import that one to use it.
 
 ### `resultant(f, g, x=None)`
 
-Engines: PARI, SymPy.
+Engines: PARI, SymPy, FLINT.
 
 Return the resultant of `f` and `g` with respect to `x`.
 
@@ -295,7 +295,7 @@ singular.
 
 ### `kernel(matrix)`
 
-Engines: PARI, SymPy.
+Engines: PARI, SymPy, FLINT.
 
 Return a basis of the right kernel `{v : matrix * v = 0}`.
 
@@ -305,7 +305,7 @@ it.  An invertible matrix has the empty list as its kernel basis.
 
 ### `minpoly(obj, x=None)`
 
-Engines: PARI, SymPy.
+Engines: PARI, SymPy, FLINT.
 
 Return the minimal polynomial of `obj` in `x`.
 
@@ -321,7 +321,7 @@ Return the rank of a matrix.
 
 ### `smith_form(matrix)`
 
-Engines: PARI.
+Engines: PARI, FLINT.
 
 Return the Smith normal form of an integer matrix.
 

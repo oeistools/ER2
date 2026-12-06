@@ -83,3 +83,21 @@ against ER2 on PARI (the same result in every case):
 | `det` over Q | ×1.1–1.3 | no |
 | `inverse` over Z or Q | ×0.6–1.7, slower from 10x10 | no |
 
+## 5. Still more FLINT routes (2026-12-06)
+
+| Operation | Gain, end to end | Taken |
+| --- | --- | --- |
+| `minpoly`, 5x5 / 10x10 / 20x20 over Q | ×4.3 / ×21 / ×247 | yes |
+| `kernel`, 5x5 to 20x20 | ×11–46 | yes |
+| `Matrix.rref`, 5x5 to 20x20 over Q | ×16–23 | yes |
+| `smith_form`, 5x5 to 20x20 | ×2.6–4.2 | yes |
+| `factor(f, modulus=p)`, degree 12 / 48 | ×4.6 / ×2.9 | yes |
+| `resultant`, `discriminant` over Z | ×1.7–2.8 | yes |
+| `isprime` below 2^64 (a proof there) | ×1.4–1.6 a number, ×2 a range | yes |
+| `hermite_form` | — | no: FLINT's normal form follows another convention |
+| `fibonacci`, `binomial` | ×1.5–7, in microseconds | no |
+
+At 31 digits FLINT's `is_prime` takes as long as PARI's APRCL proof (1.7 ms against 2.0 ms),
+which suggests it proves too; until its documentation says so, numbers from 2^64 up stay with
+PARI's proof, by the maintainer's decision.
+

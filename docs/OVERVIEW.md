@@ -14,7 +14,8 @@ flowchart LR
     AST --> CPY["CPython<br/>compile and exec"]
     CPY -->|"factor(n), det(M), …"| DIS["dispatch<br/>chooses the backend"]
     DIS --> PARI["PARI (cypari2)<br/>started on first use"]
-    DIS --> SYM["SymPy<br/>imported on first use"]
+    DIS -.->|"er2[flint]"| FLI["FLINT (python-flint)<br/>optional, faster where it wins"]
+    DIS -.->|"er2[sympy]"| SYM["SymPy<br/>optional, imported on first use"]
 ```
 
 1. **Syntax first, and only for `.er2` sources.** `er2.preparser.preparse` works on Python's

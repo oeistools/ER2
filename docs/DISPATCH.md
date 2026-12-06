@@ -12,7 +12,7 @@ shows it, and `er2 --check-backends` runs the others too and reports
 any disagreement. `pari.<name>` is PARI's function of that name,
 called through the PARI table (`er2/data/pari_functions.csv`).
 
-70 operations; 19 have more than one implementation.
+70 operations; 21 have more than one implementation.
 
 ## The table
 
@@ -70,13 +70,15 @@ called through the PARI table (`er2/data/pari_functions.csv`).
 |  | `rational_univariate`: Whether ``args`` is one univariate polynomial over Q, no options | PARI | `er2.backends.pari_backend._modular.isirreducible` |
 |  | `anything`: Accept any arguments | SymPy | `er2.backends.sympy_backend.isirreducible` |
 | `ispower` | `anything`: Accept any arguments | PARI | `pari.ispower` |
-| `isprime` | `anything`: Accept any arguments | PARI | `pari.isprime` |
+| `isprime` | `flint_word_integer`: Whether ``isprime`` has an ``int`` or ``range`` below 2^64, with FLINT | FLINT | `er2.backends.flint_backend.isprime` |
+|  | `anything`: Accept any arguments | PARI | `pari.isprime` |
 | `isprimepower` | `anything`: Accept any arguments | PARI | `pari.isprimepower` |
 | `ispseudoprime` | `anything`: Accept any arguments | PARI | `pari.ispseudoprime` |
 | `issquare` | `anything`: Accept any arguments | PARI | `pari.issquare` |
 | `issquarefree` | `anything`: Accept any arguments | PARI | `pari.issquarefree` |
 | `jordan_totient` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._numbers.jordan_totient` |
-| `kernel` | `rational_matrix`: Whether the first argument is a matrix over Q (PARI's domain) | PARI | `er2.backends.pari_backend._matrices.kernel` |
+| `kernel` | `flint_rational_matrix`: Whether ``args[0]`` is a non-empty ER2 ``Matrix`` over Q, with FLINT | FLINT | `er2.backends.flint_backend.kernel` |
+|  | `rational_matrix`: Whether the first argument is a matrix over Q (PARI's domain) | PARI | `er2.backends.pari_backend._matrices.kernel` |
 |  | `er2_matrix`: Whether the first argument is an ER2 ``Matrix`` (D34 step 5) | PARI | `er2.backends.pari_backend._matrices.kernel` |
 |  | `matrix`: Whether the first argument is a matrix | SymPy | `er2.backends.sympy_backend.kernel` |
 | `kronecker` | `anything`: Accept any arguments | PARI | `pari.kronecker` |
@@ -85,6 +87,7 @@ called through the PARI table (`er2/data/pari_functions.csv`).
 | `limit` | `anything`: Accept any arguments | SymPy | `sympy.series.limits.limit` |
 | `liouville` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._numbers.liouville` |
 | `minpoly` | `finite_field_element`: Whether the first argument is an element of a finite field | PARI | `er2.backends.pari_backend._fields.ff_minpoly` |
+|  | `flint_minpoly`: Whether ``minpoly(A, x)`` has ``A`` square over Q and ``x`` ER2's | FLINT | `er2.backends.flint_backend.minpoly` |
 |  | `square_rational_matrix`: Whether the first argument is a square matrix over Q | PARI | `er2.backends.pari_backend._matrices.minpoly` |
 |  | `polynomial_mod`: Whether the first argument is a ``Mod`` with a polynomial modulus | PARI | `er2.backends.pari_backend._matrices.minpoly` |
 |  | `anything`: Accept any arguments | SymPy | `sympy.polys.numberfields.minpoly.minimal_polynomial` |
@@ -114,7 +117,8 @@ called through the PARI table (`er2/data/pari_functions.csv`).
 | `series_reverse` | `truncated_series`: Whether every argument is a univariate series around 0 | PARI | `er2.backends.pari_backend._series.series_reverse` |
 | `sigma` | `anything`: Accept any arguments | PARI | `pari.sigma` |
 | `simplify` | `anything`: Accept any arguments | SymPy | `sympy.simplify.simplify.simplify` |
-| `smith_form` | `integer_matrix`: Whether the first argument is a matrix over Z | PARI | `er2.backends.pari_backend._matrices.smith_form` |
+| `smith_form` | `flint_smith`: Whether ``args[0]`` is a non-empty ER2 ``Matrix`` over Z, with FLINT | FLINT | `er2.backends.flint_backend.smith_form` |
+|  | `integer_matrix`: Whether the first argument is a matrix over Z | PARI | `er2.backends.pari_backend._matrices.smith_form` |
 | `solve` | `rational_linear_system`: Whether ``args`` is a square regular-sized linear system over Q | PARI | `er2.backends.pari_backend._matrices.solve_linear` |
 |  | `rational_function_system`: Whether ``args`` is ``(A, b)`` over Q(x, y, ...), A square | PARI | `er2.backends.pari_rational.solve_linear` |
 |  | `linear_system`: Whether ``args`` is ``(A, b)``, two matrices: ``solve(A, b)`` | SymPy | `er2.backends.sympy_backend.solve_linear` |

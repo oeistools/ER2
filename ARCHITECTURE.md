@@ -300,11 +300,12 @@ flowchart TD
         PRINT["er2.printing<br/>x^2, not x**2<br/>latex() on every type"]
     end
 
-    DISPATCH["er2.dispatch<br/>(predicate, implementation) pairs<br/>the only place that knows<br/>which backend computes what"]
+    DISPATCH["er2.dispatch<br/>(predicate, implementation) pairs<br/>the only place that knows<br/>which backend computes what:<br/>the fastest with the same answer"]
 
     subgraph backends ["er2.backends"]
-        SYMPY["sympy_backend → SymPy<br/>loaded on demand"]
+        SYMPY["sympy_backend → SymPy<br/>optional, er2[sympy] (D34)<br/>loaded on demand"]
         PARI["pari_backend → cypari2 → libpari<br/>started on first use (D24)"]
+        FLINT["flint_backend → python-flint<br/>optional, er2[flint] (D37b)"]
     end
 
     SRC --> PRE
@@ -316,13 +317,14 @@ flowchart TD
     CPY -->|"factor(n), det(M), …"| DISPATCH
     DISPATCH -->|"to_sympy / from_sympy"| SYMPY
     DISPATCH -->|"to_pari / from_pari"| PARI
+    DISPATCH -.->|"when installed and faster"| FLINT
     TYPES --- DISPATCH
     PRINT --- DISPATCH
 
     classDef core fill:#9E2F10,stroke:#100D0B,color:#FAF6F3
     classDef plain fill:#FAF6F3,stroke:#57514C,color:#100D0B
     class PRE,DISPATCH core
-    class SRC,NB,REPL,PY,CPY,PRELUDE,TYPES,PRINT,SYMPY,PARI plain
+    class SRC,NB,REPL,PY,CPY,PRELUDE,TYPES,PRINT,SYMPY,PARI,FLINT plain
 ```
 
 Read the diagram as two separate claims. **Left to right is syntax**: everything the preparser
@@ -1294,7 +1296,9 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   ER2 matrix over Z is a table route, `factor` of an ER2 polynomial over Z a route for ER2 values
   tried before `pari_rational` (`_route.FLINT`); `tests/test_flint.py` compares both with PARI. Extended on 2026-12-06,
   measured end to end: `rank` and `charpoly` over Z, `factor` over Q, `gcd` over Z; FLINT's
-  `inverse` (slower from 10x10) and `det` over Q (×1.1–1.3) stay PARI's.
+  `inverse` (slower from 10x10) and `det` over Q (×1.1–1.3) stay PARI's. Then `minpoly`, `kernel`, `rref`,
+  `smith_form`, `factor` modulo a prime, `resultant`, `discriminant`, and `isprime` below 2^64
+  (a proof there); `hermite_form` stays PARI's (another convention).
 
 ## 6.1 Code style: PEP 8
 

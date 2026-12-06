@@ -50,9 +50,12 @@ and `sqrt` as exact quadratic numbers). With SymPy installed, each call takes th
   roots, need no SymPy: the default `x` is ER2's, and the roots of `solve` are ER2 numbers
   (irrational ones are exact quadratic numbers, ordered as SymPy orders them).
 - An optional engine, FLINT (D37b): with `pip install "er2[flint]"` (python-flint), these
-  run on FLINT with PARI's answers, end to end: `det` (×4), `rank` (×2–4.4) and `charpoly`
-  (×1.9–7.4) of an ER2 matrix over Z; `factor` of an ER2 polynomial over Q (×3–9.5) and `gcd`
-  of two over Z (×2–2.8). Without it nothing changes. `er2 --trace-backend` names it.
+  run on FLINT with PARI's answers, end to end: `det` (×4), `rank` (×2–4.4), `charpoly`
+  (×1.9–7.4), `smith_form` (×2.6–4.2) of an ER2 matrix over Z; `minpoly` (×4–250), `kernel`
+  (×11–46) and `rref` (×16–23) over Q; `factor` of an ER2 polynomial over Q (×3–9.5) and modulo
+  a prime (×2.9–4.6), `gcd` (×2–2.8), `resultant` and `discriminant` (×1.7–2.8) over Z; and
+  `isprime` below 2^64, where BPSW is a proof (×2 over a range). Without it nothing changes.
+  `er2 --trace-backend` names it. The README and Get started show the engines in a diagram.
   A program called `flint.er2` beside the one that runs does not break it: ER2 then
   runs on PARI.
 - The arithmetic functions of the prelude accept a `range` (D37a): `phi(range(1, 10001))` is

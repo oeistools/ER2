@@ -16,8 +16,9 @@ says so:
 ModuleNotFoundError: `pi` needs SymPy, which is not installed: pip install "er2[sympy]"
 ```
 
-**What to do:** if your programs use `pi`, `E`, `log`, `simplify`, general integrals or
-limits, `solve` with radicals or Gröbner bases, install the extra:
+**What to do:** if your programs use `pi`, `E`, `log`, `simplify` of anything but a rational
+function, integrals or limits of anything but rational functions and `sin`, `exp`… of linear
+arguments, `solve` beyond square roots and linear systems, or Gröbner bases, install the extra:
 
 ```bash
 pip install "er2[sympy]"
@@ -64,11 +65,15 @@ Both are documented exceptions to "the same answer whichever engine" (LANGUAGE.m
 - `integrate` of a rational function over Q now runs on PARI. The antiderivative is SymPy's up to
   a constant, and its rational part is one fraction: `integrate(1/x^2 + 3*x^2, x)` is
   `(x^4 - 1)/x`, where SymPy writes `x^3 - 1/x`.
+- Only without SymPy (D40): `simplify` of a rational function returns it in lowest terms,
+  `(3*x + 5)/(2*x^2 + 2)`, where SymPy may choose another form, `(3*x + 5)/(2*(x^2 + 1))`.
+  With SymPy installed it is SymPy's, as in 0.9.
 - `nroots` of a polynomial with a repeated root gives it exactly (`-3.00000000000000`), where
   SymPy's could drift (`-3.00000000000002`).
 
 ## 4. New in 0.10
 
-`apart` (partial fractions), PARI routes for `series`, `limit` and `integrate`, exact `sqrt` and
-`I`, and the faster engine for each call when SymPy is installed ([ROUTES.md](ROUTES.md)). The
+`apart` (partial fractions), PARI routes for `series`, `limit` and `integrate` (with `log` and
+`atan` terms, a `LogarithmicFunction`, D39), `solve` of linear systems written as equations,
+exact `sqrt` and `I`, ER2's own `oo` (D38), and the faster engine for each call when SymPy is installed ([ROUTES.md](ROUTES.md)). The
 full list is in the [changelog](../CHANGELOG.md).

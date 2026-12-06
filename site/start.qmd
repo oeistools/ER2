@@ -14,8 +14,9 @@ linear arguments. PARI comes inside the [cypari2](https://github.com/sagemath/cy
 there is no system PARI/GP to install. ER2 needs Python 3.12 or later, on Linux or macOS
 (on Windows, use WSL).
 
-For the rest of symbolic computation (`simplify`, general integrals and limits, `pi`, `E`, `log`,
-`solve` with radicals, Gröbner bases), add SymPy:
+`solve`, `integrate`, `limit` and `simplify` of rational functions work too. For the rest of
+symbolic computation (`simplify` of other expressions, general integrals and limits, `pi`, `E`,
+`log`, `solve` beyond square roots and linear systems, Gröbner bases), add SymPy:
 
 ```bash
 pip install "er2[sympy]"

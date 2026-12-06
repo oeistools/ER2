@@ -206,6 +206,19 @@ def cases(small=False):
             lambda e=e: F["series"](e, X, 0, 12),
             lambda e=e: sympy.series(e, X, 0, 12),
         )
+    for n in (2, 4) if big else (3,):
+        unknowns = [symbol(name) for name in "xyzw"[:n]]
+        equations = [
+            sum((i + 2) ** j * u for j, u in enumerate(unknowns)) - i - 1
+            for i in range(n)
+        ]
+        yield (
+            f"solve, {n} linear equations",
+            lambda e=equations, u=unknowns: F["solve"](e, u),
+            lambda e=equations, u=unknowns: sympy.solve(
+                [_sympy(q) for q in e], [_sympy(v) for v in u]
+            ),
+        )
     for label, f in (
         ("1/(x^3 - 1)", 1 / (x**3 - 1)),
         (

@@ -74,6 +74,8 @@ answer (LANGUAGE.md §7 R2, R7): every such route is tested against SymPy on ran
 | `apart`, partial fractions (D35d) | ×190 |
 | `limit` of a rational function (D35b) | ×4 with SymPy's cache warm, about ×500 on a new input |
 | `integrate x^k e^(-x) sin x` (D27, D28) | ×10 000 |
+| `integrate` of a rational function, with `log` and `atan` terms (D36a, D39) | ×44–50 |
+| `solve` of a linear system written as equations, 2 to 6 unknowns | ×7–9 |
 | `phi`, `sigma` | ×13 |
 
 **Number theory SymPy lacks.** Elliptic curves, number fields and their class groups, finite
@@ -97,8 +99,8 @@ on curves in general Weierstrass form; ER2's uses PARI's `elltors` (D29).
 
 ### Disadvantages
 
-**Far less of its own.** General integration, `simplify`, differential equations, `solve` with
-radicals, assumptions, general limits, symbolic matrices, code generation and plotting are
+**Far less of its own.** General integration, `simplify` (beyond rational functions),
+differential equations, `solve` with radicals beyond square roots, assumptions, general limits, symbolic matrices, code generation and plotting are
 SymPy's: ER2 hands them to SymPy, so they need `er2[sympy]` and run at SymPy's speed (calculus
 rows ×0.9–1.0) plus a conversion. Anything SymPy cannot do, ER2 cannot do either, and
 `import sympy` gives the rest of SymPy unchanged.

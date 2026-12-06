@@ -82,5 +82,5 @@ Nothing is lost: SymPy computes on, and the answer prints the same way.
 ## Without SymPy
 
 Every type above works without SymPy installed, and so do their printing and LaTeX. What needs
-SymPy is only what leaves the types (the section above) and the SymPy-only functions (`simplify`,
-general integrals, `pi`…): they stop with an error naming `pip install "er2[sympy]"`.
+SymPy is only what leaves the types (the section above) and the SymPy-only functions (`simplify`
+of anything but a rational function, D40; general integrals, `pi`…): they stop with an error naming `pip install "er2[sympy]"`.

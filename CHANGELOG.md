@@ -29,7 +29,7 @@ What is stable already, and what is not:
 
 Nothing yet.
 
-## [0.10.0] — 2026-12-05
+## [0.10.0] — 2026-12-06
 
 Upgrading from 0.9: [docs/UPGRADING.md](docs/UPGRADING.md). New documentation: the API
 reference generated from the docstrings ([docs/API.md](docs/API.md), `make sync-api`) and a

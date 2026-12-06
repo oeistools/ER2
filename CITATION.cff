@@ -20,7 +20,7 @@ contact:
     family-names: Pérez Herrero
     email: energycode.org@gmail.com
 version: 0.10.0
-date-released: 2026-12-05
+date-released: 2026-12-06
 repository-code: "https://github.com/oeistools/ER2"
 url: "https://oeistools.github.io/ER2/"
 license: MIT

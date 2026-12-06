@@ -91,7 +91,9 @@ class TestSameAnswerAsSymPy:
         t = series(1 / (1 - x), right)
         result = expand(s * t)
         assert result == sympy.expand(s * t)
-        assert result.getO() == sympy.O(x ** min(left, right))
+        # getO is SymPy's method: on the SymPy form, without the warning
+        order = sympy.sympify(result).getO()
+        assert order == sympy.O(x ** min(left, right))
 
     @pytest.mark.parametrize("power", [0, 1, 2, 3, 5])
     def test_powers_agree(self, power):
@@ -145,7 +147,7 @@ def test_series_still_works_end_to_end():
     ]
     expected = sum(c * x**m for m, c in enumerate(coefficients))
     assert product.removeO() == sympy.expand(expected)
-    assert product.getO() == sympy.O(x**5)
+    assert sympy.sympify(product).getO() == sympy.O(x**5)
 
 
 class TestDivisionIsDeliberatelyStrongerThanSymPy:

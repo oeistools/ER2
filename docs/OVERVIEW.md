@@ -55,8 +55,9 @@ flowchart LR
 | `er2/backends/pari_rational.py` | PARI for `RationalFunction` values: `factor`, `gcd`, `solve`, `series`… (D26) |
 | `er2/backends/pari_elementary.py` | PARI for `ElementaryFunction` values: `diff`, `integrate`, `series`, `subs` (D27, D28) |
 | `er2/backends/pari_printing.py`, `sympy_like.py` | text and LaTeX of the PARI values in SymPy's form, without importing SymPy (D32) |
-| `er2/backends/sympy_backend.py` | SymPy: the symbolic implementations |
-| `er2/runtime/` | ER2's own types: `numbers` (`Rational`, `exact_div`, `exact_pow`), `modular` (`Mod`), `finite_field`, `number_field`, `factorization`, `qfb`, `dirichlet`, `rational` (`RationalFunction`, `Symbol`, D26; `FactoredForm`, D34), `series` (`PowerSeries`, D34), `real` (`Real`, D34), `matrix` (`Matrix` over Z, Q, Q(x), D34), `elementary` (`ElementaryFunction`: `sin`, `cos`, `exp`… in PARI, D27, D28), `elliptic` (`EllipticCurve`, D29), `arithmetic` (`@multiplicative`, the user's arithmetic functions, D30) |
+| `er2/backends/flint_backend.py` | FLINT, the optional engine (`er2[flint]`, D37b): polynomial `factor` and `gcd`, integer `det`, `rank`, `charpoly`, proven `isprime` |
+| `er2/backends/sympy_backend.py` | SymPy, the optional engine (`er2[sympy]`, D34): the symbolic implementations |
+| `er2/runtime/` | ER2's own types: `numbers` (`Rational`, `exact_div`, `exact_pow`), `modular` (`Mod`), `finite_field`, `number_field`, `factorization`, `qfb`, `dirichlet`, `rational` (`RationalFunction`, `Symbol`, D26; `FactoredForm`, D34), `series` (`PowerSeries`, D34), `real` (`Real`, D34), `matrix` (`Matrix` over Z, Q, Q(x), D34), `elementary` (`ElementaryFunction`: `sin`, `cos`, `exp`… in PARI, D27, D28), `elliptic` (`EllipticCurve`, D29), `arithmetic` (`@multiplicative`, the user's arithmetic functions, D30), `quadratic` (`QuadraticNumber`: exact `sqrt` and `I`, D36), `infinity` (`oo`, D38), `logarithmic` (`LogarithmicFunction`: antiderivatives with `log` and `atan`, D39) |
 | `er2/config.py` | the switches `rational_core` and `elementary_core` (on by default; `ER2_RATIONAL_CORE=0`, `ER2_ELEMENTARY_CORE=0`) and `display_math` (display or inline maths in notebooks; `ER2_DISPLAY_MATH=0`) |
 | `er2/printing.py` | `x^2` output and `latex()` |
 | `er2/_lazy.py` | importing SymPy only when needed |

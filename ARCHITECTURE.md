@@ -2,7 +2,7 @@
 
 > Technical design document. The original idea is summarized in §1; the draft it came from is kept
 > locally (`draft/`, ignored by Git).
-> Status: **0.10.0** prepared (2026-12-05; not tagged) after **0.9.2** (on PyPI, 2026-12-03) (M1–M7 done; M3 was the MVP; D22–D24 make it fast; D25–D30 put the symbolic core on PARI; D34–D36 make SymPy optional and move calculus to PARI).
+> Status: **0.10.0** prepared (2026-12-05; not tagged) after **0.9.2** (on PyPI, 2026-12-03) (M1–M7 done; M3 was the MVP; D22–D24 make it fast; D25–D30 put the symbolic core on PARI; D34–D36 make SymPy optional and move calculus to PARI; D37 adds batch evaluation and FLINT; D38–D40 give `oo`, `log`/`atan` antiderivatives and `simplify` of rational functions without SymPy).
 > M5 (algebra), M6 (series) and M7 (the language specification, [docs/LANGUAGE.md](docs/LANGUAGE.md))
 > are complete, acceptances included.
 > See [PLAN.md](PLAN.md).
@@ -629,6 +629,9 @@ minpoly(algebraic number)               → SymPy minimal_polynomial
   unevaluated `Mul`, and falls back to SymPy if any leaf will not convert — the answer must never
   depend on which backend ran. **D21 is the one exception to that rule**: on a quotient, SymPy's
   `expand` gives nested fractions rather than a series, and ER2 returns the series.
+  *Revised by D34 step 2b (2026-12-05):* a series over Q around 0 is now ER2's `PowerSeries`,
+  holding PARI's `t_SER`, so its arithmetic is eager and needs no SymPy; other series stay
+  SymPy's, as described here.
 
 - **Number fields (M5, D14).** `NumberField(x^2 + 5)` is PARI throughout. Its elements are
   `Mod` objects with a polynomial modulus (`t_POLMOD`, from M4), so arithmetic already works and
@@ -656,7 +659,9 @@ minpoly(algebraic number)               → SymPy minimal_polynomial
 - **SymPy results (M2).** `from_sympy` turns SymPy integers and rationals into ER2 `Integer` and
   `Rational`, including inside lists, tuples, sets and dicts (`solve` results). Symbolic
   results stay SymPy expressions, printed in ER2 notation (D11). Methods called on a SymPy object
-  (`f.subs(x, 2)`) bypass the boundary and return SymPy numbers.
+  (`f.subs(x, 2)`) bypass the boundary and return SymPy numbers. *Since D26–D39*, symbolic
+  results over Q are ER2 types (`RationalFunction`, `ElementaryFunction`, `PowerSeries`,
+  `LogarithmicFunction`…, [docs/TYPES.md](docs/TYPES.md)); only the others stay SymPy's.
 - **Rounding of numeric results (2026-11-29, for `nroots`).** "The same answer from both
   backends" holds for floating-point results too, digit for digit, because both routes deliver
   the *correctly rounded* value: the exact result rounded to the nearest number with the
@@ -836,14 +841,17 @@ er2/
   _trace.py, _check.py # --trace-backend and --check-backends (D33)
   runtime/             # ER2's own types: numbers, Mod, finite and number fields,
                        #   Factorization, Qfb, Dirichlet series, RationalFunction,
-                       #   ElementaryFunction, EllipticCurve, @multiplicative
+                       #   ElementaryFunction, EllipticCurve, @multiplicative,
+                       #   Matrix, PowerSeries, Real, QuadraticNumber, oo,
+                       #   LogarithmicFunction
   backends/
     pari_backend/      # PARI: conversions, the pari.<name> functions, start() (§3.7)
     pari_rational.py   # RationalFunction operations in PARI (D26)
     pari_elementary.py # ElementaryFunction operations in PARI (D27, D28)
     pari_printing.py   # printing PARI values without SymPy (D32), with sympy_like.py
     pari_closures.py   # PARI functions that take Python callables
-    sympy_backend.py   # SymPy
+    flint_backend.py   # FLINT, optional (D37b)
+    sympy_backend.py   # SymPy, optional (D34)
   data/pari_functions.csv   # the PARI -> ER2 name table (§3.5), edited by hand
   oeis.py              # the OEIS (§10)
 tests/                 # preparser/, compat/ (§1.1), notebooks/ (§1.2), runtime/, backends/,

@@ -340,7 +340,7 @@ def test_import_er2_module(er2_imports):
     import mathmod
 
     assert str(mathmod.third) == "1/3"
-    assert mathmod.square.exp == 2
+    assert str(mathmod.square) == "t^2"
 
 
 def test_import_er2_package(er2_imports):

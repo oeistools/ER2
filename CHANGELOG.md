@@ -76,6 +76,14 @@ and `sqrt` as exact quadratic numbers). With SymPy installed, each call takes th
   (`(1 + sqrt(2))^10` in a few microseconds) and without SymPy. Other
   values (`sqrt(2) + sqrt(3)`, `x + I`, `sqrt(x)`) are SymPy's, as before;
   a PARI complex number with rational parts comes back as one.
+- `solve` of a linear system written as equations, `solve([x + y - 3, x - y - 1], [x, y])`, runs
+  on PARI when the solution is unique (coefficients may hold other symbols): `{x: 2, y: 1}`,
+  SymPy's answer in SymPy's key order, ×7–9 faster end to end and with no SymPy. A system with no
+  solution or infinitely many, or not linear, still goes to SymPy.
+- `oo` is ER2's own (D38): `limit(f, x, oo)` and infinite limits need no SymPy. It prints,
+  typesets and compares as SymPy's `oo`, equals it, and computes `oo + 1`, `-2*oo`, `1/oo`,
+  `oo^2` itself; indeterminate forms (`oo - oo`) give SymPy's `nan`. A limit with a direction,
+  `limit(1/x, x, 0, "-")`, no longer needs SymPy either.
 - Without SymPy, `simplify(f)` of an ER2 rational function returns it, in
   lowest terms (D40); with SymPy it is SymPy's `simplify`, as before,
   whose form may be another (`(3*x + 5)/(2*(x^2 + 1))`).
@@ -195,14 +203,6 @@ and `sqrt` as exact quadratic numbers). With SymPy installed, each call takes th
   `simplify`, `series(c, x, 0, n)`, `collect(c, x)`, `integrate(c, x)` (now `c*x`) and
   `solve(c, x)` (now `[]`), also when it cancels to one (`integrate((x + 1)/(x + 1), x)`).
   Found by the new random tests.
-- `solve` of a linear system written as equations, `solve([x + y - 3, x - y - 1], [x, y])`, runs
-  on PARI when the solution is unique (coefficients may hold other symbols): `{x: 2, y: 1}`,
-  SymPy's answer in SymPy's key order, ×7–9 faster end to end and with no SymPy. A system with no
-  solution or infinitely many, or not linear, still goes to SymPy.
-- `oo` is ER2's own (D38): `limit(f, x, oo)` and infinite limits need no SymPy. It prints,
-  typesets and compares as SymPy's `oo`, equals it, and computes `oo + 1`, `-2*oo`, `1/oo`,
-  `oo^2` itself; indeterminate forms (`oo - oo`) give SymPy's `nan`. A limit with a direction,
-  `limit(1/x, x, 0, "-")`, no longer needs SymPy either.
 - Without SymPy, `solve` with irrational roots needed it to put them in SymPy's order: ER2
   computes that order itself now (`quadratic.sort_key`, the same as SymPy's on 20 000 random
   lists), so `solve(x^2 - 2, x)` is `[-sqrt(2), sqrt(2)]` with PARI alone.

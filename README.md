@@ -210,6 +210,32 @@ def psi2(p, e):
 psi2(10)                         # 130
 ```
 
+## Without SymPy, and faster (0.10)
+
+`pip install er2` is PARI alone, and the symbolic core needs nothing else: every line below
+prints the same with or without SymPy installed (D34–D40). When both engines can answer a call,
+ER2 takes the faster ([docs/ROUTES.md](https://github.com/oeistools/ER2/blob/main/docs/ROUTES.md)).
+
+```python
+sym x, y
+
+integrate(1/(x^2 - 1), x)               # log(x - 1)/2 - log(x + 1)/2
+integrate(1/(x^2 + 2*x + 5), x)         # atan(x/2 + 1/2)/2
+solve([x + y - 3, x - y - 1], [x, y])   # {x: 2, y: 1}
+solve(x^2 - 2*x - 1, x)                 # [1 - sqrt(2), 1 + sqrt(2)]
+limit((2*x^2 + 1)/(x^2 - x), x, oo)     # 2
+series(exp(x)/(1 - x), x, 0, 4)         # 1 + 2*x + 5*x^2/2 + 8*x^3/3 + O(x^4)
+(1 + sqrt(2))^5, 1/(1 + I)              # 41 + 29*sqrt(2), 1/2 - I/2
+Matrix([[1, x], [x, 1]]).det()          # 1 - x^2
+phi(range(1, 11))                       # [1, 1, 2, 2, 4, 2, 6, 4, 6, 4], one PARI call
+```
+
+`pip install "er2[sympy]"` adds the rest of symbolic computation (`pi`, `log`, general integrals,
+Gröbner bases…), and `pip install "er2[flint]"` makes polynomial `factor` and `gcd` and integer
+`det`, `rank` and `charpoly` 2 to 9 times faster.
+[docs/UPGRADING.md](https://github.com/oeistools/ER2/blob/main/docs/UPGRADING.md) lists what
+changes from 0.9.
+
 ## Python compatibility
 
 ER2 is a superset of Python and follows the same model as SageMath:
@@ -317,7 +343,7 @@ stability policy. What remains is 1.0 itself, which freezes the syntax and the p
 | 0.7 | The language specification, `docs/LANGUAGE.md`; first PyPI release | ✅ |
 | 0.8 | Speed: integers are plain `int`, PARI loads on demand, faster rationals and matrices; better REPL and errors | ✅ |
 | 0.9 | Symbolic core on PARI: rational functions, `sin`/`cos`/`exp`… of linear arguments in canonical form, `solve` and linear systems (D25–D28); elliptic curves; arithmetic functions and the user's GP functions (D29, D30) | ✅ |
-| 0.10 | SymPy optional (`er2[sympy]`), ER2 types for what PARI returns (`Matrix`, `Real`, `PowerSeries`, exact `sqrt` and `I`), the faster engine per call, FLINT as an optional engine (`er2[flint]`), `oo` of its own; `series`, `limit`, `apart` and `integrate` of rational functions on PARI, with `log` and `atan` (D34–D40) | prepared |
+| 0.10 | SymPy optional (`er2[sympy]`), ER2 types for what PARI returns (`Matrix`, `Real`, `PowerSeries`, exact `sqrt` and `I`), the faster engine per call, FLINT as an optional engine (`er2[flint]`), `oo` of its own; `series`, `limit`, `apart`, `simplify`, `solve` (linear systems too) and `integrate` of rational functions on PARI, with `log` and `atan` (D34–D40) | prepared |
 | 1.0 | Frozen syntax and public API (documentation site and stability policy done) | in progress |
 
 Beyond the table, every PARI function is available as `pari.<name>`, and PARI's sums and integrals

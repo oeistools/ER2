@@ -65,7 +65,9 @@ top-level `er2` package (`er2.__all__`: `preparse`, `latex`, `show`, `Integer`, 
 elements, `NumberField`, `PrimeIdeal`, `Qfb`, `DirichletSeries`, and the `RationalFunction` and
 `Symbol` of `er2.runtime.rational`, which `sym x` returns, and the `ElementaryFunction` of
 `er2.runtime.elementary`, LANGUAGE.md §6.2, and `EllipticCurve` and `EllipticCurvePoint` of
-`er2.runtime.elliptic`, D29). Their type hints
+`er2.runtime.elliptic`, D29; and, from 0.10 (decided 2026-12-06), the types ER2 returns where it
+returned SymPy's: `Matrix`, `PowerSeries`, `Real`, `FactoredForm`, `PartialFractions`,
+`QuadraticNumber`, `Infinity` and `LogarithmicFunction`, [TYPES.md](TYPES.md)). Their type hints
 (`py.typed`) are part of it. Everything else that is importable is N5.
 
 ## 3. What is not stable

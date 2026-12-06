@@ -593,9 +593,9 @@ clearly faster, measured (at least ×1.3).
 **R1.** A SymPy integer or rational returned through an ER2 function MUST be converted to
 `Integer` or `Rational`, including inside lists, tuples, sets and dicts (as `solve` returns).
 
-**R2.** A symbolic result is a `RationalFunction` (§6.2 R5), a `ElementaryFunction` (§6.2 R6) or a
-SymPy expression, all printed
-in ER2 notation (§9). A `RationalFunction` passed to SymPy becomes its SymPy form
+**R2.** A symbolic result is an ER2 value — a `RationalFunction` (§6.2 R5), an
+`ElementaryFunction` (§6.2 R6), a `PowerSeries`, a `LogarithmicFunction` (D39)…, listed in
+[TYPES.md](TYPES.md) — or a SymPy expression, all printed in ER2 notation (§9). A `RationalFunction` passed to SymPy becomes its SymPy form
 (`_sympy_()`); SymPy methods it does not define run on that form, with an
 `ER2PerformanceWarning`.
 

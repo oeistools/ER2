@@ -93,6 +93,14 @@ and `sqrt` as exact quadratic numbers). With SymPy installed, each call takes th
   stays a required dependency until the last step. CI installs the wheel without SymPy and runs
   the examples that already work without it.
 
+- Random tests (`make fuzz` for a long run): identities on random input
+  (`tests/test_fuzz_properties.py`: a factorization multiplies back, `det(A*B)`, Cayley–Hamilton,
+  `rank + len(kernel)`, Smith form, `A*inverse(A)`, the arithmetic functions from the factors…,
+  with the integers at the edges where the engine changes, 10^6 and 2^64), each checked equal
+  with FLINT and without it; and random `.er2` programs run with PARI alone, without FLINT,
+  without SymPy and with everything (`tests/test_fuzz_programs.py`), which must print the same
+  or, without SymPy, stop the statement with its "needs SymPy" error.
+
 ### Changed
 
 - **SymPy is optional** (D34 step 6): `pip install er2` installs ER2 and cypari2 only, and
@@ -172,6 +180,10 @@ and `sqrt` as exact quadratic numbers). With SymPy installed, each call takes th
 - Without SymPy, a program that used `pari.log` or `pari.sqrt` was stopped as if it named
   SymPy's `log` or `sqrt` (D34 step 1): only global names count now.
 - LaTeX of `1/x` alone in a value printed without SymPy (D32) was `\frac{1}{x^{1}}`.
+- Without SymPy, an expression that is a number needed it: `expand(1/2)`, `cancel`,
+  `simplify`, `series(c, x, 0, n)`, `collect(c, x)`, `integrate(c, x)` (now `c*x`) and
+  `solve(c, x)` (now `[]`), also when it cancels to one (`integrate((x + 1)/(x + 1), x)`).
+  Found by the new random tests.
 
 ### Documentation
 

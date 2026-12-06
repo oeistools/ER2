@@ -13,7 +13,7 @@ QUARTO := QUARTO_PYTHON=$(VENV_PYTHON) quarto
 FILE ?= examples/demo.qmd
 
 .DEFAULT_GOAL := help
-.PHONY: coverage typecheck bench-baseline bench-compare bench-record help \
+.PHONY: fuzz coverage typecheck bench-baseline bench-compare bench-record help \
 	install install-global uninstall-global test test-fast lint format \
 	check render preview site site-preview dist bench sync-pari sync-dispatch sync-api routes clean
 
@@ -53,6 +53,9 @@ typecheck:  ## Type-check ER2's own code with mypy (not --strict)
 format:  ## Format the code with ruff
 	uv run ruff format
 	uv run ruff check --fix
+
+fuzz:  ## Random tests, long: 1000 examples a property, 40 programs
+	ER2_FUZZ=1 uv run pytest -q tests/test_fuzz_properties.py tests/test_fuzz_programs.py
 
 check: lint typecheck test  ## Lint, type-check and test: what CI runs
 

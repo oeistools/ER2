@@ -168,11 +168,35 @@ def _pari_route(name, args, kwargs):
     return NotImplemented
 
 
+# functions that leave an exact number as it is: no engine needed
+_IDENTITY_ON_NUMBERS = {"expand", "cancel", "simplify", "together"}
+
+
+def _exact_number(value):
+    from fractions import Fraction
+
+    return not isinstance(value, bool) and isinstance(value, (int, Fraction))
+
+
 def _accepting_rational(name, function):
     """Wrap a public function so it takes ER2 symbolic values."""
+    identity = name in _IDENTITY_ON_NUMBERS
 
     def wrapper(*args, **kwargs):
         try:
+            if (
+                identity
+                and len(args) == 1
+                and not kwargs
+                and _exact_number(args[0])
+            ):
+                from er2.runtime.numbers import normalize
+
+                # expand(1/2) is 1/2, with or without SymPy
+                value = args[0]
+                return (
+                    int(value) if isinstance(value, int) else normalize(value)
+                )
             if _RATIONAL_MODULE not in sys.modules or (
                 not kwargs and all(type(a) is int for a in args)
             ):

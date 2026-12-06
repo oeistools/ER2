@@ -29,6 +29,13 @@ def is_rational(value: Any) -> bool:
     return isinstance(value, (rational.RationalFunction, int, Fraction))
 
 
+def _constant(value: Any) -> bool:
+    """Whether ``value`` is an exact number (not a RationalFunction)."""
+    return not isinstance(value, (bool, rational.RationalFunction)) and (
+        isinstance(value, (int, Fraction))
+    )
+
+
 def _pari(value):
     """Return a value as a PARI object on PARI's stack.
 
@@ -267,7 +274,11 @@ def collect(f: Any, x: Any) -> Any:
     The result is SymPy's ``x^2*(y + 1) + x*y``, a form that is not
     canonical, so it is a SymPy expression.  Quotients go to SymPy.
     """
-    if not (is_symbol(x) and is_polynomial(f)):
+    if not is_symbol(x):
+        return NotImplemented
+    if _constant(f):
+        return f
+    if not is_polynomial(f):
         return NotImplemented
     sympy = pari_backend.sympy
     PARI = pari_backend.PARI  # noqa: N806 (PARI's name)
@@ -294,8 +305,10 @@ def series(
     ``sympy.series``.  A Laurent polynomial whose terms all have degree
     below ``n`` is its own series, without ``O``, as SymPy gives it.
     Any other case (another point, a direction, several variables) goes
-    to SymPy.
+    to SymPy.  A constant is its own series, at any point.
     """
+    if _constant(f) and (x is None or is_symbol(x)):
+        return f
     variables = _variables(f)
     if (
         x0 != 0
@@ -338,6 +351,8 @@ def solve(f: Any, x: Any = None) -> Any:
     need it for that order.  A factor of degree 3 or more, or another
     symbol in ``f``, leaves the whole call to SymPy (``NotImplemented``).
     """
+    if _constant(f) and (x is None or is_symbol(x)):
+        return []  # SymPy's answer for a constant, 0 included
     variables = _variables(f)
     if len(variables) != 1 or (
         x is not None and str(_variable(x)) != str(variables[0])
@@ -447,10 +462,12 @@ def integrate(f: Any, *args: Any) -> Any:
     quadratic factor with real roots, a factor of degree 3 or more, or a
     definite integral go to SymPy.
     """
-    if not isinstance(f, rational.RationalFunction) or len(args) != 1:
+    if len(args) != 1 or not is_symbol(args[0]):
         return NotImplemented
     (x,) = args
-    if not is_symbol(x):
+    if _constant(f):
+        return f * x  # c*x, as SymPy writes it
+    if not isinstance(f, rational.RationalFunction):
         return NotImplemented
     variables = _variables(f)
     xv = _variable(x)

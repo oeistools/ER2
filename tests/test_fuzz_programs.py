@@ -161,6 +161,13 @@ CONSTANTS = {
     "apart(1/2, x)": "1/2",
     "solve(3, x)": "[]",
     "solve(x - x, x)": "[]",
+    "solve(x^2 - 2, x)": "[-sqrt(2), sqrt(2)]",
+    "solve((x - 1)*(x^2 + x + 1), x)": (
+        "[1, -1/2 - sqrt(3)*I/2, -1/2 + sqrt(3)*I/2]"
+    ),
+    "solve((x^2 - 3)*(2*x^2 - 1), x)": (
+        "[-sqrt(2)/2, sqrt(2)/2, -sqrt(3), sqrt(3)]"
+    ),
 }
 
 

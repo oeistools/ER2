@@ -6,7 +6,8 @@ without it: both engines must give the same answer (LANGUAGE.md §7 R2),
 and the answer must satisfy an identity that does not depend on how it
 was computed (a factorization multiplies back, ``det(A*B)`` is
 ``det(A)*det(B)``, a matrix cancels its characteristic polynomial...).
-The integers include the edges where the engine changes: 10^6 and 2^64.
+The integers include the edges where the engine changes: 10^6, 2^64,
+2^80 and 2^360 (``isprime``).
 
 ``ER2_FUZZ=1`` runs 1000 examples a property instead of 40 (``make fuzz``).
 """
@@ -71,6 +72,7 @@ integers = st.one_of(
     st.integers(2**64 - 50, 2**64 + 50),
     st.integers(1, 2**64),
     st.integers(2**64, 2**72),
+    st.integers(2**80 - 50, 2**80 + 50),
 )
 
 
@@ -254,3 +256,12 @@ def test_engine_edges(n):
     for name in ("phi", "sigma", "isprime", "mu"):
         both(lambda name=name: F[name](n))
     both(lambda: [tuple(t) for t in F["factor"](n)])
+
+
+@fuzz
+@given(st.integers(2**360 - 2**20, 2**360 + 2**20))
+def test_isprime_at_the_edge_of_ecpp(n):
+    """FLINT's proof from 2^360, PARI's below: the same answer."""
+    assert both(lambda: F["isprime"](n)) is bool(
+        flint_backend._pari().isprime(n)
+    )

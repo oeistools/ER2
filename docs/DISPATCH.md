@@ -72,7 +72,7 @@ called through the PARI table (`er2/data/pari_functions.csv`).
 |  | `rational_univariate`: Whether ``args`` is one univariate polynomial over Q, no options | PARI | `er2.backends.pari_backend._modular.isirreducible` |
 |  | `anything`: Accept any arguments | SymPy | `er2.backends.sympy_backend.isirreducible` |
 | `ispower` | `anything`: Accept any arguments | PARI | `pari.ispower` |
-| `isprime` | `flint_word_integer`: Whether ``isprime`` has an ``int`` or ``range`` below 2^64, with FLINT | FLINT | `er2.backends.flint_backend.isprime` |
+| `isprime` | `flint_prime_test`: Whether ``isprime`` has an ``int`` or ``range`` FLINT proves faster | FLINT | `er2.backends.flint_backend.isprime` |
 |  | `anything`: Accept any arguments | PARI | `pari.isprime` |
 | `isprimepower` | `anything`: Accept any arguments | PARI | `pari.isprimepower` |
 | `ispseudoprime` | `anything`: Accept any arguments | PARI | `pari.ispseudoprime` |

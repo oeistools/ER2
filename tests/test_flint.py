@@ -141,11 +141,15 @@ def test_polynomial_routes_match_pari(seed):
     assert ours == theirs
 
 
-def test_isprime_below_two_to_the_64_matches_pari():
-    """FLINT below 2^64, where BPSW is a proof; PARI's proof above."""
+def test_isprime_matches_pari():
+    """FLINT's proof below 2^80 and from 2^360; PARI's in between."""
     rng = random.Random(6)
     numbers = [*range(0, 3000), 2**61 - 1, 2**64 - 59, 2**64 - 1]
     numbers += [rng.randrange(2**64) for _ in range(300)]
+    numbers += [rng.randrange(2**64, 2**80) | 1 for _ in range(300)]
+    numbers += [2**64 + 13, 2**79 - 1, 2**80 - 65, 2**89 - 1]
+    numbers += [2**521 - 1, 2**607 - 1, (2**521 - 1) * (2**607 - 1)]
+    numbers += [2**400 + 181, 2**400 + 183]
     for n in numbers:
         assert F["isprime"](n) is bool(pari_backend.PARI.isprime(n)), n
     assert F["isprime"](range(1, 50)) == [
@@ -154,10 +158,14 @@ def test_isprime_below_two_to_the_64_matches_pari():
     assert _table.implementation("isprime", (97,), {}).__module__ == (
         "er2.backends.flint_backend"
     )
-    big = (2**89 - 1,)
-    assert _table.implementation("isprime", big, {}).__module__ != (
-        "er2.backends.flint_backend"
-    )
+    for n in (2**64 + 13, 2**80 - 1, 2**360, 2**521 - 1):
+        assert _table.implementation("isprime", (n,), {}).__module__ == (
+            "er2.backends.flint_backend"
+        ), n
+    for n in (2**80, 2**89 - 1, 2**360 - 1, -7):
+        assert _table.implementation("isprime", (n,), {}).__module__ != (
+            "er2.backends.flint_backend"
+        ), n
 
 
 def test_arithmetic_functions_below_two_to_the_64_match_pari():

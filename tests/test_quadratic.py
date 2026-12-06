@@ -105,3 +105,25 @@ def test_other_values_are_sympy_values():
     assert sqrt(x) == sympy.sqrt(x)
     with pytest.raises(TypeError):
         I < 1  # noqa: B015 (SymPy: invalid comparison of non-real I)
+
+
+def test_sort_key_is_sympys():
+    """``solve`` orders its roots as SymPy, without SymPy (sort_key)."""
+    rng = random.Random(11)
+    radicands = [2, 3, 5, 6, 7, 10, 11, 13, -1, -2, -3, -5, -7, -10]
+    for _ in range(3000):
+        values = []
+        for _ in range(rng.randint(2, 5)):
+            if rng.random() < 0.25:
+                values.append(Fraction(rng.randint(-9, 9), rng.randint(1, 4)))
+                continue
+            a = Fraction(rng.randint(-6, 6), rng.randint(1, 3))
+            b = Fraction(rng.choice([-3, -2, -1, 1, 2, 3]), rng.randint(1, 3))
+            values.append(quadratic.make(a, b, rng.choice(radicands)))
+        values = list(dict.fromkeys(values))
+        ours = sorted(values, key=quadratic.sort_key)
+        theirs = sorted(
+            values,
+            key=lambda r: sympy.default_sort_key(sympy.sympify(r)),
+        )
+        assert ours == theirs, [str(v) for v in values]

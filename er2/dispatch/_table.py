@@ -32,9 +32,9 @@ from ._predicates_matrix import (
     flint_linear_system,
     flint_minpoly,
     flint_one_positive,
+    flint_prime_test,
     flint_rational_matrix,
     flint_smith,
-    flint_word_integer,
     integer_matrix,
     linear_system,
     matrix,
@@ -239,7 +239,7 @@ for _name in ("gcd", "lcm"):
     TABLE[_name].insert(0, (symbolic, sympy_backend(_name)))
 TABLE["gcd"].insert(0, (modular_polynomials, pari_backend.gcd_mod))
 # FLINT below 2^64, where its answer is a proof too (D37b, 2026-12-06)
-TABLE["isprime"].insert(0, (flint_word_integer, _flint("isprime")))
+TABLE["isprime"].insert(0, (flint_prime_test, _flint("isprime")))
 
 
 # FLINT for arithmetic functions of 1 <= n < 2^64, where its factorization

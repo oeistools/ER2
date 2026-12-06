@@ -400,10 +400,17 @@ def factor_mod(f: Any, p: int) -> Any:
 # PARI's 4–6 µs through ER2) and ×2 over a range.  Above 2^64 PARI proves
 # (APRCL), by the maintainer's decision.
 WORD = 2**64
+# isprime: FLINT's ``fmpz_is_prime`` is a proof at every size (below 2^64
+# deterministic BPSW, above it Pocklington, Morrison, ECPP or APRCL, and
+# an error rather than a probable answer).  It is faster than PARI's
+# APRCL below 2^80 (×50–120, two words certified at once) and from 2^360
+# (×1.3–2, ECPP); in between they tie, and PARI keeps it.
+PRIME_FAST_BELOW = 2**80
+PRIME_FAST_FROM = 2**360
 
 
 def isprime(n: Any) -> Any:
-    """Return ``isprime`` of an ``int`` (or a ``range``) in [0, 2^64)."""
+    """Return ``isprime`` of an ``int`` (or a ``range``), proven."""
     import flint
 
     if type(n) is range:

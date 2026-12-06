@@ -485,3 +485,49 @@ class QuadraticNumber:
 
 
 I = make(0, 1, -1)  # noqa: E741 (SymPy's name)
+
+
+# -- SymPy's order, without SymPy ----------------------------------------
+# ``default_sort_key`` of the forms a QuadraticNumber prints as, built the
+# way SymPy builds it (class key, arguments, exponent, coefficient), so
+# that ``solve`` lists its roots in SymPy's order with or without SymPy.
+# tests/test_quadratic.py compares it with SymPy's on random values.
+
+_NUMBER = (1, 0, "Number")
+_UNIT = (2, 0, "ImaginaryUnit")
+
+
+def _number_key(c):
+    return (_NUMBER, (0, ()), (), c)
+
+
+_ONE = _number_key(Fraction(1))
+_HALF = _number_key(Fraction(1, 2))
+
+
+def _term_key(b, d):
+    """Return the key of ``b*sqrt(d)`` (d squarefree, not 1)."""
+    if d == -1:
+        return (_UNIT, (1, ("I",)), _ONE, b)
+    root = (_NUMBER, (1, (str(abs(d)),)), _HALF)
+    if d > 0:
+        return (*root, b)
+    factors = ((*root, Fraction(1)), (_UNIT, (1, ("I",)), _ONE, Fraction(1)))
+    return ((3, 0, "Mul"), (2, factors), _ONE, b)
+
+
+def sort_key(value: Any) -> Any:
+    """Return SymPy's ``default_sort_key`` of a rational or quadratic number.
+
+    Tuples that compare as SymPy's keys do, for an ``int``, a
+    ``Fraction`` or a ``QuadraticNumber``.
+    """
+    if not isinstance(value, QuadraticNumber):
+        return _number_key(Fraction(value))
+    a, b, d = value._a, value._b, value._d
+    term = _term_key(b, d)
+    if a == 0:
+        return term
+    rational = _number_key(a)
+    terms = (rational, term) if value._rational_first() else (term, rational)
+    return ((3, 1, "Add"), (2, terms), _ONE, Fraction(1))

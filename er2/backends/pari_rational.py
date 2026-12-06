@@ -347,8 +347,8 @@ def solve(f: Any, x: Any = None) -> Any:
     root and a quadratic one the two roots of the formula, exact ER2
     quadratic numbers (``5/6 - sqrt(13)/6``, ``-1/2 - sqrt(3)*I/2``,
     D36).  The list is SymPy's: distinct roots sorted by
-    ``default_sort_key``; rational roots need no SymPy, irrational ones
-    need it for that order.  A factor of degree 3 or more, or another
+    ``default_sort_key``, computed without SymPy
+    (``quadratic.sort_key``).  A factor of degree 3 or more, or another
     symbol in ``f``, leaves the whole call to SymPy (``NotImplemented``).
     """
     if _constant(f) and (x is None or is_symbol(x)):
@@ -383,16 +383,8 @@ def solve(f: Any, x: Any = None) -> Any:
     distinct = list(dict.fromkeys(roots))
     if all(isinstance(r, (int, Fraction)) for r in distinct):
         return sorted(distinct)  # SymPy's order for rationals: by value
-    from er2 import _lazy
-
-    try:
-        sympy = _lazy.sympy()
-    except ModuleNotFoundError:
-        raise _lazy.missing("`solve()` with irrational roots") from None
-    # SymPy's order (default_sort_key) for sums with radicals
-    return sorted(
-        distinct, key=lambda r: sympy.default_sort_key(sympy.sympify(r))
-    )
+    # SymPy's order (default_sort_key), computed without SymPy
+    return sorted(distinct, key=quadratic.sort_key)
 
 
 def solve_linear(matrix: Any, rhs: Any) -> Any:

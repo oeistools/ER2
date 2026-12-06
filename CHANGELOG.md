@@ -54,7 +54,8 @@ and `sqrt` as exact quadratic numbers). With SymPy installed, each call takes th
   (×1.9–7.4), `smith_form` (×2.6–4.2) of an ER2 matrix over Z; `minpoly` (×4–250), `kernel`
   (×11–46) and `rref` (×16–23) over Q; `factor` of an ER2 polynomial over Q (×3–9.5) and modulo
   a prime (×2.9–4.6), `gcd` (×2–2.8), `resultant` and `discriminant` (×1.7–2.8) over Z; and
-  `isprime` below 2^64, where BPSW is a proof (×2 over a range); `factor(n)`, `phi`, `sigma`,
+  `isprime`, a proof at every size, where it is faster than PARI's: below 2^80 (×50–120 from
+  2^64, ×2 over a range) and from 2^360 (×1.3–2, ECPP); in between they tie and PARI keeps it; `factor(n)`, `phi`, `sigma`,
   `mu`, `numdiv`, `omega`, `bigomega` and `issquarefree` of 1 <= n < 2^64, where FLINT's
   factorization is certain (×2–4.5 on numbers near 10^18, more for `mu`; the functions from
   10^6, where FLINT is clearly faster: at equal speed ER2 prefers PARI, the more mature engine); the product of two
@@ -184,6 +185,9 @@ and `sqrt` as exact quadratic numbers). With SymPy installed, each call takes th
   `simplify`, `series(c, x, 0, n)`, `collect(c, x)`, `integrate(c, x)` (now `c*x`) and
   `solve(c, x)` (now `[]`), also when it cancels to one (`integrate((x + 1)/(x + 1), x)`).
   Found by the new random tests.
+- Without SymPy, `solve` with irrational roots needed it to put them in SymPy's order: ER2
+  computes that order itself now (`quadratic.sort_key`, the same as SymPy's on 20 000 random
+  lists), so `solve(x^2 - 2, x)` is `[-sqrt(2), sqrt(2)]` with PARI alone.
 
 ### Documentation
 

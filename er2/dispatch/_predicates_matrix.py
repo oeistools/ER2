@@ -169,10 +169,11 @@ def flint_smith(args, kwargs):
     return flint_rational_matrix(args, kwargs) and args[0]._kind() == "ZZ"
 
 
-def flint_word_integer(args, kwargs):
-    """Whether ``isprime`` has an ``int`` or ``range`` below 2^64, with FLINT.
+def flint_prime_test(args, kwargs):
+    """Whether ``isprime`` has an ``int`` or ``range`` FLINT proves faster.
 
-    Below 2^64 BPSW is deterministic: FLINT's answer is a proof too.
+    FLINT's test is a proof at every size; it is faster than PARI's
+    below 2^80 and from 2^360, and ties in between (PARI keeps it).
     """
     from er2.backends import flint_backend
 
@@ -180,13 +181,16 @@ def flint_word_integer(args, kwargs):
         return False
     n = args[0]
     if type(n) is int:
-        inside = 0 <= n < flint_backend.WORD
+        low = high = n
     elif type(n) is range:
-        inside = not n or (
-            0 <= min(n[0], n[-1]) and max(n[0], n[-1]) < flint_backend.WORD
-        )
+        if not n:
+            return flint_backend.available()
+        low, high = min(n[0], n[-1]), max(n[0], n[-1])
     else:
         return False
+    inside = (0 <= low and high < flint_backend.PRIME_FAST_BELOW) or (
+        low >= flint_backend.PRIME_FAST_FROM
+    )
     return inside and flint_backend.available()
 
 

@@ -99,7 +99,7 @@ against ER2 on PARI (the same result in every case):
 
 At 31 digits FLINT's `is_prime` takes as long as PARI's APRCL proof (1.7 ms against 2.0 ms),
 which suggests it proves too; until its documentation says so, numbers from 2^64 up stay with
-PARI's proof, by the maintainer's decision.
+PARI's proof, by the maintainer's decision. (Settled in §7.)
 
 ## 6. Number theory below 2^64, products and systems (2026-12-06)
 
@@ -115,4 +115,25 @@ PARI's, which proves every factor. End to end, against ER2 on PARI:
 | `kernel`, regular / singular / wide, 5x5 to 40x40 | ×1.4–4.2 | yes, the echelon basis computed by FLINT too |
 
 0, negative numbers and n >= 2^64 keep PARI (its conventions, and its proofs above 2^64).
+
+## 7. `isprime` above 2^64 (2026-12-06)
+
+The source settles §5's question. python-flint's `fmpz.is_prime` calls FLINT's `fmpz_is_prime`
+(`src/flint/types/fmpz.pyx`), which shares its first steps with the probable-prime test
+(`src/fmpz/is_prime.c`: trial division, a square test, a base-2 strong test) and then, where the
+probable-prime test would stop at BPSW, proves: two-word numbers through `n_ll_is_prime`, larger
+ones by Pocklington, Brillhart–Lehmer–Selfridge, Morrison, and finally ECPP (from 250 bits) or
+APRCL. When nothing proves or disproves it, it raises an error instead of answering "probably".
+FLINT 3.6.0, the one python-flint 0.9.0 bundles.
+
+Timed on primes, the median of five random ones per size (composites take microseconds on both):
+
+| Size | FLINT against PARI | Taken |
+| --- | --- | --- |
+| 65–80 bits | ×50–120 | yes |
+| 84–330 bits | ×0.45–1.4, a tie at best | no: PARI at equal speed |
+| 360 / 400 / 500 bits | ×1.8 / ×1.3 / ×2.0 | yes, from 2^360 |
+
+So `isprime` takes FLINT for 0 <= n < 2^80 and n >= 2^360 (a `range` entirely in one of them);
+PARI keeps the rest, and negative numbers.
 

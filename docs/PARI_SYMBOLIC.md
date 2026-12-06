@@ -32,7 +32,7 @@ available (or only numerically).
 | SymPy | PARI | Coverage | Example and note |
 | --- | --- | --- | --- |
 | `diff` | `deriv`, `diffop` | **part** | Exact for polynomials and rational functions, in any variable (`deriv((x^2+1)/(x-1), x)`); `diffop` applies a derivation given the derivative of each variable. `deriv(sin(x)*exp(x^2))` silently returns a **series**, not a symbolic result |
-| `integrate` | `intformal` | **part** | Polynomials and rational functions whose primitive is rational. `intformal(1/x)` and `intformal(1/(x^2+1))` fail (no `log`, no `atan`); no Risch algorithm |
+| `integrate` | `intformal` | **part** | Polynomials and rational functions whose primitive is rational. `intformal(1/x)` and `intformal(1/(x^2+1))` fail (no `log`, no `atan`); no Risch algorithm. ER2 adds the `log` and `atan` terms itself (D36a) and holds them in a `LogarithmicFunction` (D39) |
 | `series`, `O`/`Order` | power series (`t_SER`), `taylor` | **yes** | Taylor and Laurent series of transcendental functions (`1/sin(x)`), several variables with `taylor(…, y)`; the precision is a global setting (`seriesprecision`) |
 | `limit` | `limitnum` | **no** | Only numerical (`limitnum(n->(1+1/n)^n)` = 2.718…) |
 | `solve` | `nfroots`, `polroots`, `matsolve` | **part** | Exact rational roots (`nfroots`), roots in a number field, numerical roots of any degree, exact linear systems with symbolic entries (`matsolve([a,1;1,a], [1;0])`); no radicals, no non-polynomial equations |

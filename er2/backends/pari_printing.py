@@ -272,6 +272,51 @@ def text(gen: Any) -> str | None:
     return _fraction_text(n_terms, d_terms)
 
 
+def _sum_node(terms):
+    from er2.backends import sympy_like as sl
+
+    items = [
+        sl.mul(
+            sl.Num(c),
+            *(
+                sl.Sym(n) if k == 1 else sl.Pow(sl.Sym(n), k)
+                for n, k in monomial
+            ),
+        )
+        for c, monomial in terms
+    ]
+    return sl.add(*items) if items else sl.Num(0)
+
+
+def node(gen: Any) -> Any:
+    """Return ``gen`` as a ``sympy_like`` node (D39), or ``None``.
+
+    The expression ``text`` prints: an expanded polynomial, or the
+    product ``c*N/D`` SymPy's ``cancel`` leaves.
+    """
+    from er2.backends import sympy_like as sl
+
+    terms = _lex_terms(gen)
+    if terms is not None:
+        return _sum_node(terms)
+    parts = _fraction(gen)
+    if parts is None:
+        return None
+    n_terms, d_terms = parts
+    if not d_terms[0][1]:
+        d = d_terms[0][0]
+        return _sum_node([(c / d, m) for c, m in n_terms])
+    c_n, top = _split(n_terms)
+    c_d, bottom = _split(d_terms)
+
+    def factor(part):
+        if part[0] == "sum":
+            return _sum_node(part[1])
+        return _sum_node([(Fraction(1), part[1])])
+
+    return sl.mul(sl.Num(c_n / c_d), factor(top), sl.invert(factor(bottom)))
+
+
 # -- LaTeX ------------------------------------------------------------------
 
 

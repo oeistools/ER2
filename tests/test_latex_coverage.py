@@ -39,6 +39,7 @@ f = x**2 + 2 * x + 1
 # One instance of every public class in ``er2.runtime``.
 from er2.backends.pari_rational import apart as _apart  # noqa: E402
 from er2.backends.pari_rational import factor as _factor  # noqa: E402
+from er2.backends.pari_rational import integrate as _integrate  # noqa: E402
 from er2.backends.pari_rational import series as _series  # noqa: E402
 from er2.runtime.elementary import ElementaryFunction, from_sympy  # noqa: E402
 from er2.runtime.elliptic import (  # noqa: E402
@@ -46,6 +47,7 @@ from er2.runtime.elliptic import (  # noqa: E402
     EllipticCurvePoint,
 )
 from er2.runtime.infinity import Infinity, oo  # noqa: E402
+from er2.runtime.logarithmic import LogarithmicFunction  # noqa: E402
 from er2.runtime.matrix import Matrix  # noqa: E402
 from er2.runtime.quadratic import QuadraticNumber  # noqa: E402
 from er2.runtime.quadratic import sqrt as _sqrt  # noqa: E402
@@ -73,6 +75,7 @@ TYPE_SAMPLES = {
     EllipticCurve: EllipticCurve(-1, 1),
     EllipticCurvePoint: EllipticCurve(0, 1)(2, 3),
     ElementaryFunction: from_sympy(sympy.sin(sympy.Symbol("x")) ** 2),
+    LogarithmicFunction: _integrate(1 / (symbol("x") ** 2 - 1), symbol("x")),
     Integer: Integer(5),
     Rational: Rational(1, 3),
     Mod: Mod(3, 7),
@@ -320,6 +323,7 @@ DISPLAY_TYPES = {
     "Infinity",
     "PowerSeries",
     "ElementaryFunction",
+    "LogarithmicFunction",
 }
 
 

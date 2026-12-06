@@ -885,7 +885,7 @@ This exercises all four pieces: preparser, printing, dispatch, and both backends
 
 ## 6. Design decisions
 
-Every design decision, D1–D38, with the date it was resolved and by whom; all are resolved. A
+Every design decision, D1–D39, with the date it was resolved and by whom; all are resolved. A
 new one is proposed to the maintainer and recorded here before it is implemented.
 
 - **D1 — `^` as power. ✅ Resolved (2026-09-18, Sage model, §1.1).** In `.er2` sources `^` means
@@ -1310,6 +1310,19 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   (`oo + 1`, `-2*oo`, `1/oo`, `oo^2`) and give SymPy's value for the rest (`oo - oo`, symbols),
   equal to SymPy's `oo` and converted to it. An infinite limit computed by PARI is ER2's `oo`, and
   so is SymPy's, converted on the way back (`sympy_backend.from_sympy`). `tests/test_infinity.py`.
+
+- **D39 — `log` and `atan` in ER2's antiderivatives. ✅ Resolved 2026-12-06 (the maintainer).**
+  `integrate` of a rational function was computed by PARI (D36a), but a result with `log` or
+  `atan` terms was built as a SymPy expression, so it needed SymPy. The maintainer chose an ER2
+  value, as for `oo` (D38): `er2.runtime.logarithmic.LogarithmicFunction`, a rational function
+  plus `c*log(g)` terms (`g` over Q) and `k*2/sqrt(D)*atan((p*x + q)/sqrt(D))` terms, held as
+  plain data. It prints and typesets as SymPy does the same expression, through `sympy_like`
+  (extended with `log`, `atan` and `sqrt(n)`, D32), adds, subtracts and scales by exact numbers
+  and rational functions, and differentiates back to a rational function on PARI; anything else
+  (`subs`, `evalf`, a product with `x`) is SymPy's, on its SymPy form, as before. End to end,
+  ×44–50 over SymPy. A quadratic factor with real roots (logarithms of `x - sqrt(2)`) and
+  factors of degree 3 or more (SymPy's `RootSum`) stay SymPy's. `tests/test_logarithmic.py`
+  compares text, LaTeX and value with SymPy on random integrands.
 
 ## 6.1 Code style: PEP 8
 

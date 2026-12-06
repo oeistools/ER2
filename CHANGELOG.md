@@ -80,8 +80,11 @@ and `sqrt` as exact quadratic numbers). With SymPy installed, each call takes th
   factors have degree ≤ 2 runs on PARI (D36a): `apart`, then `log` and
   `atan` terms and Hermite's reduction, ×5–15 faster than SymPy end to
   end. It is SymPy's antiderivative up to a constant (LANGUAGE.md §7 R3);
-  without `log` or `atan` terms it is an ER2 rational function, with no
-  SymPy.
+  without `log` or `atan` terms it is an ER2 rational function, and with
+  them a `LogarithmicFunction` (D39): both need no SymPy. The new type
+  prints and typesets as SymPy's expression, adds and scales exactly and
+  differentiates back on PARI (×44–50 over SymPy end to end); `subs`,
+  `evalf` and other operations use SymPy.
 - `apart(f, x)`, the partial fraction decomposition (D35d). For a rational
   function over Q in one variable it is computed by PARI (factor the
   denominator, split it with Bézout) and returns `PartialFractions`: the

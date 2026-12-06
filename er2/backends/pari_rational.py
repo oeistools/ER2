@@ -518,7 +518,8 @@ def integrate(f: Any, *args: Any) -> Any:
     irreducible quadratic one with complex roots, reducing powers with
     Hermite's formula.  The same antiderivative as SymPy's up to a
     constant (as D27f), in a fraction of its time.  With no ``log`` or
-    ``atan`` term the result is a rational function, with no SymPy; a
+    ``atan`` term the result is a rational function, otherwise a
+    ``LogarithmicFunction`` (D39), both with no SymPy; a
     quadratic factor with real roots, a factor of degree 3 or more, or a
     definite integral go to SymPy.
     """
@@ -578,36 +579,31 @@ def integrate(f: Any, *args: Any) -> Any:
                 )
                 coefficient *= 2 * (2 * j - 3) * a / ((j - 1) * delta)
             atans.append((coefficient, 2 * a * xv + b, delta))
-    rational_part = rational._wrap(result)
-    terms = [(c, g) for c, g in logs.values() if c != 0]
-    if not terms and not atans:
-        return rational_part
-    from er2 import _lazy
+    from er2.runtime import logarithmic
 
-    try:
-        sympy = _lazy.sympy()
-    except ModuleNotFoundError:
-        raise _lazy.missing("`integrate()` with log or atan terms") from None
+    def fraction(gen):
+        return Fraction(int(gen.numerator()), int(gen.denominator()))
 
-    from er2.backends.pari_backend._output import sympy_form
-
-    def expr(gen):
-        if str(gen.type()) in ("t_POL", "t_RFRAC"):
-            return sympy_form(gen)
-        return sympy.sympify(pari_backend.from_pari(gen))
-
-    total = sympy.sympify(rational_part)
-    for c, g in terms:
-        total += sympy.sympify(pari_backend.from_pari(c)) * sympy.log(expr(g))
-    for c, linear, delta in atans:
-        root = sympy.sqrt(sympy.sympify(pari_backend.from_pari(delta)))
-        total += (
-            sympy.sympify(pari_backend.from_pari(c))
-            * 2
-            / root
-            * sympy.atan(sympy.expand(expr(linear) / root))  # as SymPy
+    def coefficients(g):
+        return tuple(
+            fraction(PARI.polcoef(g, i, xv))
+            for i in range(int(PARI.poldegree(g, xv)) + 1)
         )
-    return total
+
+    return logarithmic.make(
+        rational._wrap(result),
+        str(x),
+        [(fraction(c), coefficients(g)) for c, g in logs.values()],
+        [
+            (
+                fraction(c),
+                fraction(PARI.polcoef(linear, 1, xv)),
+                fraction(PARI.polcoef(linear, 0, xv)),
+                fraction(delta),
+            )
+            for c, linear, delta in atans
+        ],
+    )
 
 
 def _infinity(point: Any) -> int:

@@ -491,6 +491,10 @@ A truncated power series over Q (see the module docstring).
 
 A rational expression in sin, cos, exp... of linear arguments.
 
+### `LogarithmicFunction` (`er2.runtime.logarithmic`)
+
+A rational function plus `log` and `atan` terms (D39).
+
 ### `DirichletSeries` (`er2.runtime.dirichlet`)
 
 A truncated Dirichlet series `a_1 + a_2 2^{-s} + ... + a_N N^{-s}`.

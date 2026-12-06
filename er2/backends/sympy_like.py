@@ -5,7 +5,8 @@ An ``ElementaryFunction`` prints as the SymPy expression its linearized
 form builds (``exp(x)/2 + exp(-x)/2``, ``x^2*sin(x) + x*cos(x)``).
 Importing SymPy to print it costs about 0.45 s, so this module builds
 the same expression from a handful of node types (numbers, symbols,
-integer powers, sums, products, ``exp``, ``sin``, ``cos``) with the same
+integer powers, sums, products, ``exp``, ``sin``, ``cos``; ``log``,
+``atan`` and square roots of integers for ``integrate``, D39) with the same
 automatic simplifications, and prints it as SymPy's ``StrPrinter`` (with
 ER2's ``^``) and ``LatexPrinter`` do.  The rules are ported from SymPy
 (BSD licence):
@@ -27,6 +28,7 @@ SymPy.  The tests compare both printers with SymPy on random values.
 
 from __future__ import annotations
 
+import math
 import re
 from fractions import Fraction
 
@@ -35,7 +37,8 @@ if TYPE_CHECKING:
     from typing import Any
 
 _PREC_ADD, _PREC_MUL, _PREC_POW, _PREC_ATOM = 40, 50, 60, 1000
-_FUNCTION_KEYS = {"exp": 10, "sin": 20, "cos": 21}
+# SymPy's ``Function.class_key``: atan is not in its table (10000)
+_FUNCTION_KEYS = {"exp": 10, "log": 11, "sin": 20, "cos": 21, "atan": 10000}
 _PLAIN_LATEX_NAME = re.compile(r"[A-Za-z]")
 
 
@@ -125,8 +128,20 @@ class Pow(Node):
         return (self.base, self.exp)
 
 
+class Root(Node):
+    """``sqrt(n)``, ``n > 1`` a squarefree integer: a number (D39)."""
+
+    __slots__ = ("n",)
+
+    def __init__(self, n: int) -> None:
+        self.n = n
+
+    def _key(self) -> tuple:
+        return (self.n,)
+
+
 class Fn(Node):
-    """``exp``, ``sin`` or ``cos`` of an argument."""
+    """``exp``, ``sin``, ``cos``, ``log`` or ``atan`` of an argument."""
 
     __slots__ = ("name", "arg")
 
@@ -208,6 +223,12 @@ def mul(*items: Node) -> Node:
             powers[base] = powers.get(base, 0) + k
     if coeff == 0:
         return Num(0)
+    for base in [b for b in powers if isinstance(b, Root)]:
+        # sqrt(3)^k: 3^(k//2), times sqrt(3) when k is odd
+        k = powers.pop(base)
+        coeff *= Fraction(base.n) ** (k // 2)
+        if k % 2:
+            powers[base] = 1
     factors = tuple(_power(b, k) for b, k in powers.items() if k)
     if not factors:
         return Num(coeff)
@@ -251,7 +272,9 @@ def function(name: str, arg: Node) -> Node:
     """Return ``name(arg)`` with SymPy's automatic simplifications."""
     if arg == 0:
         return Num(1) if name in ("exp", "cos") else Num(0)
-    if name in ("sin", "cos") and could_extract_minus_sign(arg):
+    if arg == 0 and name == "atan":
+        return Num(0)
+    if name in ("sin", "cos", "atan") and could_extract_minus_sign(arg):
         inner = Fn(name, -arg)
         return inner if name == "cos" else -inner
     return Fn(name, arg)
@@ -294,6 +317,13 @@ def sort_key(node: Node) -> tuple:
         exp_key = _number_key(Fraction(expr.exp))
         expr = expr.base
     args: tuple[Any, ...]
+    if isinstance(expr, Root):  # Pow(n, 1/2): the base is an atom
+        return (
+            _NUMBER_CLASS,
+            (1, (str(expr.n),)),
+            _number_key(Fraction(1, 2)),
+            coeff,
+        )
     if isinstance(expr, Sym):
         args = (expr.name,)
     elif isinstance(expr, Add):
@@ -348,8 +378,12 @@ def ordered_terms(node: Add) -> list[Node]:
     gens = set()
     for term in terms:
         coeff, factors = _coeff_rest(term)
+        coeff = float(coeff)
         powers = {}
         for factor in factors:
+            if isinstance(factor, Root):  # a number: in the coefficient
+                coeff *= math.sqrt(factor.n)
+                continue
             base, k = _decompose(factor)
             powers[base] = k
             gens.add(base)
@@ -359,7 +393,7 @@ def ordered_terms(node: Add) -> list[Node]:
     def key(row):
         _, coeff, powers = row
         monom = tuple(-powers.get(g, 0) for g in ordered)
-        return monom, (), ((False, 0.0), (float(coeff), 0.0))
+        return monom, (), ((False, 0.0), (coeff, 0.0))
 
     return [row[0] for row in sorted(rows, key=key)]
 
@@ -409,6 +443,8 @@ def text(node: Node) -> str:
         return str(v.numerator) if v.denominator == 1 else str(v)
     if isinstance(node, Sym):
         return node.name
+    if isinstance(node, Root):
+        return f"sqrt({node.n})"
     if isinstance(node, Fn):
         return f"{node.name}({text(node.arg)})"
     if isinstance(node, Pow):
@@ -477,9 +513,15 @@ def _latex(node):
         if not _PLAIN_LATEX_NAME.fullmatch(node.name):
             raise Unsupported(node.name)
         return node.name
+    if isinstance(node, Root):
+        return rf"\sqrt{{{node.n}}}"
     if isinstance(node, Fn):
         if node.name == "exp":
             return f"e^{{{_latex(node.arg)}}}"
+        if node.name == "atan":
+            return (
+                rf"\operatorname{{atan}}{{\left({_latex(node.arg)} \right)}}"
+            )
         return rf"\{node.name}{{\left({_latex(node.arg)} \right)}}"
     if isinstance(node, Pow):
         if isinstance(node.base, Add) and node.exp > 0:

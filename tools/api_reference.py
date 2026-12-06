@@ -63,6 +63,7 @@ TYPES = [
     (None, "er2.runtime.rational:PartialFractions"),
     (None, "er2.runtime.series:PowerSeries"),
     (None, "er2.runtime.elementary:ElementaryFunction"),
+    (None, "er2.runtime.logarithmic:LogarithmicFunction"),
     ("DirichletSeries", "er2.runtime.dirichlet:DirichletSeries"),
 ]
 

@@ -93,6 +93,13 @@ def run(tmp_path, program):
             "{x: 4/(a + 1), y: (3 - a)/(a + 1)}",
         ),
         (
+            "sym x\nF = integrate(1/(x^3 - 1), x)\n"
+            "print(F)\nprint(diff(F, x), F.diff(x) == 1/(x^3 - 1))",
+            "log(x - 1)/3 - log(x^2 + x + 1)/6 - "
+            "sqrt(3)*atan(2*sqrt(3)*x/3 + sqrt(3)/3)/3\n"
+            "1/(x^3 - 1) True",
+        ),
+        (
             "print(oo + 1, -2*oo, 1/oo)\nsym x\n"
             "print(limit(1/x, x, oo), limit(1/x^2, x, 0))",
             "oo -oo 0\n0 oo",

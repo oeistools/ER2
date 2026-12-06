@@ -68,3 +68,18 @@ most of the raw gain. What it would take: routes in the dispatch table for the o
 does faster, each compared with PARI on random input (§7 R2) and timed in `benchmarks/routes.py`
 (§7 R7); a CI job with and without it; and the extra in `pyproject.toml`.
 
+## 4. More FLINT routes (2026-12-06)
+
+The maintainer asked to keep improving the engine. Measured end to end, with ER2's conversions,
+against ER2 on PARI (the same result in every case):
+
+| Operation | Gain | Taken |
+| --- | --- | --- |
+| `rank`, 5x5 / 10x10 / 20x20 over Z | ×4.4 / ×2.1 / ×2.6 | yes |
+| `charpoly`, 5x5 / 10x10 / 20x20 over Z | ×4.0 / ×1.9 / ×7.4 | yes |
+| `factor`, degree 20 / 60 over Q | ×5.2 / ×7.0 | yes |
+| `gcd`, degree 20 / 60 over Z | ×2.1 / ×2.8 | yes |
+| `solve(A, b)` over Q | ×1.3–2.5 | not yet (a singular matrix must raise PARI's error) |
+| `det` over Q | ×1.1–1.3 | no |
+| `inverse` over Z or Q | ×0.6–1.7, slower from 10x10 | no |
+

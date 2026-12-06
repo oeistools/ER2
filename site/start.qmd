@@ -26,8 +26,8 @@ Without it, a program that needs SymPy stops at once and names the extra
 takes the faster engine for each call, PARI or SymPy, with the same answer.
 
 For speed, `pip install "er2[flint]"` adds [FLINT](https://flintlib.org/) through python-flint:
-`det` over Z and `factor` of integer polynomials then run 3 to 9 times faster, with the same
-answers.
+`factor` and `gcd` of polynomials, and `det`, `rank` and `charpoly` of integer matrices, then
+run 2 to 9 times faster, with the same answers.
 
 For notebooks, ask for that extra too:
 

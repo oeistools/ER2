@@ -125,6 +125,29 @@ def flint_integer_matrix(args, kwargs):
     )
 
 
+def flint_integer_any_matrix(args, kwargs):
+    """Whether ``args[0]`` is an ER2 ``Matrix`` over Z, with FLINT (rank)."""
+    from er2.backends import flint_backend
+
+    return (
+        bool(args)
+        and not kwargs
+        and isinstance(args[0], Matrix)
+        and args[0]._kind() == "ZZ"
+        and flint_backend.available()
+    )
+
+
+def flint_charpoly(args, kwargs):
+    """Whether ``charpoly(A, x)`` has ``A`` square over Z and ``x`` ER2's."""
+    return (
+        len(args) == 2
+        and flint_integer_matrix(args[:1], kwargs)
+        and type(args[1]).__name__ == "Symbol"
+        and type(args[1]).__module__ == "er2.runtime.rational"
+    )
+
+
 def square_er2_matrix(args, kwargs):
     """Whether the first argument is a square ER2 ``Matrix``."""
     return er2_matrix(args, kwargs) and args[0].is_square

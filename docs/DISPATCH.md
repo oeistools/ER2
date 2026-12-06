@@ -23,7 +23,8 @@ called through the PARI table (`er2/data/pari_functions.csv`).
 | `binomial` | `anything`: Accept any arguments | PARI | `pari.binomial` |
 | `cancel` | `anything`: Accept any arguments | SymPy | `sympy.polys.polytools.cancel` |
 | `carmichael` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._numbers.carmichael` |
-| `charpoly` | `finite_field_element`: Whether the first argument is an element of a finite field | PARI | `er2.backends.pari_backend._fields.ff_charpoly` |
+| `charpoly` | `flint_charpoly`: Whether ``charpoly(A, x)`` has ``A`` square over Z and ``x`` ER2's | FLINT | `er2.backends.flint_backend.charpoly` |
+|  | `finite_field_element`: Whether the first argument is an element of a finite field | PARI | `er2.backends.pari_backend._fields.ff_charpoly` |
 |  | `square_rational_matrix`: Whether the first argument is a square matrix over Q | PARI | `er2.backends.pari_backend._matrices.charpoly` |
 |  | `square_er2_matrix`: Whether the first argument is a square ER2 ``Matrix`` | PARI | `er2.backends.pari_backend._matrices.charpoly` |
 |  | `matrix`: Whether the first argument is a matrix | SymPy | `er2.backends.sympy_backend.charpoly` |
@@ -100,7 +101,8 @@ called through the PARI table (`er2/data/pari_functions.csv`).
 | `primepi` | `anything`: Accept any arguments | PARI | `pari.primepi` |
 | `primes` | `anything`: Accept any arguments | PARI | `pari.primes` |
 | `radical` | `anything`: Accept any arguments | PARI | `er2.backends.pari_backend._numbers.radical` |
-| `rank` | `rational_matrix`: Whether the first argument is a matrix over Q (PARI's domain) | PARI | `er2.backends.pari_backend._matrices.rank` |
+| `rank` | `flint_integer_any_matrix`: Whether ``args[0]`` is an ER2 ``Matrix`` over Z, with FLINT (rank) | FLINT | `er2.backends.flint_backend.rank` |
+|  | `rational_matrix`: Whether the first argument is a matrix over Q (PARI's domain) | PARI | `er2.backends.pari_backend._matrices.rank` |
 |  | `er2_matrix`: Whether the first argument is an ER2 ``Matrix`` (D34 step 5) | PARI | `er2.backends.pari_backend._matrices.rank` |
 |  | `matrix`: Whether the first argument is a matrix | SymPy | `er2.backends.sympy_backend.rank` |
 | `reduce` | `anything`: Accept any arguments | SymPy | `er2.backends.sympy_backend.reduce_polynomial` |

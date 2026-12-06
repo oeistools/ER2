@@ -53,15 +53,57 @@ def test_factor_matches_pari(seed):
     assert type(ours) is type(theirs)
 
 
+@pytest.mark.parametrize("seed", range(40))
+def test_rank_and_charpoly_match_pari(seed):
+    rng = random.Random(2000 + seed)
+    rows, cols = rng.randint(1, 8), rng.randint(1, 8)
+    m = Matrix(rows, cols, lambda i, j: rng.randint(-9, 9))
+    if seed % 3 == 0 and rows > 1:
+        for j in range(cols):  # rank deficient now and then
+            m[0, j] = 2 * m[rows - 1, j]
+    assert F["rank"](m) == pari_backend.rank(m)
+    n = rng.randint(1, 8)
+    s = Matrix(n, n, lambda i, j: rng.randint(-9, 9))
+    ours = F["charpoly"](s)
+    assert ours == pari_backend.charpoly(s, x)
+    assert str(ours) == str(pari_backend.charpoly(s, x))
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_gcd_and_rational_factor_match_pari(seed):
+    from er2.runtime.numbers import Rational
+
+    rng = random.Random(3000 + seed)
+
+    def poly(rational=False):
+        c = (
+            (lambda: Rational(rng.randint(-6, 6), rng.randint(1, 4)))
+            if rational
+            else (lambda: rng.randint(-6, 6))
+        )
+        return sum(c() * x**k for k in range(rng.randint(1, 4))) + (
+            rng.randint(1, 3) * x ** rng.randint(1, 4)
+        )
+
+    g, a, b = poly(), poly(), poly()
+    ours = F["gcd"](g * a, g * b)
+    assert ours == pari_rational.gcd(g * a, g * b)
+    assert str(ours) == str(pari_rational.gcd(g * a, g * b))
+    f = poly(rational=True) * poly(rational=True) ** rng.randint(1, 2)
+    assert str(F["factor"](f)) == str(pari_rational.factor(f)), f
+    assert F["factor"](f) == f
+
+
 def test_routes_name_flint():
     m = Matrix([[2, 1], [1, 3]])
-    assert _table.implementation("det", (m,), {}).__module__ == (
-        "er2.backends.flint_backend"
-    )
+    for name, args in (("det", (m,)), ("rank", (m,)), ("charpoly", (m, x))):
+        chosen = _table.implementation(name, args, {})
+        assert chosen.__module__ == "er2.backends.flint_backend", name
     assert isinstance(F["factor"](2 * x**4 - 2), FactoredForm)
-    # rational coefficients and matrices over Q stay with PARI
-    assert str(F["factor"](x**2 / 4 - 1)) == str(
-        pari_rational.factor(x**2 / 4 - 1)
+    # matrices over Q stay with PARI (FLINT is not faster there)
+    q = Matrix([[1, 2], [3, 4]]) / 3
+    assert _table.implementation("det", (q,), {}).__module__ != (
+        "er2.backends.flint_backend"
     )
 
 

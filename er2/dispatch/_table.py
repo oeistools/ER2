@@ -25,6 +25,8 @@ from ._predicates_matrix import (
     _pari_rational,
     er2_matrix,
     finite_field_element,
+    flint_charpoly,
+    flint_integer_any_matrix,
     flint_integer_matrix,
     integer_matrix,
     linear_system,
@@ -135,6 +137,7 @@ TABLE: dict[str, list[tuple[Callable[..., object], object]]] = {
         (matrix, sympy_backend("inverse")),
     ],
     "rank": [
+        (flint_integer_any_matrix, _flint("rank")),
         (rational_matrix, pari_backend.rank),
         (er2_matrix, pari_backend.rank),
         (matrix, sympy_backend("rank")),
@@ -145,6 +148,7 @@ TABLE: dict[str, list[tuple[Callable[..., object], object]]] = {
         (matrix, sympy_backend("kernel")),
     ],
     "charpoly": [
+        (flint_charpoly, _flint("charpoly")),
         (finite_field_element, pari_backend.ff_charpoly),
         (square_rational_matrix, pari_backend.charpoly),
         (square_er2_matrix, pari_backend.charpoly),

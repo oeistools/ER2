@@ -76,7 +76,7 @@ TRIG = {
 # ER2 values that the optional FLINT engine computes faster (D37b); its
 # function returns NotImplemented for what it does not take, and the
 # call goes on to ``pari_rational``.
-FLINT = {"factor": "factor"}
+FLINT = {"factor": "factor", "gcd": "gcd"}
 # the routed functions whose options PARI's version handles itself
 _RATIONAL_OPTIONS = {
     "series",

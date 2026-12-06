@@ -1292,7 +1292,9 @@ The following decisions were taken for M5 (PLAN.md) with the user on 2026-09-19.
   `load_user_gp`. (b) Prototyped the same day (`det` ×4, `factor` over Z ×3–9.5, end to end) and
   accepted by the maintainer: `er2/backends/flint_backend.py`, the extra `er2[flint]`; `det` of an
   ER2 matrix over Z is a table route, `factor` of an ER2 polynomial over Z a route for ER2 values
-  tried before `pari_rational` (`_route.FLINT`); `tests/test_flint.py` compares both with PARI.
+  tried before `pari_rational` (`_route.FLINT`); `tests/test_flint.py` compares both with PARI. Extended on 2026-12-06,
+  measured end to end: `rank` and `charpoly` over Z, `factor` over Q, `gcd` over Z; FLINT's
+  `inverse` (slower from 10x10) and `det` over Q (×1.1–1.3) stay PARI's.
 
 ## 6.1 Code style: PEP 8
 

@@ -255,7 +255,7 @@ Sum of the `k`-th powers of the unitary divisors of `n`.
 
 ### `charpoly(matrix, x=None)`
 
-Engines: PARI, SymPy.
+Engines: PARI, SymPy, FLINT.
 
 Return the characteristic polynomial `det(x*I - matrix)` in `x`.
 
@@ -315,7 +315,7 @@ the symbol `x` unless given.
 
 ### `rank(matrix)`
 
-Engines: PARI, SymPy.
+Engines: PARI, SymPy, FLINT.
 
 Return the rank of a matrix.
 

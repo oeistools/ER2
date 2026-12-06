@@ -79,3 +79,23 @@ def test_without_flint_nothing_changes():
     )
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "(x - 1)*(x + 1)*(x^2 + 1) 5"
+
+
+def test_a_program_called_flint_does_not_break_the_engine(tmp_path):
+    """A ``flint.er2`` beside the program: ER2 runs on PARI, same answers.
+
+    It shadows python-flint, as in Python (``import flint`` finds it).
+    """
+    (tmp_path / "flint.er2").write_text("print('the user file')\n")
+    program = tmp_path / "main.er2"
+    program.write_text(
+        "sym x\nprint(factor(x^4 - 1), det(Matrix([[2, 1], [1, 3]])))\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-m", "er2", str(program)],
+        capture_output=True,
+        text=True,
+        cwd=tmp_path,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "(x - 1)*(x + 1)*(x^2 + 1) 5"

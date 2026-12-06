@@ -28,9 +28,22 @@ _AVAILABLE: list[bool] = []
 
 
 def available() -> bool:
-    """Whether python-flint is installed (checked once, without importing)."""
+    """Whether python-flint is installed (checked once, without importing).
+
+    A program called ``flint.er2`` (or ``flint.py``) next to the one that
+    runs would be what ``import flint`` finds, as in Python; ER2 then
+    runs without FLINT, on PARI, with the same answers, instead of
+    importing the user's file.
+    """
     if not _AVAILABLE:
-        _AVAILABLE.append(importlib.util.find_spec("flint") is not None)
+        try:
+            spec = importlib.util.find_spec("flint")
+        except (ImportError, ValueError):
+            spec = None
+        # python-flint is a package; a user's flint.er2 or flint.py is not
+        _AVAILABLE.append(
+            spec is not None and spec.submodule_search_locations is not None
+        )
     return _AVAILABLE[0]
 
 

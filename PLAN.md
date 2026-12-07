@@ -417,7 +417,10 @@ PERF-008. Measured before acting (2026-12-03, Python 3.14):
    `docs/QUARTO.md` and the site's Quarto page (the docs folder is flat, so not
    `docs/integrations/`), with the compatibility table, and the `engine` job of CI, which
    renders the engine's examples with each commit. The engine stays in its own repository.
-9. **Regenerate `docs/BENCHMARKS.md`** after these changes (`make bench`).
+9. ✅ **Regenerate `docs/BENCHMARKS.md`** after these changes (`make bench`). Done 2026-12-07
+   (`1439812`): the number theory rows had measured the deprecated `Integer` class, not plain
+   `int`s (`phi` 8.2 against 2.7 µs); the header says whether python-flint was installed, and
+   COMPARISON.md gives the figures for PARI alone and with FLINT.
 
 
 ## 2.0 — Deep CPython integration (long term)

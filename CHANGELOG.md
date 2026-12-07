@@ -45,7 +45,9 @@ What is stable already, and what is not:
 - `docs/README.md` sorts the documents by how far they bind (rules,
   reference, guides, accepted proposals, studies and plans);
   `tools/README.md` says what each script writes or measures and who
-  runs it; `docs/BACKENDS.md` gathers the backend contract (LANGUAGE.md
+  runs it; `docs/ECOSYSTEM.md` lists the related projects (ER2-ENGINE,
+  ER2-VSCODE, oeis-tools, PARI-GP-ENGINE), what each needs from the
+  others and which versions go together; `docs/BACKENDS.md` gathers the backend contract (LANGUAGE.md
   §7 with where each rule lives in the code and which test holds it,
   and the steps to add an implementation); `SECURITY.md` says how to report a vulnerability privately
   and what ER2 trusts (the user's GP files, `pari.raw`).

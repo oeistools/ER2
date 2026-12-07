@@ -1,5 +1,8 @@
 # Releasing ER2
 
+After a release, the projects that depend on ER2 follow it:
+[ECOSYSTEM.md](ECOSYSTEM.md), "A release of ER2".
+
 For the maintainer. Publishing is **irreversible**: a version uploaded to PyPI can be yanked but
 never replaced, and the project name is claimed for good. So a person always takes the last
 step, on purpose. Either they run the upload by hand, or they approve the upload that

@@ -40,6 +40,7 @@ script; edit the script or its source, not the file.
 | [OVERVIEW.md](OVERVIEW.md) | Contributors: ER2 in two pages, module by module |
 | [QUARTO.md](QUARTO.md) | Writers: ER2 in Quarto documents and articles |
 | [UPGRADING.md](UPGRADING.md) | Users of 0.9: what changes in 0.10 |
+| [ECOSYSTEM.md](ECOSYSTEM.md) | Anyone using ER2 with Quarto, VS Code or the OEIS: the related projects and the versions that go together |
 | [COMPARISON.md](COMPARISON.md) | Anyone choosing: ER2 against Python, SymPy, SageMath and PARI/GP |
 | [RELEASING.md](RELEASING.md) | The maintainer: how a release is cut |
 

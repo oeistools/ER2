@@ -51,6 +51,13 @@ What is stable already, and what is not:
   §7 with where each rule lives in the code and which test holds it,
   and the steps to add an implementation); `SECURITY.md` says how to report a vulnerability privately
   and what ER2 trusts (the user's GP files, `pari.raw`).
+- `benchmarks/run.py` times number theory on plain `int`s, as an ER2
+  program has them since D22, instead of the deprecated `Integer` class,
+  which takes a slower path (`phi` 8.2 against 2.7 µs); its header says
+  whether python-flint was installed. `docs/COMPARISON.md` gives the
+  figures for PARI alone and with FLINT.
+- ARCHITECTURE.md §3.7 describes the backends as they are in 0.10: SymPy
+  optional, FLINT, and the PARI modules for ER2's symbolic values.
 - The repository's documents and tests are reorganized; nothing in the
   package changes. The design decisions D1–D41, which were §6 of
   ARCHITECTURE.md, are one file each in `docs/decisions/`, with an

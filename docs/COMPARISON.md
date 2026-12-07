@@ -2,7 +2,8 @@
 
 A technical comparison: what each system is for, what ER2 takes from it, and where ER2 stops.
 The figures come from `benchmarks/run.py` ([BENCHMARKS.md](BENCHMARKS.md)), measured on one
-machine; ratios are ER2's time divided by the other system's.
+machine; ratios are ER2's time divided by the other system's. Figures are for PARI alone (`pip
+install er2`) unless they say *with FLINT* (`er2[flint]`, D37b), which BENCHMARKS.md has installed.
 
 ## What ER2 gives over each
 
@@ -16,7 +17,8 @@ machine; ratios are ER2's time divided by the other system's.
   three-hundredth. SymPy itself is optional (`er2[sympy]`), for what only it does.
 - **Over PARI/GP:** Python instead of GP, so every Python library (NumPy, pandas, Matplotlib)
   and Jupyter work, and PARI and symbolic algebra in the same program. On integers the cost
-  over calling PARI directly is small (`isprime` ×1.0, `factor` ×1.1).
+  over calling PARI directly is small (`isprime` ×1.0, `factor` ×1.1), and with FLINT
+  `phi`, `sigma` and `factor(n)` below 2^64 are as fast as cypari2 or faster.
 - **Over SageMath:** `pip install er2`, with PARI inside the cypari2 wheel; a language whose
   difference from Python is one table, learnt in an afternoon; and a program without PARI or
   symbols starts in about 60 ms.
@@ -67,7 +69,7 @@ answer (LANGUAGE.md §7 R2, R7): every such route is tested against SymPy on ran
 | Operation | ER2 against SymPy |
 | --- | --- |
 | `det`, 20x20 over Z | ×110 faster (0.5 ms against 56 ms) |
-| `factor(n)`, a semiprime near 10^18 | ×50 |
+| `factor(n)`, a semiprime near 10^18 | ×50; ×200 with FLINT |
 | `factor`, a polynomial of degree 60 | ×26 |
 | `series` of `log(1 + 3x + x^2)`, `atan(x + 2x^2)`, `sin(x)/x`… (D35a) | ×300–960 |
 | `series` of a rational function | ×900–15 000 |
@@ -76,7 +78,7 @@ answer (LANGUAGE.md §7 R2, R7): every such route is tested against SymPy on ran
 | `integrate x^k e^(-x) sin x` (D27, D28) | ×10 000 |
 | `integrate` of a rational function, with `log` and `atan` terms (D36a, D39) | ×44–50 |
 | `solve` of a linear system written as equations, 2 to 6 unknowns | ×7–9 |
-| `phi`, `sigma` | ×13 |
+| `phi`, `sigma` | ×13; ×30–40 with FLINT |
 
 **Number theory SymPy lacks.** Elliptic curves, number fields and their class groups, finite
 fields `GF(q)`, Dirichlet series and Euler products, `series_reverse`, `hadamard_product` and
@@ -167,8 +169,8 @@ as ER2 values. Measured against cypari2 itself:
 | Operation | ER2 against PARI |
 | --- | --- |
 | `isprime(2^127 - 1)`, proven | ×1.02 |
-| `factor(n)`, a semiprime near 10^18 | ×1.10 |
-| `phi(n)`, `sigma(n)`, n near 1.2·10^8 | ×2.3 (6.7 µs against 2.9 µs) |
+| `factor(n)`, a semiprime near 10^18 | ×1.10; with FLINT ×0.32, three times faster |
+| `phi(n)`, `sigma(n)`, n near 1.2·10^8 | ×2.3 (6.7 µs against 2.9 µs); with FLINT ×0.84–0.97 |
 | `det`, `kernel`, `hermite_form`, `smith_form` at 20x20 over Z | ×1.6–2.6 |
 | the same at 10x10 | ×2.5–8 |
 | `factor` mod 7, degree 12 / 48 | ×8 / ×1.9 |

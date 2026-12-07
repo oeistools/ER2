@@ -770,7 +770,20 @@ show(*objs)
 
 ### 3.7 Backends (`er2/backends/`)
 
-- `sympy_backend.py` — CAS: `expand, factor, simplify, collect, cancel, diff, integrate, limit, solve, series`.
+- `sympy_backend.py` — SymPy, optional since 0.10 (D34, `er2[sympy]`), loaded on first use: the
+  calculus and algebra that PARI and ER2 do not compute (`simplify` of non-rational expressions,
+  `integrate` and `limit` beyond rational and elementary values, `solve` of non-linear systems,
+  SymPy's own values such as `pi` or `log`). [docs/DISPATCH.md](docs/DISPATCH.md) lists, for each
+  name, which calls still reach it.
+- `flint_backend.py` — FLINT through python-flint, optional (D37b, `er2[flint]`), loaded on first
+  use: only the calls where it was measured faster than PARI, with PARI's answers (`det`, `rank`,
+  `charpoly` over Z; `factor` over Q and mod p; `phi`, `sigma`… of 10^6 <= n < 2^64; `isprime`
+  at some sizes). Its module docstring lists every route with its speed-up.
+- PARI for ER2's symbolic values: `pari_rational.py` (operations on a `RationalFunction`'s PARI
+  object, D26), `pari_elementary.py` (trigonometric and exponential values, D27, D28),
+  `pari_printing.py` (text and LaTeX of PARI rational functions in SymPy's form, D32),
+  `pari_closures.py` (below) and `sympy_like.py` (a small model of SymPy expressions, to print
+  elementary values and antiderivatives as SymPy does without importing it, D32, D39).
 - `pari_backend/` — number theory. A single `cypari2.Pari()` instance. A package (2026-12-02):
   `_start` (PARI on first use, settings, the user's GP files), `_input` and `_output` (the
   conversions), `_numbers`, `_polynomials`, `_modular`, `_fields`, `_matrices`, `_series`, and

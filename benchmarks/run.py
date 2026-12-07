@@ -145,12 +145,12 @@ def number_theory_rows(quick):
     pari = cypari2.Pari()
     ns = prelude.namespace()
     count = 10 if quick else 5000
-    near = [Integer(123456789 + i) for i in range(count)]
-    mersenne = [Integer(2) ** 127 - 1] * count  # PARI and SymPy do not cache
-    primes = [Integer(2) ** 89 - 1, Integer(2) ** 107 - 1, *mersenne[:1]]
-    semiprimes = [
-        Integer(1000000007 + 2 * i) * Integer(998244353) for i in range(count)
-    ]
+    # plain ints, as an ER2 program has them since D22 (the deprecated
+    # ``Integer`` class takes a slower path: phi 8.2 against 2.7 us)
+    near = [123456789 + i for i in range(count)]
+    mersenne = [2**127 - 1] * count  # PARI and SymPy do not cache
+    primes = [2**89 - 1, 2**107 - 1, *mersenne[:1]]
+    semiprimes = [(1000000007 + 2 * i) * 998244353 for i in range(count)]
     cases = [
         ("phi(n), n ≈ 1.2e8", ns["phi"], near, pari.eulerphi, sympy.totient),
         (
@@ -1054,6 +1054,7 @@ def report(quick=False, results=None):
         "",
         f"Python {platform.python_version()}, SymPy {sympy.__version__}, "
         + f"cypari2 {importlib.metadata.version('cypari2')}, "
+        + f"{_flint_note()}, "
         + f"{platform.machine()}.  Times are "
         + "medians per call; ×1.00 means ER2 is as fast as the reference.",
         "",
@@ -1063,6 +1064,15 @@ def report(quick=False, results=None):
         + "argument each time, because SymPy caches results.",
     ]
     return "\n\n".join(["\n".join(header), *sections]) + "\n"
+
+
+def _flint_note():
+    """Say whether python-flint was installed: it changes some rows (D37b)."""
+    try:
+        version = importlib.metadata.version("python-flint")
+    except importlib.metadata.PackageNotFoundError:
+        return "without python-flint"
+    return f"python-flint {version} (its routes are taken, D37b)"
 
 
 def main(argv=None):

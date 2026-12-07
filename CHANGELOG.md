@@ -45,7 +45,9 @@ What is stable already, and what is not:
 - `docs/README.md` sorts the documents by how far they bind (rules,
   reference, guides, accepted proposals, studies and plans);
   `tools/README.md` says what each script writes or measures and who
-  runs it; `SECURITY.md` says how to report a vulnerability privately
+  runs it; `docs/BACKENDS.md` gathers the backend contract (LANGUAGE.md
+  §7 with where each rule lives in the code and which test holds it,
+  and the steps to add an implementation); `SECURITY.md` says how to report a vulnerability privately
   and what ER2 trusts (the user's GP files, `pari.raw`).
 - The repository's documents and tests are reorganized; nothing in the
   package changes. The design decisions D1–D41, which were §6 of

@@ -817,7 +817,9 @@ show(*objs)
     runtime types.
   - **Predicates.** `isprime`, `ispseudoprime`, `issquare` and `issquarefree` return a Python
     `bool`. `ispower` and `isprimepower` return the exponent, as in PARI (0 when false).
-- Neither backend imports the other. Only `dispatch` knows about both.
+- Neither backend imports the other. Only `dispatch` knows about both. What every engine's
+  implementation must do (PARI, SymPy, FLINT, ER2's own), and how it is checked, is the backend
+  contract: [docs/BACKENDS.md](docs/BACKENDS.md).
 
 ## 4. Repository layout
 

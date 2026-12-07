@@ -15,6 +15,7 @@ these needs a decision of the maintainer first.
 | [STABILITY.md](STABILITY.md) | The public API, what 1.0 freezes and how a name is deprecated |
 | [decisions/](decisions/README.md) | The design decisions D1–D41, one file each |
 | [../ARCHITECTURE.md](../ARCHITECTURE.md) | The design: the compatibility contract, the components, dispatch, printing, backends |
+| [BACKENDS.md](BACKENDS.md) | The backend contract: what an implementation must do, how one is chosen and checked |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | How to contribute: tests, style, commits |
 
 ## Reference

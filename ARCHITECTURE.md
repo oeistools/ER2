@@ -863,7 +863,7 @@ examples/              # .er2 programs, notebooks, Quarto documents; ten/ is a t
 benchmarks/            # run.py (docs/BENCHMARKS.md), history.py (docs/PERFORMANCE.md)
 tools/                 # sync_pari_functions.py (docs/PARI_FUNCTIONS.md),
                        #   dispatch_table.py (docs/DISPATCH.md), cost studies, the logo
-docs/                  # the language, stability, comparison, Quarto, proposals;
+docs/                  # README.md (the index), the language, stability, comparison, proposals;
                        #   decisions/ (D1–D41, one file each), HISTORY.md (M0–M7)
 site/                  # the documentation site (Quarto), built from README and docs/
 assets/                # the logo, the icon and the ER2 badge

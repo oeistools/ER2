@@ -42,6 +42,11 @@ What is stable already, and what is not:
   instead of running an `import` statement on every call, and `diff`'s
   check for a `LogarithmicFunction` runs only for `diff`. `phi(n)` with
   n near 1.2·10^8 goes from 3.5 to 2.6 µs (FLINT itself takes 0.6).
+- `docs/README.md` sorts the documents by how far they bind (rules,
+  reference, guides, accepted proposals, studies and plans);
+  `tools/README.md` says what each script writes or measures and who
+  runs it; `SECURITY.md` says how to report a vulnerability privately
+  and what ER2 trusts (the user's GP files, `pari.raw`).
 - The repository's documents and tests are reorganized; nothing in the
   package changes. The design decisions D1–D41, which were §6 of
   ARCHITECTURE.md, are one file each in `docs/decisions/`, with an

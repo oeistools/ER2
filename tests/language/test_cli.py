@@ -368,7 +368,7 @@ def test_version_is_the_same_everywhere():
     import tomllib
     from pathlib import Path
 
-    root = Path(__file__).resolve().parent.parent
+    root = Path(__file__).resolve().parents[2]
     project = tomllib.loads((root / "pyproject.toml").read_text())
     version = project["project"]["version"]
     assert er2_version == version

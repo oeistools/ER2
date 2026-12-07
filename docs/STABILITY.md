@@ -34,7 +34,7 @@ echoed by `f"{a^2=}"`. The raw literal `5r` is **not** frozen: it is deprecated 
 subclasses it; `Rational` subclasses `fractions.Fraction`; exact `/` and `**` (LANGUAGE.md
 §3.7); the closure and boundary rules of LANGUAGE.md §5.
 
-**S3. The prelude names**, listed in `tests/test_stability.py` and pinned there. They fall into
+**S3. The prelude names**, listed in `tests/language/test_stability.py` and pinned there. They fall into
 four groups:
 
 - the mathematical functions (`factor`, `isprime`, `phi`, `det`, `expand`, …);
@@ -130,9 +130,9 @@ under **Fixed** and says plainly what the old behaviour was.
 
 ## 5. How this is enforced
 
-`tests/test_stability.py` pins the public surface: the exact set of prelude names, the predefined
+`tests/language/test_stability.py` pins the public surface: the exact set of prelude names, the predefined
 symbols and `er2.__all__`. Adding or removing a public name fails the suite until the list is
 updated deliberately — which is the point, because the list is the policy's subject.
 
-The language half is enforced the same way by `tests/test_language_spec.py`, whose `COVERAGE`
+The language half is enforced the same way by `tests/language/test_language_spec.py`, whose `COVERAGE`
 table maps every rule of LANGUAGE.md to the test that would fail if it changed.

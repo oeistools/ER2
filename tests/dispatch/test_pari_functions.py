@@ -11,9 +11,7 @@ from pathlib import Path
 import cypari2
 import pytest
 
-CSV_PATH = (
-    Path(__file__).resolve().parent.parent / "er2/data/pari_functions.csv"
-)
+CSV_PATH = Path(__file__).resolve().parents[2] / "er2/data/pari_functions.csv"
 STATUSES = {"prelude", "namespace", "wrapper", "python", "conflict"}
 EXPOSED = {"prelude", "namespace"}
 # snake_case, a CapWords type constructor (Mod, Pol), or the constant I.

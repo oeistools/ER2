@@ -59,7 +59,7 @@ stops: the publish job runs only for a pushed `v*` tag, so nothing can reach PyP
 
 2. **The version is right.** `pyproject.toml` is the single source; `er2.__version__` reads it
    from the installed metadata. Only `CITATION.cff` repeats it (`version` and `date-released`),
-   and `tests/test_cli.py` fails until it matches.
+   and `tests/language/test_cli.py` fails until it matches.
 
 3. **The changelog has a section for it**, dated, with `## [Unreleased]` left above it holding
    `Nothing yet.`

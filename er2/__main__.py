@@ -63,7 +63,7 @@ def _info():
     """Print the versions ER2 runs on, for bug reports.
 
     SymPy's version is read from the installed metadata, so asking for
-    it does not load SymPy (tests/test_lazy_sympy.py).
+    it does not load SymPy (tests/dispatch/test_lazy_sympy.py).
     """
     import platform
     from importlib.metadata import PackageNotFoundError, version

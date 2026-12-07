@@ -55,7 +55,7 @@ format:  ## Format the code with ruff
 	uv run ruff check --fix
 
 fuzz:  ## Random tests, long: 1000 examples a property, 40 programs
-	ER2_FUZZ=1 uv run pytest -q tests/test_fuzz_properties.py tests/test_fuzz_programs.py
+	ER2_FUZZ=1 uv run pytest -q tests/properties/test_fuzz_properties.py tests/properties/test_fuzz_programs.py
 
 check: lint typecheck test  ## Lint, type-check and test: what CI runs
 

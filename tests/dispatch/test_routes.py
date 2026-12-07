@@ -16,7 +16,7 @@ from er2.dispatch import _table
 
 pytest.importorskip("sympy")
 
-_PATH = Path(__file__).parent.parent / "benchmarks" / "routes.py"
+_PATH = Path(__file__).parents[2] / "benchmarks" / "routes.py"
 
 
 def _routes():

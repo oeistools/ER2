@@ -1,5 +1,5 @@
 # (c) ER2 2026
-r"""Finite fields: ``GF(9)`` and its elements (ARCHITECTURE.md §6, D13).
+r"""Finite fields: ``GF(9)`` and its elements (docs/decisions/, D13).
 
 ``GF(q)`` (or ``GF(p, k)``) is the field with ``q = p^k`` elements.  Its
 defining polynomial is PARI's ``ffinit``, and PARI does the arithmetic

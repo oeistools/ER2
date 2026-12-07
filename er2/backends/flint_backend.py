@@ -14,7 +14,7 @@ it installed, dispatch sends it, end to end with ER2's conversions,
 
 and every other call goes where it went before (FLINT's ``inverse``
 and ``det`` over Q were measured slower or no faster).  The answers are
-PARI's, in the same type (``tests/test_flint.py`` compares them on
+PARI's, in the same type (``tests/dispatch/test_flint.py`` compares them on
 random input).  Without python-flint nothing here runs.  The PARI
 objects of the results come from ``RationalFunction``'s own access to
 PARI: backends never import each other.

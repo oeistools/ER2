@@ -76,18 +76,18 @@ To get there, ER2 needs its own form for the four types of §2:
 1. A CI job that installs the wheel without SymPy and runs the examples that must work, with
    the list growing step by step; and the error of §3 for every SymPy name.
 2. Polynomials from PARI. (a) `factor` returns a `FactoredForm` (done: `mvp` and `syntax` now
-   run without SymPy; `tests/test_factored_form.py` compares it with SymPy's factored form on
+   run without SymPy; `tests/runtime/test_factored_form.py` compares it with SymPy's factored form on
    random input). (b) An ER2 power series type, `PowerSeries`, for `series` (done: `09_power_series` runs
-   without SymPy; `tests/test_power_series.py` compares it with SymPy's series on random
+   without SymPy; `tests/runtime/test_power_series.py` compares it with SymPy's series on random
    input).
    `05_algebra` also calls `solve`, which stays SymPy's.
-3. `Real` (D34c). Done: `er2/runtime/real.py`; `tests/test_real.py` compares it with SymPy's
+3. `Real` (D34c). Done: `er2/runtime/real.py`; `tests/runtime/test_real.py` compares it with SymPy's
    `Float` on random input (digits, LaTeX, rounding of every operation, powers, `==`, hash).
 4. `GF(q).modulus()` and `NumberField` without SymPy. Done: every polynomial over Q that
    PARI returns is a `RationalFunction` (what §3.1 asked of step 2); `NumberField` validates
    on PARI; `factor(f, modulus=p)` runs on PARI. 9 of the 14 `.er2` examples run without
    SymPy; the rest use `pi`, `I`, `oo` (D34e), `Matrix` (step 5) or `solve`.
-5. `Matrix` (D34d), the largest step. Done: `er2/runtime/matrix.py`; `tests/test_matrix.py`
+5. `Matrix` (D34d), the largest step. Done: `er2/runtime/matrix.py`; `tests/runtime/test_matrix.py`
    compares it with SymPy's `Matrix` on random input (text, LaTeX, arithmetic, `det`, `inv`,
    `rank`, `nullspace`, `rref`, indexing, errors). `07_matrix` runs without SymPy: 10 of the 14
    `.er2` examples.

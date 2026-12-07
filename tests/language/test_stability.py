@@ -8,7 +8,7 @@ a deprecation cycle (STABILITY.md §4), and a silent one must be
 impossible.
 
 This is the library half of the guarantee.  The language half is
-``tests/test_language_spec.py``.
+``tests/language/test_language_spec.py``.
 """
 
 from pathlib import Path
@@ -16,7 +16,7 @@ from pathlib import Path
 import er2
 from er2 import prelude
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 POLICY = ROOT / "docs" / "STABILITY.md"
 
 # STABILITY.md S3: every name an ER2 program finds already defined.
@@ -187,5 +187,5 @@ def test_every_stable_function_is_reachable():
 def test_the_policy_names_its_enforcement():
     """§5: the policy must point at this file, or it is unenforced."""
     text = POLICY.read_text(encoding="utf-8")
-    assert "tests/test_stability.py" in text
-    assert "tests/test_language_spec.py" in text
+    assert "tests/language/test_stability.py" in text
+    assert "tests/language/test_language_spec.py" in text

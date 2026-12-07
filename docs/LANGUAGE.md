@@ -731,14 +731,14 @@ NOT be a Python keyword.
 
 ## Appendix B — Conformance
 
-Every rule above is mapped to a test. `tests/test_language_spec.py` holds the mapping as a
+Every rule above is mapped to a test. `tests/language/test_language_spec.py` holds the mapping as a
 `COVERAGE` table, rule identifier by rule identifier, and three tests keep it honest: every rule
 the document defines must have an entry, every entry must name a test file that exists, and the
 only rules allowed to have no test are the five of §12, which are promises about how the project
 will behave rather than statements about the language. Adding a rule without deciding how it is
 checked therefore fails the suite.
 
-`tests/test_language_spec.py` also pins the rules that had no test of their own — precedence,
+`tests/language/test_language_spec.py` also pins the rules that had no test of their own — precedence,
 symbol semantics, the conversion boundary — and guards the §3 table against growing. The table
 below is the summary by area.
 
@@ -748,13 +748,13 @@ below is the summary by area.
 | §2.4 (errors and the warning) | `tests/preparser/test_preparser.py` |
 | §1.1 R2, §11 (Python behaves as Python) | `tests/compat/test_compat.py` |
 | §5.4 (NumPy and the scientific stack) | `tests/compat/test_scientific.py` |
-| §5.1–§5.3 (the number model) | `tests/runtime/test_numbers.py`, `tests/test_language_spec.py` |
-| §3.5, §6.2 (symbols) | `tests/test_language_spec.py` |
-| §6.1 (the prelude) | `tests/test_lazy_sympy.py`, `tests/test_language_spec.py` |
-| §7 R2 (both backends agree) | `tests/test_dispatch.py` and each backend's tests |
-| §7 R6, R7 (SymPy optional; the faster engine) | `tests/test_without_sympy.py`, `tests/test_routes.py`, `benchmarks/routes.py` |
-| §9 (printing and LaTeX) | `tests/test_printing.py`, `tests/test_latex_coverage.py` |
+| §5.1–§5.3 (the number model) | `tests/runtime/test_numbers.py`, `tests/language/test_language_spec.py` |
+| §3.5, §6.2 (symbols) | `tests/language/test_language_spec.py` |
+| §6.1 (the prelude) | `tests/dispatch/test_lazy_sympy.py`, `tests/language/test_language_spec.py` |
+| §7 R2 (both backends agree) | `tests/dispatch/test_dispatch.py` and each backend's tests |
+| §7 R6, R7 (SymPy optional; the faster engine) | `tests/dispatch/test_without_sympy.py`, `tests/dispatch/test_routes.py`, `benchmarks/routes.py` |
+| §9 (printing and LaTeX) | `tests/language/test_printing.py`, `tests/language/test_latex_coverage.py` |
 | §10 (notebooks and Quarto) | `tests/notebooks/test_notebooks.py` |
-| Appendix A (precedence) | `tests/test_language_spec.py` |
+| Appendix A (precedence) | `tests/language/test_language_spec.py` |
 
 A rule that acquires no test is a defect in this specification, not an optional one.

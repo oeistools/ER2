@@ -5,7 +5,7 @@ For every public function of the prelude: its signature, the engines
 that can compute it (the dispatch table and the routes for ER2 values)
 and its docstring; for every ER2 type: its docstring's summary.  The
 PARI functions of the prelude are listed in one table, with their PARI
-names.  A test (``tests/test_api_doc.py``) fails when the file is stale.
+names.  A test (``tests/docs/test_api_doc.py``) fails when the file is stale.
 
 Run with::
 

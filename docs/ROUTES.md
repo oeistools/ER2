@@ -55,7 +55,7 @@ uv run python benchmarks/routes.py --margin 0.2
 ```
 
 It exits with status 1 if a case is flagged, so a change of routing or of a threshold can be
-checked against it. `tests/test_routes.py` runs every case once, without timing, to keep the
+checked against it. `tests/dispatch/test_routes.py` runs every case once, without timing, to keep the
 audit working.
 
 ## Results

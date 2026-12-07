@@ -5,7 +5,7 @@ Reads ``er2.dispatch.TABLE`` and the two routes for ER2 values
 (``RATIONAL``, ``TRIG``) and lists, for each public operation, its
 implementations in the order they are tried, the backend of each and
 the docstring of the predicate that accepts it.  A test
-(``tests/test_dispatch_doc.py``) fails when the file is stale.
+(``tests/docs/test_dispatch_doc.py``) fails when the file is stale.
 
 Run with::
 

@@ -491,7 +491,7 @@ I = make(0, 1, -1)  # noqa: E741 (SymPy's name)
 # ``default_sort_key`` of the forms a QuadraticNumber prints as, built the
 # way SymPy builds it (class key, arguments, exponent, coefficient), so
 # that ``solve`` lists its roots in SymPy's order with or without SymPy.
-# tests/test_quadratic.py compares it with SymPy's on random values.
+# tests/runtime/test_quadratic.py compares it with SymPy's on random values.
 
 _NUMBER = (1, 0, "Number")
 _UNIT = (2, 0, "ImaginaryUnit")

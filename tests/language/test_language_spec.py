@@ -18,7 +18,7 @@ from er2 import prelude
 from er2.preparser import compile_er2, preparse
 from er2.runtime.numbers import Rational
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 SPEC = ROOT / "docs" / "LANGUAGE.md"
 
 
@@ -259,14 +259,14 @@ PREPARSER = "tests/preparser/test_preparser.py"
 COMPAT = "tests/compat/test_compat.py"
 SCIENTIFIC = "tests/compat/test_scientific.py"
 NUMBERS = "tests/runtime/test_numbers.py"
-HERE = "tests/test_language_spec.py"
-PRINTING = "tests/test_printing.py"
+HERE = "tests/language/test_language_spec.py"
+PRINTING = "tests/language/test_printing.py"
 NOTEBOOKS = "tests/notebooks/test_notebooks.py"
 
 COVERAGE = {
     "§1.1 R1": COMPAT,
     "§1.1 R2": COMPAT,
-    "§1.2 R3": "tests/test_cli.py",
+    "§1.2 R3": "tests/language/test_cli.py",
     "§1.2 R4": COMPAT,
     "§2.1 R1": PREPARSER,
     "§2.1 R2": PREPARSER,
@@ -321,29 +321,29 @@ COVERAGE = {
     "§5.4 R4": SCIENTIFIC,
     "§6.1 R1": HERE,
     "§6.1 R2": HERE,
-    "§6.1 R3": "tests/test_lazy_sympy.py",
+    "§6.1 R3": "tests/dispatch/test_lazy_sympy.py",
     "§6.2 R1": HERE,
     "§6.2 R2": HERE,
     "§6.2 R3": HERE,
     "§6.2 R4": HERE,
     "§6.2 R5": "tests/runtime/test_rational.py",
     "§6.2 R6": "tests/runtime/test_elementary.py",
-    "§7 R1": "tests/test_dispatch.py",
-    "§7 R2": "tests/test_linear_algebra.py",
-    "§7 R3": "tests/test_series.py",
+    "§7 R1": "tests/dispatch/test_dispatch.py",
+    "§7 R2": "tests/runtime/test_linear_algebra.py",
+    "§7 R3": "tests/runtime/test_series.py",
     "§7 R4": "tests/backends/test_pari_types.py",
     "§7 R5": "tests/backends/test_pari_closures.py",
-    "§7 R6": "tests/test_without_sympy.py",
-    "§7 R7": "tests/test_routes.py",
+    "§7 R6": "tests/dispatch/test_without_sympy.py",
+    "§7 R7": "tests/dispatch/test_routes.py",
     "§8.2 R1": "tests/backends/test_sympy_backend.py",
     "§8.2 R2": PRINTING,
     "§8.2 R3": "tests/backends/test_sympy_backend.py",
     "§8.3 R1": "tests/backends/test_pari_backend.py",
-    "§8.3 R2": "tests/test_pari_functions.py",
-    "§8.3 R3": "tests/test_pari_functions.py",
+    "§8.3 R2": "tests/dispatch/test_pari_functions.py",
+    "§8.3 R3": "tests/dispatch/test_pari_functions.py",
     "§9 R1": PRINTING,
     "§9 R2": PRINTING,
-    "§9 R3": "tests/test_latex_coverage.py",
+    "§9 R3": "tests/language/test_latex_coverage.py",
     "§9 R4": PRINTING,
     "§10 R1": NOTEBOOKS,
     "§10 R2": NOTEBOOKS,

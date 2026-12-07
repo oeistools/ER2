@@ -1,5 +1,5 @@
 # (c) ER2 2026
-"""Power series (M6, ARCHITECTURE.md §6 D18).
+"""Power series (M6, docs/decisions/, D18).
 
 A power series is a SymPy expression with an ``O()`` term (D18), so
 these tests are about the *dispatch*: ``expand`` of a product of series

@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-ARCHITECTURE = Path(__file__).resolve().parent.parent / "ARCHITECTURE.md"
+ARCHITECTURE = Path(__file__).resolve().parents[2] / "ARCHITECTURE.md"
 BLOCK = re.compile(r"^```mermaid\n(.*?)^```$", re.MULTILINE | re.DOTALL)
 # A node declaration: an identifier followed by [, ( or { .
 DECLARATION = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*[\[({]")

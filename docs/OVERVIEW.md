@@ -74,8 +74,8 @@ flowchart LR
   case first, SymPy's as the fallback, and a test that compares the two on random input; then
   `make sync-dispatch` to regenerate [DISPATCH.md](DISPATCH.md), the list of who computes what;
   `make routes` to rewrite [ROUTES.md](ROUTES.md), which times each route against SymPy's.
-- **A new public name**: a golden LaTeX sample in `tests/test_latex_coverage.py` and its name in
-  `PRELUDE_NAMES` of `tests/test_stability.py`, which is the public API.
+- **A new public name**: a golden LaTeX sample in `tests/language/test_latex_coverage.py` and its name in
+  `PRELUDE_NAMES` of `tests/language/test_stability.py`, which is the public API.
 - **A new type**: plain Python data inside (no PARI object outlives the call that made it; the
   one exception is the symbolic values of D26c, which survive `set_stack`), a `latex()` form and
   `_repr_latex_`.

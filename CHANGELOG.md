@@ -2,7 +2,7 @@
 
 All notable changes to ER2 are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). [PLAN.md](PLAN.md) has the full detail of
-each milestone, and [ARCHITECTURE.md](ARCHITECTURE.md) §6 has the design decisions (D1–D38).
+each milestone, and [docs/decisions/](docs/decisions/README.md) has the design decisions (D1–D41).
 
 ## Versioning policy
 
@@ -34,6 +34,18 @@ What is stable already, and what is not:
   `integrate(1/(x^2 - 2), x)` is `sqrt(2)*log(x - sqrt(2))/4 -
   sqrt(2)*log(x + sqrt(2))/4`, without SymPy, SymPy's antiderivative up
   to a constant. Only factors of degree 3 or more still need SymPy.
+
+### Changed
+
+- The repository's documents and tests are reorganized; nothing in the
+  package changes. The design decisions D1–D41, which were §6 of
+  ARCHITECTURE.md, are one file each in `docs/decisions/`, with an
+  index. PLAN.md keeps what is ahead (M8, the open backlogs, 2.0, the
+  risks); the finished milestones M0–M7, the backlogs that are done and
+  the decision schedule moved to `docs/HISTORY.md`, unedited. The 49
+  test modules at the top of `tests/` moved into folders by component:
+  `runtime/`, `dispatch/`, `language/`, `docs/`, `properties/` and
+  `release/`, next to the ones that were already there.
 
 ### Fixed
 

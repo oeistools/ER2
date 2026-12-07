@@ -14,7 +14,7 @@ from er2.backends import sympy_backend
 
 x, y, z = sympy.symbols("x y z")
 
-# The acceptance example (PLAN.md, M5).
+# The acceptance example (docs/HISTORY.md, M5).
 CIRCLE = [x**2 + y**2 - 1, x - y]
 
 

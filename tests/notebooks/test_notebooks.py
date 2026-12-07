@@ -256,7 +256,7 @@ def test_quarto_renders_math(jupyter_path, tmp_path, fmt):
         assert rf"Inline: \({inline}\)" in tex or f"Inline: ${inline}$" in tex
 
 
-EXAMPLES = Path(__file__).resolve().parent.parent.parent / "examples"
+EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 GOLDEN = Path(__file__).resolve().parent.parent / "examples" / "mvp.out"
 
 
@@ -337,7 +337,7 @@ def test_algebra_notebook(jupyter_path, kernel):
     assert text(executed[-1]) == ALGEBRA_GOLDEN.read_text()
 
 
-# The M5 acceptance list (PLAN.md): every item has to show up rendered.
+# The M5 acceptance list (docs/HISTORY.md): every item has to show up rendered.
 ALGEBRA_LINES = [
     "-144 3",  # det and rank of a matrix over Z
     "x^3 + 8*x^2 - 84*x + 144",  # charpoly

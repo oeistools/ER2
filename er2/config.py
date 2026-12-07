@@ -1,7 +1,7 @@
 # (c) ER2 2026
 """Switches for features that are not the default yet.
 
-``rational_core`` (D26, ARCHITECTURE.md §6): when true, ``sym x`` and the
+``rational_core`` (D26, docs/decisions/): when true, ``sym x`` and the
 predefined symbols ``_x, _y, ...`` are ER2 ``Symbol`` objects, so values
 built from them with ``+ - * /`` and integer powers are
 ``RationalFunction`` objects computed by PARI.  It is on by default
@@ -9,7 +9,7 @@ since D26 step 3 (2026-11-29); ``ER2_RATIONAL_CORE=0`` turns it off when
 ER2 starts, giving SymPy symbols as before (the test suite uses it to
 run everything both ways).
 
-``elementary_core`` (D27, D28, ARCHITECTURE §6): when true (it needs
+``elementary_core`` (D27, D28, docs/decisions/): when true (it needs
 ``rational_core``), ``sin``, ``cos``, ``exp``, ``sinh``... of an argument
 linear in the symbols give ``ElementaryFunction`` values computed by PARI
 (``e^(ix)``, ``e^x``).  On by default since D27 step 3 (2026-11-29);

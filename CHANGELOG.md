@@ -39,6 +39,8 @@ What is stable already, and what is not:
 
 - The performance warning of a `LogarithmicFunction` named
   `RationalFunction`.
+- `examples/algebra.qmd` said that a symbolic matrix goes to SymPy; it is
+  ER2's `Matrix`, over rational functions, computed by PARI.
 
 ## [0.10.0] — 2026-12-06
 

@@ -32,7 +32,8 @@ C = Matrix([[1, 2, 3], [2, 4, 6], [1, 1, 1]])
 print(rank(C), kernel(C)[0].T)
 ```
 
-A symbolic matrix goes to SymPy instead:
+A matrix with symbols is a matrix over rational functions, so it is
+computed by PARI as well:
 
 ```{python}
 sym c

@@ -208,12 +208,14 @@ def _accepting_rational(name, function):
                 return (
                     int(value) if isinstance(value, int) else normalize(value)
                 )
-            logarithmic = sys.modules.get(_LOGARITHMIC_MODULE)
             if (
                 name == "diff"
-                and logarithmic is not None
                 and args
-                and isinstance(args[0], logarithmic.LogarithmicFunction)
+                and _LOGARITHMIC_MODULE in sys.modules
+                and isinstance(
+                    args[0],
+                    sys.modules[_LOGARITHMIC_MODULE].LogarithmicFunction,
+                )
             ):
                 return args[0].diff(*args[1:], **kwargs)  # D39, on PARI
             if (

@@ -22,6 +22,7 @@ from ._predicates import (
     truncated_series,
 )
 from ._predicates_matrix import (
+    _flint_backend,
     _pari_rational,
     er2_matrix,
     finite_field_element,
@@ -87,9 +88,7 @@ def _flint(name):
     """Return ``flint_backend.<name>``, imported when first called (D37b)."""
 
     def call(*args, **kwargs):
-        from er2.backends import flint_backend
-
-        return getattr(flint_backend, name)(*args, **kwargs)
+        return getattr(_flint_backend(), name)(*args, **kwargs)
 
     call.__name__ = call.__qualname__ = name
     call.__module__ = "er2.backends.flint_backend"

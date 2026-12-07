@@ -37,6 +37,11 @@ What is stable already, and what is not:
 
 ### Changed
 
+- A call that FLINT answers costs less to dispatch: the predicates and
+  the FLINT wrappers find `er2.backends.flint_backend` in `sys.modules`
+  instead of running an `import` statement on every call, and `diff`'s
+  check for a `LogarithmicFunction` runs only for `diff`. `phi(n)` with
+  n near 1.2·10^8 goes from 3.5 to 2.6 µs (FLINT itself takes 0.6).
 - The repository's documents and tests are reorganized; nothing in the
   package changes. The design decisions D1–D41, which were §6 of
   ARCHITECTURE.md, are one file each in `docs/decisions/`, with an

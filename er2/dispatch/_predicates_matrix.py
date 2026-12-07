@@ -11,6 +11,22 @@ from er2.runtime.modular import Mod
 
 from ._predicates import matrix_domain
 
+_FLINT_BACKEND = "er2.backends.flint_backend"
+
+
+def _flint_backend():
+    """Return ``er2.backends.flint_backend``, imported on first use (D37b).
+
+    Looked up in ``sys.modules`` once imported: an ``import`` statement
+    costs about 0.2 us on every call, and these predicates run on every
+    call of ``phi``, ``det``…
+    """
+    module = sys.modules.get(_FLINT_BACKEND)
+    if module is None:
+        from er2.backends import flint_backend as module
+    return module
+
+
 # What ``_matrix_of`` asks of an ER2 matrix (D34 step 5), by the domains
 # it asks of a SymPy one: ``Matrix._kind()`` is ZZ, QQ or RF.
 _ER2_KINDS = {
@@ -113,7 +129,7 @@ def flint_integer_matrix(args, kwargs):
 
     python-flint installed (D37b): FLINT's determinant is ×4 faster.
     """
-    from er2.backends import flint_backend
+    flint_backend = _flint_backend()
 
     return (
         bool(args)
@@ -127,7 +143,7 @@ def flint_integer_matrix(args, kwargs):
 
 def flint_integer_any_matrix(args, kwargs):
     """Whether ``args[0]`` is an ER2 ``Matrix`` over Z, with FLINT (rank)."""
-    from er2.backends import flint_backend
+    flint_backend = _flint_backend()
 
     return (
         bool(args)
@@ -140,7 +156,7 @@ def flint_integer_any_matrix(args, kwargs):
 
 def flint_rational_matrix(args, kwargs):
     """Whether ``args[0]`` is a non-empty ER2 ``Matrix`` over Q, with FLINT."""
-    from er2.backends import flint_backend
+    flint_backend = _flint_backend()
 
     return (
         bool(args)
@@ -175,7 +191,7 @@ def flint_prime_test(args, kwargs):
     FLINT's test is a proof at every size; it is faster than PARI's
     below 2^80 and from 2^360, and ties in between (PARI keeps it).
     """
-    from er2.backends import flint_backend
+    flint_backend = _flint_backend()
 
     if kwargs or len(args) != 1:
         return False
@@ -199,7 +215,7 @@ def flint_small_positive(args, kwargs):
 
     With FLINT installed: its factorization is certain below 2^64.
     """
-    from er2.backends import flint_backend
+    flint_backend = _flint_backend()
 
     if kwargs or not args or len(args) > 2:
         return False

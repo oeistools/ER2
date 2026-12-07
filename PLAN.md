@@ -791,6 +791,14 @@ been installed by anyone would be a guess.
    **Tagged the same day (the user's choice):** `v0.8.0` and a GitHub release with the wheel and
    sdist; the tag's *Release* run passed its checks and waits at the `pypi` approval, which
    is the only step left to publish.
+7. ✅ **0.10.0 prepared, not published (2026-12-06).** SymPy optional (D34), calculus on PARI
+   (D35, D36), FLINT and batch evaluation (D37), `oo` (D38), `log`/`atan` antiderivatives
+   (D39) and `simplify` (D40) without SymPy, cut under **[0.10.0]**; `pyproject.toml` and
+   `CITATION.cff` say 0.10.0, dated 2026-12-06 (`1913e93`). Checked as `docs/RELEASING.md`
+   asks: `make check` (2693 pass, no warnings), `make dist`, `twine check`, the wheel and the
+   sdist in clean 3.12 venvs without SymPy, the wheel with `[sympy,flint]` on 3.14, and the
+   *Release* workflow rehearsed on `main` (green, stopped before the upload). No tag: the
+   maintainer tags `v0.10.0` and approves the `pypi` deployment.
 
 **State at the end of 2026-09-21** (all of it committed, nothing in flight): 768 tests pass and
 3 skip, ruff is clean, `dist/` holds the built 0.7.0 sdist and wheel ready to upload, and

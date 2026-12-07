@@ -539,6 +539,7 @@ def integrate(f: Any, *args: Any) -> Any:
     result = PARI.intformal(q, xv) if q != 0 else PARI(0)
     logs: dict[str, list[Any]] = {}  # argument -> [coefficient, poly]
     atans: list[tuple[Any, Any, Any]] = []  # (coefficient, 2ax + b, Δ)
+    reals: dict[str, list[Any]] = {}  # g -> [K, a, b, -Δ]: K/g (D41)
 
     def add_log(coefficient, g):
         # g is primitive over Z, as SymPy writes it: log(3*x + 4)
@@ -559,9 +560,7 @@ def integrate(f: Any, *args: Any) -> Any:
         if degree != 2:
             return NotImplemented
         a, b, c = (PARI.polcoef(g, i, xv) for i in (2, 1, 0))
-        delta = 4 * a * c - b * b
-        if delta <= 0:
-            return NotImplemented  # real roots: SymPy writes logs of them
+        delta = 4 * a * c - b * b  # < 0: real irrational roots (D41)
         u, v = PARI.polcoef(numerator, 1, xv), PARI.polcoef(numerator, 0, xv)
         alpha, beta = u / (2 * a), v - u * b / (2 * a)
         if alpha != 0:  # alpha g'/g^k
@@ -578,7 +577,11 @@ def integrate(f: Any, *args: Any) -> Any:
                     / ((j - 1) * delta * g ** (j - 1))
                 )
                 coefficient *= 2 * (2 * j - 3) * a / ((j - 1) * delta)
-            atans.append((coefficient, 2 * a * xv + b, delta))
+            if delta > 0:
+                atans.append((coefficient, 2 * a * xv + b, delta))
+            else:  # coefficient/g, a pair of logarithms
+                entry = reals.setdefault(str(g), [PARI(0), a, b, -delta])
+                entry[0] += coefficient
     from er2.runtime import logarithmic
 
     def fraction(gen):
@@ -590,6 +593,14 @@ def integrate(f: Any, *args: Any) -> Any:
             for i in range(int(PARI.poldegree(g, xv)) + 1)
         )
 
+    pairs = []
+    for key, (k, a, b, d) in reals.items():
+        # K/g = K/sqrt(D) (1/(x - r1) - 1/(x - r2)), r = (-b ± sqrt(D))/2a;
+        # with the factor's own log(g) = log(x - r1) + log(x - r2) + C
+        s, r = logarithmic._square_part(fraction(d))
+        c0 = fraction(logs.pop(key)[0]) if key in logs else Fraction(0)
+        a, b = fraction(a), fraction(b)
+        pairs.append((c0, fraction(k) / (s * r), -b / (2 * a), s / (2 * a), r))
     return logarithmic.make(
         rational._wrap(result),
         str(x),
@@ -603,6 +614,7 @@ def integrate(f: Any, *args: Any) -> Any:
             )
             for c, linear, delta in atans
         ],
+        pairs,
     )
 
 

@@ -359,6 +359,23 @@ def _decompose(factor):
     return factor, 1
 
 
+def _numeric(node):
+    """Return the float value of a number node (``sqrt(2)/4 + 1/2``)."""
+    if isinstance(node, Num):
+        return float(node.value)
+    if isinstance(node, Root):
+        return math.sqrt(node.n)
+    if isinstance(node, Mul):
+        values = [_numeric(f) for f in node.factors]
+        if None in values:
+            return None
+        return float(node.coeff) * math.prod(values)
+    if isinstance(node, Add):
+        values = [_numeric(t) for t in node.terms]
+        return None if None in values else sum(values)
+    return None
+
+
 def ordered_terms(node: Add) -> list[Node]:
     """Return the terms as ``Expr.as_ordered_terms`` (``order=None``)."""
     terms = node.terms
@@ -381,8 +398,9 @@ def ordered_terms(node: Add) -> list[Node]:
         coeff = float(coeff)
         powers = {}
         for factor in factors:
-            if isinstance(factor, Root):  # a number: in the coefficient
-                coeff *= math.sqrt(factor.n)
+            value = _numeric(factor)
+            if value is not None:  # a number: in the coefficient (as_terms)
+                coeff *= value
                 continue
             base, k = _decompose(factor)
             powers[base] = k

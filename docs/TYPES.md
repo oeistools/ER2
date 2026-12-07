@@ -35,7 +35,7 @@ when the program writes one, and then the result is a float, as in Python.
 | `PartialFractions` | `apart` | `-1/(2*(x + 1)) + 1/(2*(x - 1))` |
 | `PowerSeries` | `series` around 0, `generating_function` | `1 + x + x^2 + O(x^3)` |
 | `ElementaryFunction` | `sin`, `cos`, `exp`… of linear arguments, in canonical form (D27, D28) | `sin(x)^2` is `1/2 - cos(2*x)/2` |
-| `LogarithmicFunction` | `integrate` of a rational function: a rational part plus `log` and `atan` terms (D39) | `log(x - 1)/2 - log(x + 1)/2` |
+| `LogarithmicFunction` | `integrate` of a rational function: a rational part plus `log` and `atan` terms (D39), and pairs of conjugate logarithms for real irrational roots (D41) | `log(x - 1)/2 - log(x + 1)/2` |
 | `Matrix` | `Matrix(...)` over Z, Q or Q(x), and matrices PARI returns | `Matrix([[1, 2], [3, 4]])` |
 
 These are kept in canonical form: a rational function is always in lowest terms, identities are

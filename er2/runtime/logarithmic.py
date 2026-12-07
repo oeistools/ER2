@@ -10,7 +10,15 @@ result needed SymPy.  A ``LogarithmicFunction`` holds it as plain data::
 with ``R`` a rational function (or a number), ``c_i`` and ``k_j``
 rationals, ``g_i`` polynomials over Q, ``L_j = p x + q`` and ``D_j > 0``
 rationals: each ``atan`` term differentiates to ``k_j/g_j`` with
-``g_j = (L_j^2 + D_j)/(2p)``.
+``g_j = (L_j^2 + D_j)/(2p)``.  A quadratic factor with real irrational
+roots (D41) gives a pair of conjugate logarithms::
+
+    (c0 + c1 sqrt(r)) log(x - s0 - s1 sqrt(r))
+        + (c0 - c1 sqrt(r)) log(x - s0 + s1 sqrt(r))
+
+with rationals ``c0, c1, s0, s1 > 0`` and ``r > 1`` squarefree, written
+in ER2's form (``sqrt(2)*log(x - sqrt(2))/4 - sqrt(2)*log(x +
+sqrt(2))/4``), the same antiderivative as SymPy's up to a constant.
 
 It prints and writes LaTeX as SymPy does the same expression, through
 ``sympy_like`` (``log(x - 1)/3 - sqrt(3)*atan(2*sqrt(3)*x/3 +
@@ -22,6 +30,7 @@ SymPy's, on its SymPy form, and needs SymPy, as before D39.
 
 from __future__ import annotations
 
+import warnings
 from fractions import Fraction
 
 from er2 import _lazy, config
@@ -31,6 +40,21 @@ from er2.runtime import rational
 TYPE_CHECKING = False
 if TYPE_CHECKING:
     from typing import Any
+
+
+_WARNED: set[str] = set()
+
+
+def _warn_slow(name, stacklevel=3):
+    """Warn once per method name that it runs on the SymPy form."""
+    if name not in _WARNED:
+        _WARNED.add(name)
+        warnings.warn(
+            f"LogarithmicFunction.{name} runs on the SymPy form, which is "
+            "slower; it may become native in a later version",
+            config.ER2PerformanceWarning,
+            stacklevel=stacklevel,
+        )
 
 
 def _exact(value):
@@ -74,12 +98,14 @@ def make(
     var: str,
     logs: Any,
     atans: Any,
+    pairs: Any = (),
 ) -> Any:
-    """Return ``part + logs + atans``, or ``part`` when they cancel.
+    """Return ``part + logs + atans + pairs``, or ``part`` if they cancel.
 
     ``logs`` holds ``(c, g)``, ``g`` a tuple of Fraction coefficients
-    (constant first); ``atans`` holds ``(k, p, q, D)``.  Like terms are
-    merged and zero ones dropped.
+    (constant first); ``atans`` holds ``(k, p, q, D)``; ``pairs`` holds
+    ``(c0, c1, s0, s1, r)``, a pair of conjugate logarithms (D41).  Like
+    terms are merged and zero ones dropped.
     """
     merged_logs: dict[tuple, Fraction] = {}
     for c, g in logs:
@@ -87,19 +113,30 @@ def make(
     merged_atans: dict[tuple, Fraction] = {}
     for k, p, q, d in atans:
         merged_atans[(p, q, d)] = merged_atans.get((p, q, d), Fraction(0)) + k
+    merged_pairs: dict[tuple, list[Fraction]] = {}
+    for c0, c1, s0, s1, r in pairs:
+        if s1 < 0:  # the same pair, written from the other root
+            c1, s1 = -c1, -s1
+        entry = merged_pairs.setdefault((s0, s1, r), [Fraction(0)] * 2)
+        entry[0] += c0
+        entry[1] += c1
     log_terms = tuple((c, g) for g, c in merged_logs.items() if c)
     atan_terms = tuple((k, *key) for key, k in merged_atans.items() if k)
-    if not log_terms and not atan_terms:
+    pair_terms = tuple(
+        (c0, c1, *key) for key, (c0, c1) in merged_pairs.items() if c0 or c1
+    )
+    if not log_terms and not atan_terms and not pair_terms:
         return part
     value = object.__new__(LogarithmicFunction)
     value._part, value._var = part, var
     value._logs, value._atans = log_terms, atan_terms
+    value._pairs = pair_terms
     value._sympy = None
     return value
 
 
-def _rebuild(part, var, logs, atans):
-    return make(part, var, logs, atans)
+def _rebuild(part, var, logs, atans, pairs=()):
+    return make(part, var, logs, atans, pairs)
 
 
 def _binary(name, operation):
@@ -128,9 +165,13 @@ def _binary(name, operation):
 def _add(a, b):
     if isinstance(b, LogarithmicFunction):
         return make(
-            a._part + b._part, a._var, a._logs + b._logs, a._atans + b._atans
+            a._part + b._part,
+            a._var,
+            a._logs + b._logs,
+            a._atans + b._atans,
+            a._pairs + b._pairs,
         )
-    return make(a._part + b, a._var, a._logs, a._atans)
+    return make(a._part + b, a._var, a._logs, a._atans, a._pairs)
 
 
 class LogarithmicFunction:
@@ -141,11 +182,12 @@ class LogarithmicFunction:
     ``log(x - 1)/2 - log(x + 1)/2``, with or without SymPy.
     """
 
-    __slots__ = ("_atans", "_logs", "_part", "_sympy", "_var")
+    __slots__ = ("_atans", "_logs", "_pairs", "_part", "_sympy", "_var")
     _part: Any
     _var: str
     _logs: tuple[tuple[Fraction, tuple[Fraction, ...]], ...]
     _atans: tuple[tuple[Fraction, Fraction, Fraction, Fraction], ...]
+    _pairs: tuple[tuple[Fraction, Fraction, Fraction, Fraction, int], ...]
     _sympy: Any
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -173,6 +215,10 @@ class LogarithmicFunction:
             self._var,
             tuple((c * a, g) for a, g in self._logs),
             tuple((c * k, p, q, d) for k, p, q, d in self._atans),
+            tuple(
+                (c * c0, c * c1, s0, s1, r)
+                for c0, c1, s0, s1, r in self._pairs
+            ),
         )
 
     def __mul__(self, other: Any) -> Any:
@@ -217,6 +263,7 @@ class LogarithmicFunction:
                 and self._part == other._part
                 and set(self._logs) == set(other._logs)
                 and set(self._atans) == set(other._atans)
+                and set(self._pairs) == set(other._pairs)
             )
         if _exact(other) is not None:
             return False  # a value with log or atan terms is not rational
@@ -230,7 +277,12 @@ class LogarithmicFunction:
             return hash(self._sympy_())
         except ModuleNotFoundError:
             return hash(
-                (self._var, frozenset(self._logs), frozenset(self._atans))
+                (
+                    self._var,
+                    frozenset(self._logs),
+                    frozenset(self._atans),
+                    frozenset(self._pairs),
+                )
             )
 
     def __bool__(self) -> bool:
@@ -269,6 +321,15 @@ class LogarithmicFunction:
                 / (p.denominator * k.denominator)
                 / (line**2 + PARI(d.numerator) / d.denominator)
             )
+        for c0, c1, s0, s1, r in self._pairs:
+            # the pair's derivative, c/(x - s) plus its conjugate:
+            # (2 c0 x - 2 (c0 s0 - c1 s1 r))/(x^2 - 2 s0 x + s0^2 - s1^2 r)
+            def q(v):
+                return PARI(v.numerator) / v.denominator
+
+            gen += (2 * q(c0) * X - 2 * q(c0 * s0 - c1 * s1 * r)) / (
+                X**2 - 2 * q(s0) * X + q(s0 * s0 - s1 * s1 * r)
+            )
         result = rational._wrap(gen)
         if isinstance(self._part, rational.RationalFunction):
             result = self._part.diff(x) + result
@@ -304,14 +365,14 @@ class LogarithmicFunction:
 
     def _fallback(self, name, *args, **kwargs):
         """Call the SymPy method ``name`` on the SymPy form (slow path)."""
-        rational._warn_slow(name, stacklevel=4)
+        _warn_slow(name, stacklevel=4)
         return getattr(self._sympy_(), name)(*args, **kwargs)
 
     def __getattr__(self, name: str) -> Any:
         """Fall back to the SymPy form for the methods not defined here."""
         if name.startswith("_"):
             raise AttributeError(name)
-        rational._warn_slow(name)
+        _warn_slow(name)
         return getattr(self._sympy_(), name)
 
     # -- forms ----------------------------------------------------------
@@ -339,6 +400,12 @@ class LogarithmicFunction:
                         sympy.expand((number(p) * x + number(q)) / root)
                     )
                 )
+            for c0, c1, s0, s1, r in self._pairs:
+                root = sympy.sqrt(r)
+                for sign in (1, -1):
+                    coefficient = number(c0) + sign * number(c1) * root
+                    point = number(s0) + sign * number(s1) * root
+                    total += coefficient * sympy.log(x - point)
             self._sympy = total
         return self._sympy
 
@@ -375,6 +442,15 @@ class LogarithmicFunction:
             items.append(
                 sl.mul(sl.Num(2 * k), inverse, sl.function("atan", argument))
             )
+        for c0, c1, s0, s1, r in self._pairs:
+            for sign in (1, -1):
+                coefficient = sl.add(
+                    sl.Num(c0), sl.mul(sl.Num(sign * c1), sl.Root(r))
+                )
+                argument = sl.add(
+                    x, sl.Num(-s0), sl.mul(sl.Num(-sign * s1), sl.Root(r))
+                )
+                items.append(sl.mul(coefficient, sl.function("log", argument)))
         return sl.add(*items)
 
     def __repr__(self) -> str:
@@ -419,4 +495,7 @@ class LogarithmicFunction:
 
     def __reduce__(self) -> tuple[Any, ...]:
         """Pickle the terms."""
-        return (_rebuild, (self._part, self._var, self._logs, self._atans))
+        return (
+            _rebuild,
+            (self._part, self._var, self._logs, self._atans, self._pairs),
+        )

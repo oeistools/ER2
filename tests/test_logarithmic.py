@@ -32,8 +32,12 @@ def _er2_printing():
 def _case(rng):
     den = 1
     for _ in range(rng.randint(1, 3)):
-        if rng.random() < 0.5:
+        kind = rng.random()
+        if kind < 0.35:
             factor = rng.randint(1, 4) * x - rng.randint(-4, 4)
+        elif kind < 0.65:  # real roots (D41): b^2 > 4ac, often irrational
+            a, b = rng.randint(1, 4), rng.randint(-5, 5)
+            factor = a * x**2 + b * x - rng.randint(1, 6)
         else:  # complex roots: b^2 < 4ac
             a, b = rng.randint(1, 4), rng.randint(-5, 5)
             factor = a * x**2 + b * x + (b * b // (4 * a) + rng.randint(1, 6))
@@ -74,6 +78,11 @@ def test_the_derivative_is_the_integrand(seed):
 
 def test_same_text_as_sympys_integrate():
     for f in (
+        1 / (x**2 - 2),  # D41: real irrational roots
+        (x + 1) / (x**2 - 2),
+        1 / (2 * x**2 + 2 * x - 1),
+        (3 * x + 1) / (2 * x**2 + 2 * x - 1) ** 2,
+        1 / (3 - x**2),
         1 / (x**3 - 1),
         1 / (x**2 - 1),
         (x + 3) / ((x - 1) ** 2 * (x**2 + 2 * x + 3)),
@@ -109,6 +118,7 @@ def test_equality_hash_and_pickle():
     assert str(pickle.loads(pickle.dumps(big_f))) == str(big_f)
 
 
+@pytest.mark.filterwarnings("ignore::er2.config.ER2PerformanceWarning")
 def test_anything_else_is_sympys():
     big_f = integrate(1 / (x**2 + 1), x)
     assert big_f.subs(X, 1) == sympy.pi / 4

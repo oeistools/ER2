@@ -27,7 +27,18 @@ What is stable already, and what is not:
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- `integrate` of a rational function whose denominator has a quadratic
+  factor with real irrational roots runs on PARI too (D41):
+  `integrate(1/(x^2 - 2), x)` is `sqrt(2)*log(x - sqrt(2))/4 -
+  sqrt(2)*log(x + sqrt(2))/4`, without SymPy, SymPy's antiderivative up
+  to a constant. Only factors of degree 3 or more still need SymPy.
+
+### Fixed
+
+- The performance warning of a `LogarithmicFunction` named
+  `RationalFunction`.
 
 ## [0.10.0] — 2026-12-06
 

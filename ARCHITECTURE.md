@@ -2,7 +2,7 @@
 
 > Technical design document. The original idea is summarized in §1; the draft it came from is kept
 > locally (`draft/`, ignored by Git).
-> Status: **0.10.0** prepared (2026-12-06; not tagged) after **0.9.2** (on PyPI, 2026-12-03) (M1–M7 done; M3 was the MVP; D22–D24 make it fast; D25–D30 put the symbolic core on PARI; D34–D36 make SymPy optional and move calculus to PARI; D37 adds batch evaluation and FLINT; D38–D40 give `oo`, `log`/`atan` antiderivatives and `simplify` of rational functions without SymPy).
+> Status: **0.10.0** (on PyPI, 2026-12-07) after **0.9.2** (on PyPI, 2026-12-03) (M1–M7 done; M3 was the MVP; D22–D24 make it fast; D25–D30 put the symbolic core on PARI; D34–D36 make SymPy optional and move calculus to PARI; D37 adds batch evaluation and FLINT; D38–D40 give `oo`, `log`/`atan` antiderivatives and `simplify` of rational functions without SymPy).
 > M5 (algebra), M6 (series) and M7 (the language specification, [docs/LANGUAGE.md](docs/LANGUAGE.md))
 > are complete, acceptances included.
 > See [PLAN.md](PLAN.md).

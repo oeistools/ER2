@@ -27,6 +27,18 @@ What is stable already, and what is not:
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.11.0] — 2026-12-08
+
+PARI 2.19 on Python 3.13 and later, with its 34 new functions as
+`pari.<name>` (D42); `integrate` of rational functions with irrational
+quadratic factors without SymPy (D41); faster dispatch of the calls that
+FLINT answers. The language and the public API do not change. The
+repository's documents and tests are reorganized: the decisions are one
+file each in `docs/decisions/`, and the finished milestones are in
+`docs/HISTORY.md`.
+
 ### Added
 
 - PARI 2.19, which cypari2 2.2.6 and later bundle (they need Python 3.13):

@@ -46,6 +46,7 @@ ER2-ENGINE ──runs──▶ er2 (the command)
 
 | ER2 | ER2-ENGINE | ER2-VSCODE | oeis-tools | Python | Quarto |
 | --- | --- | --- | --- | --- | --- |
+| 0.11.0 (prepared) | `main` (tested in CI) | 0.1.0, not yet published | 0.2.1 or later | 3.12–3.14 | 1.9 or later |
 | 0.10.0 (2026-12-07) | `main` (tested in CI) | 0.1.0, not yet published | 0.2.1 or later | 3.12–3.14 | 1.9 or later |
 | 0.9.0 | 0.2.0 (2026-11-30) | — | 0.2.1 or later | 3.12–3.14 | 1.9 or later |
 

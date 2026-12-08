@@ -106,6 +106,16 @@ figures are ratios of runs made side by side, not `benchmarks/run.py` rows).
    the same code in both versions, so the time is in PARI's own initialization, out of ER2's
    reach; the small table stays, since it is what makes 2.17 fast. ER2's own share
    (`print(1)` against Python, about 42 ms) did not change.
+   **Profiled** (2026-12-08, `perf`, flat profile of `Pari(maxprime=65536)`): in 2.19, GMP
+   takes 23 % of the process (about 15 ms; `__gmpn_mul_basecase` alone 12 %), under
+   `zv_prod_Z`, `gen_product`, `PRIMES_interval` and `initprimetable`; in 2.17 GMP does not
+   show. It is the product of the primes that PARI keeps for trial division (`prodprimes`):
+   2.17 builds it up to the prime limit (94 041 bits with `maxprime=65536`, the primes below
+   65 536), 2.19 up to the new `factorlimit` default, 2^20, whatever the prime limit (1 510 926
+   bits). cypari2 starts PARI in `Pari()` and has no argument for `factorlimit`, so it cannot
+   be lowered before the product is built; setting it afterwards (`default(factorlimit, ...)`)
+   costs nothing but comes too late. The fix is upstream: build the product lazily, on the
+   first `factor` that needs it (PARI), or let `Pari()` take `factorlimit` (cypari2).
 
 ## Measured and left as they are
 

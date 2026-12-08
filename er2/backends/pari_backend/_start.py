@@ -106,7 +106,9 @@ def start():
     # whose primes lie between the two limits is in fact faster (250 us
     # against 680 us), and no result changes (2026-11-26, measured;
     # ARCHITECTURE §2.1).  PARI 2.19 (Python 3.13+) takes 25 ms whatever
-    # the limit (2026-12-08, docs/PERFORMANCE_ROADMAP.md, open item 3).
+    # the limit: it multiplies the primes up to factorlimit (2^20), which
+    # Pari() cannot lower before it starts (2026-12-08, profiled;
+    # docs/PERFORMANCE_ROADMAP.md, open item 3).
     real = cypari2.Pari(maxprime=65536)
     _STARTED["PARI"] = real
     for name, text in _GP_TEXT.items():

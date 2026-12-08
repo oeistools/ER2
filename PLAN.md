@@ -177,6 +177,8 @@ been installed by anyone would be a guess.
    a test that asked for the PARI 2.19 functions on PARI 2.17; fixed in `f05538b`, which CI
    and the *Release* rehearsal passed. The maintainer tagged `v0.11.0` on `f05538b`; the
    maintainer approved the `pypi` deployment: on PyPI and a GitHub release the same day.
+   After it: `make check-312` joined the release checklist, and PARI 2.19's slower start was
+   profiled (product of primes up to `factorlimit`; docs/PERFORMANCE_ROADMAP.md, item 3).
 
 **State at the end of 2026-09-21** (all of it committed, nothing in flight): 768 tests pass and
 3 skip, ruff is clean, `dist/` holds the built 0.7.0 sdist and wheel ready to upload, and

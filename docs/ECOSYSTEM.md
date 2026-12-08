@@ -27,8 +27,11 @@ ER2-ENGINE ──runs──▶ er2 (the command)
      (always)        optional, D34         (er2[flint]), D37b  (er2[oeis])
 ```
 
-- **ER2** needs only cypari2 (2.2.3 or later, PARI 2.17). SymPy, FLINT,
-  ipykernel and oeis-tools are optional extras: `er2[sympy]`,
+- **ER2** needs only cypari2, 2.2.3 or later. A new install gets the
+  latest, with PARI 2.19, on Python 3.13 and later; on Python 3.12, which
+  cypari2 has left, it gets 2.2.4, with PARI 2.17. ER2 works with both;
+  the functions PARI 2.19 added need it. SymPy, FLINT, ipykernel and
+  oeis-tools are optional extras: `er2[sympy]`,
   `er2[flint]`, `er2[jupyter]`, `er2[oeis]`. A missing extra changes
   speed, or makes the calls that need it fail with a message naming it,
   never an answer ([BACKENDS.md](BACKENDS.md), rule 6).

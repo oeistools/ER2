@@ -2,7 +2,7 @@
 
 All notable changes to ER2 are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). [PLAN.md](PLAN.md) has the full detail of
-each milestone, and [docs/decisions/](docs/decisions/README.md) has the design decisions (D1–D41).
+each milestone, and [docs/decisions/](docs/decisions/README.md) has the design decisions (D1–D42).
 
 ## Versioning policy
 
@@ -28,6 +28,15 @@ What is stable already, and what is not:
 ## [Unreleased]
 
 ### Added
+
+- PARI 2.19, which cypari2 2.2.6 and later bundle (they need Python 3.13):
+  the PARI table (`er2/data/pari_functions.csv`, `docs/PARI_FUNCTIONS.md`)
+  is generated from it, with its new help sections and 34 new functions
+  as `pari.<name>` (`elljacobi`, `hyperellisisom`, `primeisregular`,
+  `thetanull`…). On Python 3.12, where cypari2 stays at 2.2.4 with PARI
+  2.17, those raise an `AttributeError` that says they need PARI 2.19.
+  The whole test suite passes with both. `tools/sync_pari_functions.py`
+  knows both versions' help sections (D42).
 
 - `integrate` of a rational function whose denominator has a quadratic
   factor with real irrational roots runs on PARI too (D41):
@@ -59,7 +68,7 @@ What is stable already, and what is not:
 - ARCHITECTURE.md §3.7 describes the backends as they are in 0.10: SymPy
   optional, FLINT, and the PARI modules for ER2's symbolic values.
 - The repository's documents and tests are reorganized; nothing in the
-  package changes. The design decisions D1–D41, which were §6 of
+  package changes. The design decisions D1–D42, which were §6 of
   ARCHITECTURE.md, are one file each in `docs/decisions/`, with an
   index. PLAN.md keeps what is ahead (M8, the open backlogs, 2.0, the
   risks); the finished milestones M0–M7, the backlogs that are done and

@@ -1,6 +1,6 @@
 # Design decisions
 
-Every design decision, D1–D41, one file each, with the date it was
+Every design decision, D1–D42, one file each, with the date it was
 resolved and by whom; all are resolved. A new one is proposed to the
 maintainer and recorded here, in a file of its own and in this list,
 before it is implemented. They were §6 of
@@ -51,3 +51,4 @@ D12–D15 were taken for M5 ([HISTORY.md](../HISTORY.md)) with the user on
 - [D39 — `log` and `atan` in ER2's antiderivatives](D39-log-and-atan-in-er2-s.md) (2026-12-06)
 - [D40 — `simplify` of a rational function without SymPy](D40-simplify-of-a-rational-function-without.md) (2026-12-06)
 - [D41 — Real irrational roots in `integrate`, in ER2's form](D41-real-irrational-roots-in-integrate-in.md) (2026-12-07)
+- [D42 — Two PARI versions: 2.19 and 2.17](D42-two-pari-versions.md) (2026-12-08)

@@ -28,27 +28,86 @@ CSV_PATH = ROOT / "er2" / "data" / "pari_functions.csv"
 DOC_PATH = ROOT / "docs" / "PARI_FUNCTIONS.md"
 FIELDS = ["pari_name", "section", "er2_name", "status", "note", "summary"]
 
-# PARI help sections (``?`` menu in gp).  19-21 are operators, member
-# functions and internals; they are not functions ER2 exposes.
-SECTIONS = {
-    1: "Programming in GP",
-    2: "Standard operators",
-    3: "Conversions and elementary functions",
-    4: "Combinatorics",
-    5: "Number theory",
-    6: "Polynomials and power series",
-    7: "Linear algebra",
-    8: "Transcendental functions",
-    9: "Sums, products, integrals",
-    10: "Number fields",
-    11: "Associative algebras",
-    12: "Elliptic and hyperelliptic curves",
-    13: "L-functions",
-    14: "Hypergeometric motives",
-    15: "Modular forms",
-    16: "Modular symbols",
-    17: "Plotting",
+# PARI help sections (``?`` menu in gp), which PARI 2.19 renumbered and
+# split.  The sections after these (operators, member functions,
+# internals) are not functions ER2 exposes.
+SECTIONS_BY_PARI = {
+    (2, 17): {
+        1: "Programming in GP",
+        2: "Standard operators",
+        3: "Conversions and elementary functions",
+        4: "Combinatorics",
+        5: "Number theory",
+        6: "Polynomials and power series",
+        7: "Linear algebra",
+        8: "Transcendental functions",
+        9: "Sums, products, integrals",
+        10: "Number fields",
+        11: "Associative algebras",
+        12: "Elliptic and hyperelliptic curves",
+        13: "L-functions",
+        14: "Hypergeometric motives",
+        15: "Modular forms",
+        16: "Modular symbols",
+        17: "Plotting",
+    },
+    (2, 19): {
+        1: "Programming in GP: control statements",
+        2: "Programming in GP: other functions",
+        3: "Parallel programming",
+        4: "Plotting",
+        5: "Extra operators",
+        6: "Conversions",
+        7: "Combinatorics",
+        8: "Number theory",
+        9: "Characters of (Z/NZ)^*",
+        10: "Polynomials and power series",
+        11: "Linear algebra",
+        12: "Transcendental functions",
+        13: "Sums, products, integrals",
+        14: "Quadratic fields and binary quadratic forms",
+        15: "Number fields",
+        16: "Galois theory and class field theory",
+        17: "Relative number field extensions",
+        18: "Associative algebras",
+        19: "Elliptic curves",
+        20: "Hyperelliptic curves",
+        21: "L-functions",
+        22: "Hypergeometric motives",
+        23: "Modular forms",
+        24: "Modular symbols",
+    },
 }
+# per PARI version: the section of eulerphi (a check that the table was
+# read right), the sections Python or Matplotlib replace, and the one
+# whose CapWords names are type constructors
+NUMBER_THEORY = {(2, 17): 5, (2, 19): 8}
+PYTHON_EQUIVALENT_BY_PARI = {
+    (2, 17): {1: "use Python", 17: "use Matplotlib"},
+    (2, 19): {
+        1: "use Python",
+        2: "use Python",
+        3: "use Python",
+        4: "use Matplotlib",
+    },
+}
+CONVERSIONS = {(2, 17): 3, (2, 19): 6}
+
+
+def pari_version():
+    """Return ``(major, minor)`` of the libpari cypari2 bundles."""
+    version = tuple(int(v) for v in cypari2.Pari().version()[:2])
+    if version not in SECTIONS_BY_PARI:
+        raise SystemExit(
+            f"PARI {version[0]}.{version[1]}: unknown help sections; add "
+            "them to SECTIONS_BY_PARI from `?` in its gp"
+        )
+    return version
+
+
+PARI_VERSION = pari_version()
+SECTIONS = SECTIONS_BY_PARI[PARI_VERSION]
+PYTHON_EQUIVALENT = PYTHON_EQUIVALENT_BY_PARI[PARI_VERSION]
 
 STATUSES = {
     "prelude": "top-level ER2 name (in the prelude)",
@@ -118,7 +177,6 @@ PRELUDE_SAME_NAME = {
     "binomial",
     "fibonacci",
 }
-PYTHON_EQUIVALENT = {1: "use Python", 17: "use Matplotlib"}
 BUILTIN_CLASH = {"abs", "max", "min", "round", "sum", "eval"}
 
 
@@ -134,7 +192,7 @@ def read_pari_table():
     lib = ctypes.CDLL(str(candidates[0]))
 
     class Entree(ctypes.Structure):
-        # ``entree`` from PARI's parinf.h (2.17).
+        # ``entree`` from PARI's parinf.h (2.17; paristio.h in 2.19).
         _fields_ = [
             ("name", ctypes.c_char_p),
             ("valence", ctypes.c_ulong),
@@ -158,10 +216,11 @@ def read_pari_table():
             rows.append(
                 (entry.name.decode(), entry.menu, summarize(help_text))
             )
-    if ("eulerphi", 5) not in {(n, s) for n, s, _ in rows}:
+    expected = NUMBER_THEORY[PARI_VERSION]
+    if ("eulerphi", expected) not in {(n, s) for n, s, _ in rows}:
         raise SystemExit(
             "unexpected libpari layout: eulerphi not in "
-            "section 5; check the Entree struct"
+            f"section {expected}; check the Entree struct"
         )
     return rows
 
@@ -196,7 +255,9 @@ def default_row(name, section, summary):
         row["note"] = PYTHON_EQUIVALENT[section]
     elif name in PRELUDE_SAME_NAME:
         row["status"] = "prelude"
-    elif section == 3 and re.fullmatch(r"[A-Z][a-z]+", name):
+    elif section == CONVERSIONS[PARI_VERSION] and re.fullmatch(
+        r"[A-Z][a-z]+", name
+    ):
         row["note"] = "type constructor (CapWords allowed by PEP 8)"
     elif name != name.lower():
         row["er2_name"] = to_snake_case(name)

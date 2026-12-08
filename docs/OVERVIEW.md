@@ -1,7 +1,7 @@
 # ER2 in two pages: an overview for contributors
 
 What happens to an ER2 program, which module does what, and where a change goes. The reasons
-behind each design choice, and every decision D1–D41, are in
+behind each design choice, and every decision D1–D42, are in
 [ARCHITECTURE.md](../ARCHITECTURE.md); the language itself is specified in
 [LANGUAGE.md](LANGUAGE.md).
 

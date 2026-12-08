@@ -58,6 +58,7 @@ stops: the publish job runs only for a pushed `v*` tag, so nothing can reach PyP
 
    ```bash
    make check          # ruff, mypy and the full suite, exactly what CI runs
+   make check-312      # the full suite on Python 3.12, which keeps PARI 2.17 (D42)
    ```
 
 2. **The version is right.** `pyproject.toml` is the single source; `er2.__version__` reads it

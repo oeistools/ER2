@@ -15,7 +15,7 @@ FILE ?= examples/demo.qmd
 .DEFAULT_GOAL := help
 .PHONY: fuzz coverage typecheck bench-baseline bench-compare bench-record help \
 	install install-global uninstall-global test test-fast lint format \
-	check render preview site site-preview dist bench sync-pari sync-dispatch sync-api routes clean
+	check check-312 render preview site site-preview dist bench sync-pari sync-dispatch sync-api routes clean
 
 help:  ## List the available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) \
@@ -58,6 +58,9 @@ fuzz:  ## Random tests, long: 1000 examples a property, 40 programs
 	ER2_FUZZ=1 uv run pytest -q tests/properties/test_fuzz_properties.py tests/properties/test_fuzz_programs.py
 
 check: lint typecheck test  ## Lint, type-check and test: what CI runs
+
+check-312:  ## The full suite on Python 3.12 (PARI 2.17) in .venv-312
+	UV_PROJECT_ENVIRONMENT=.venv-312 uv run --locked --python 3.12 pytest -q
 
 render:  ## Render a Quarto document with the ER2 kernel (FILE=...)
 	$(QUARTO) render $(FILE) --execute-daemon-restart

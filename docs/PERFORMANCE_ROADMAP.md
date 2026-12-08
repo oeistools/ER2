@@ -97,6 +97,15 @@ figures are ratios of runs made side by side, not `benchmarks/run.py` rows).
    needs. What is left is ER2's own modules loaded before the first PARI call. The name table
    now costs 1.5 ms, `pathlib` is no longer loaded (×3.74); the rest is spread over many small
    imports, and `inspect` (about 3 ms) comes from cypari2 itself.
+   **PARI 2.19 starts slower** (2026-12-08, median of 21 interleaved runs on the same
+   machine). Python 3.12 with PARI 2.17: `python -c pass` 21 ms, `import cypari2` 54, and
+   `Pari(maxprime=65536)` 59; `er2` of `print(1)` 67 and of `print(phi(1000))` 88. Python 3.14
+   with PARI 2.19 (cypari2 2.2.9): 23, 57, **83**; 64 and **117**. Starting PARI went from 5
+   to 26 ms, and `maxprime` no longer changes it: 0, 1000, 65536 and 500000 all take 25 ms in
+   the process, where 2.17 takes 3.6 ms up to 65536 and 21 ms at 500000. cypari2's start is
+   the same code in both versions, so the time is in PARI's own initialization, out of ER2's
+   reach; the small table stays, since it is what makes 2.17 fast. ER2's own share
+   (`print(1)` against Python, about 42 ms) did not change.
 
 ## Measured and left as they are
 

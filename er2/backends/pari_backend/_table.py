@@ -115,7 +115,7 @@ def _read_table():
     a comma or a quote, so a plain split reads them; ``note`` and
     ``summary`` (quoted, with commas) stay as the rest of the line and
     are parsed by ``_summary`` only for the rows that need it. Startup
-    reads 1168 rows, of which a few dozen need their summary.
+    reads about 1200 rows, of which a few dozen need their summary.
     """
     with open(TABLE_PATH, encoding="utf-8") as fh:
         text = fh.read()

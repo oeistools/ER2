@@ -10,7 +10,7 @@ import sympy
 
 from er2 import dispatch
 from er2.backends import pari_backend
-from er2.backends.pari_backend import PARI, from_pari, pari, to_pari
+from er2.backends.pari_backend import PARI, _start, from_pari, pari, to_pari
 from er2.runtime.factorization import Factorization
 from er2.runtime.finite_field import FiniteFieldElement
 from er2.runtime.modular import Mod
@@ -210,7 +210,7 @@ def test_namespace():
     assert abs(pari.factorial(5) - 120) < 1e-30  # a real, not exact
     assert isinstance(pari.factorial(5), Real)
     assert pari.Mod(2, 5) == Mod(2, 5)
-    assert pari.raw is PARI
+    assert pari.raw is _start.PARI  # the real one, PARI started
     assert "zeta" in dir(pari) and "raw" in dir(pari)
     with pytest.raises(AttributeError):
         pari.eulerphi  # PARI names are not ER2 names (use pari.phi)

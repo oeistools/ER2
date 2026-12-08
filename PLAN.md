@@ -173,8 +173,10 @@ been installed by anyone would be a guess.
 8. **0.11.0 prepared (2026-12-08).** PARI 2.19 on Python 3.13 and later (D42), `integrate`
    with irrational quadratic factors on PARI (D41), faster FLINT dispatch and the reorganized
    documents and tests, cut under **[0.11.0]**; `pyproject.toml` and `CITATION.cff` say
-   0.11.0, dated 2026-12-08. Checked as `docs/RELEASING.md` asks. No tag: the maintainer
-   tags `v0.11.0` and approves the `pypi` deployment.
+   0.11.0, dated 2026-12-08. Checked as `docs/RELEASING.md` asks. CI on Python 3.12 caught
+   a test that asked for the PARI 2.19 functions on PARI 2.17; fixed in `f05538b`, which CI
+   and the *Release* rehearsal passed. The maintainer tagged `v0.11.0` on `f05538b`; the
+   *Release* run waits at the `pypi` approval.
 
 **State at the end of 2026-09-21** (all of it committed, nothing in flight): 768 tests pass and
 3 skip, ruff is clean, `dist/` holds the built 0.7.0 sdist and wheel ready to upload, and

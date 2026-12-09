@@ -13,9 +13,10 @@ QUARTO := QUARTO_PYTHON=$(VENV_PYTHON) quarto
 FILE ?= examples/demo.qmd
 
 .DEFAULT_GOAL := help
-.PHONY: fuzz coverage typecheck bench-baseline bench-compare bench-record help \
-	install install-global uninstall-global test test-fast lint format \
-	check render preview site site-preview dist bench sync-pari sync-dispatch sync-api routes clean
+.PHONY: fuzz coverage typecheck bench-baseline bench-compare bench-record \
+	help install install-global uninstall-global test test-fast lint \
+	format check render preview site site-preview dist bench sync-pari \
+	sync-dispatch sync-api routes clean
 
 help:  ## List the available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) \
@@ -55,7 +56,8 @@ format:  ## Format the code with ruff
 	uv run ruff check --fix
 
 fuzz:  ## Random tests, long: 1000 examples a property, 40 programs
-	ER2_FUZZ=1 uv run pytest -q tests/properties/test_fuzz_properties.py tests/properties/test_fuzz_programs.py
+	ER2_FUZZ=1 uv run pytest -q tests/properties/test_fuzz_properties.py \
+	  tests/properties/test_fuzz_programs.py
 
 check: lint typecheck test  ## Lint, type-check and test: what CI runs
 

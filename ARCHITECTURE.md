@@ -828,8 +828,8 @@ show(*objs)
   - **PARI-native types.** `Mod` with a polynomial modulus and `Qfb` do their arithmetic in PARI.
     The runtime imports the PARI backend lazily for that, because the backend imports the
     runtime types.
-  - **Predicates.** `isprime`, `ispseudoprime`, `issquare` and `issquarefree` return a Python
-    `bool`. `ispower` and `isprimepower` return the exponent, as in PARI (0 when false).
+  - **Predicates.** `isprime`, `ispseudoprime`, `isregularprime` (D44), `issquare` and
+    `issquarefree` return a Python `bool`. `ispower` and `isprimepower` return the exponent, as in PARI (0 when false).
 - Neither backend imports the other. Only `dispatch` knows about both. What every engine's
   implementation must do (PARI, SymPy, FLINT, ER2's own), and how it is checked, is the backend
   contract: [docs/BACKENDS.md](docs/BACKENDS.md).
@@ -879,7 +879,7 @@ benchmarks/            # run.py (docs/BENCHMARKS.md), history.py (docs/PERFORMAN
 tools/                 # sync_pari_functions.py (docs/PARI_FUNCTIONS.md),
                        #   dispatch_table.py (docs/DISPATCH.md), cost studies, the logo
 docs/                  # README.md (the index), the language, stability, comparison, proposals;
-                       #   decisions/ (D1–D42, one file each), HISTORY.md (M0–M7)
+                       #   decisions/ (D1–D44, one file each), HISTORY.md (M0–M7)
 site/                  # the documentation site (Quarto), built from README and docs/
 assets/                # the logo, the icon and the ER2 badge
 ```
@@ -912,7 +912,7 @@ This exercises all four pieces: preparser, printing, dispatch, and both backends
 
 ## 6. Design decisions
 
-Every design decision, D1–D42, is a file of its own in
+Every design decision, D1–D44, is a file of its own in
 [docs/decisions/](docs/decisions/README.md), with the date it was resolved and by whom; all
 are resolved. A new one is proposed to the maintainer and recorded there before it is
 implemented.

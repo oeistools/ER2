@@ -24,7 +24,13 @@ register(globals())  # PARI and the GP functions, once PARI starts
 
 # Prelude predicates that return a Python bool.  ``ispower`` and
 # ``isprimepower`` return an exponent, as in PARI (0 when false).
-_BOOLEAN = {"isprime", "ispseudoprime", "issquare", "issquarefree"}
+_BOOLEAN = {
+    "isprime",
+    "ispseudoprime",
+    "isregularprime",
+    "issquare",
+    "issquarefree",
+}
 
 
 # D37a: f(range(a, b, s)) is a list computed in one GP call, vector(m, i,

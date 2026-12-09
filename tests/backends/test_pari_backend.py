@@ -213,6 +213,25 @@ def test_namespace():
         pari.no_such_function
 
 
+def test_regular_primes():
+    # D44: PARI's primeisregular, as a predicate of the prelude.
+    # Irregular primes below 200 are OEIS A000928.
+    isregularprime = pari_backend.PRELUDE["isregularprime"]
+    irregular = [p for p in pari.primes(46) if not isregularprime(p)]
+    assert irregular == [37, 59, 67, 101, 103, 131, 149, 157]
+    assert isregularprime(7) is True
+    assert pari.isregularprime is isregularprime
+    with pytest.raises(AttributeError):
+        pari.primeisregular  # PARI names are not ER2 names
+
+
+@pytest.mark.parametrize("name", ["bitset", "bitclear", "bitflip"])
+def test_bit_setters_are_not_exposed(name):
+    # D44: in GP they change x in place; an ER2 int cannot change.
+    with pytest.raises(AttributeError):
+        getattr(pari, name)
+
+
 class TestMatrixConversionRoutes:
     """Both directions take a fast path for Z and Q (§2.1).
 

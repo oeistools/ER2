@@ -12,7 +12,7 @@ shows it, and `er2 --check-backends` runs the others too and reports
 any disagreement. `pari.<name>` is PARI's function of that name,
 called through the PARI table (`er2/data/pari_functions.csv`).
 
-70 operations; 28 have more than one implementation.
+71 operations; 28 have more than one implementation.
 
 ## The table
 
@@ -76,6 +76,7 @@ called through the PARI table (`er2/data/pari_functions.csv`).
 |  | `anything`: Accept any arguments | PARI | `pari.isprime` |
 | `isprimepower` | `anything`: Accept any arguments | PARI | `pari.isprimepower` |
 | `ispseudoprime` | `anything`: Accept any arguments | PARI | `pari.ispseudoprime` |
+| `isregularprime` | `anything`: Accept any arguments | PARI | `pari.primeisregular` |
 | `issquare` | `anything`: Accept any arguments | PARI | `pari.issquare` |
 | `issquarefree` | `flint_arithmetic`: Whether ``phi(n)``, ``sigma(n[, k])``… has ``10^6 <= n < 2^64`` | FLINT | `er2.backends.flint_backend.issquarefree` |
 |  | `anything`: Accept any arguments | PARI | `pari.issquarefree` |

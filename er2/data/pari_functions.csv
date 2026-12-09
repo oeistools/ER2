@@ -183,13 +183,13 @@ vecmax,5,vecmax,namespace,,largest entry in the vector/matrix x
 vecmin,5,vecmin,namespace,,smallest entry in the vector/matrix x
 binary,6,binary,namespace,,gives the vector formed by the binary digits of x (x integer)
 bitand,6,bitand,namespace,,"bitwise ""and"" of two integers x and y"
-bitclear,6,bitclear,namespace,PARI 2.19 or later (Python 3.13 or later),"clear bit n of x in place, assuming x >= 2^(n+1)"
-bitflip,6,bitflip,namespace,PARI 2.19 or later (Python 3.13 or later),"flip bit n of x in place, assuming x >= 2^(n+1)"
+bitclear,6,bitclear,python,"use Python: x & ~(1 << n); GP changes x in place, an ER2 int cannot change (D44)","clear bit n of x in place, assuming x >= 2^(n+1)"
+bitflip,6,bitflip,python,"use Python: x ^ (1 << n); GP changes x in place, an ER2 int cannot change (D44)","flip bit n of x in place, assuming x >= 2^(n+1)"
 bitneg,6,bitneg,namespace,,bitwise negation of an integers x truncated to n bits
 bitnegimply,6,bitnegimply,namespace,,"bitwise ""negated imply"" of two integers x and y, in other words, x BITAND BITNEG(y)"
 bitor,6,bitor,namespace,,"bitwise ""or"" of two integers x and y"
 bitprecision,6,bitprecision,namespace,,"if n is present and positive, return x at precision n bits"
-bitset,6,bitset,namespace,PARI 2.19 or later (Python 3.13 or later),"set bit n of x in place, assuming x >= 2^n"
+bitset,6,bitset,python,"use Python: x | (1 << n); GP changes x in place, an ER2 int cannot change (D44)","set bit n of x in place, assuming x >= 2^n"
 bittest,6,bittest,namespace,,gives bit number n (coefficient of 2^n) of the integer x
 bitxor,6,bitxor,namespace,,"bitwise ""exclusive or"" of two integers x and y"
 ceil,6,ceil,namespace,,ceiling of x = smallest integer >= x
@@ -321,7 +321,7 @@ prime,8,prime,prelude,,returns the n-th prime (n C-integer)
 primecert,8,primecert,namespace,,"If N is a prime, return a Primality Certificate"
 primecertexport,8,primecertexport,namespace,,Returns a string suitable for print/write to display a primality certificate
 primecertisvalid,8,primecertisvalid,namespace,,Verifies if cert is a valid PARI ECPP Primality certificate
-primeisregular,8,primeisregular,namespace,PARI 2.19 or later (Python 3.13 or later),"true(1) if p is regular, false(0) otherwise"
+primeisregular,8,isregularprime,prelude,PARI 2.19 or later; renamed like isprime (D44),"true(1) if p is regular, false(0) otherwise"
 primepi,8,primepi,prelude,,"the prime counting function pi(x) = #{p <= x, p prime}"
 primes,8,primes,prelude,,"returns the vector of the first n primes (integer), or the primes in interval n = [a,b]"
 ramanujantau,8,ramanujantau,namespace,,"compute the value of Ramanujan's tau function at n, assuming the GRH"

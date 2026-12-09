@@ -1,6 +1,6 @@
 # Design decisions
 
-Every design decision, D1–D43, one file each, with the date it was
+Every design decision, D1–D44, one file each, with the date it was
 resolved and by whom; all are resolved. A new one is proposed to the
 maintainer and recorded here, in a file of its own and in this list,
 before it is implemented. They were §6 of
@@ -53,3 +53,4 @@ D12–D15 were taken for M5 ([HISTORY.md](../HISTORY.md)) with the user on
 - [D41 — Real irrational roots in `integrate`, in ER2's form](D41-real-irrational-roots-in-integrate-in.md) (2026-12-07)
 - [D42 — Two PARI versions: 2.19 and 2.17](D42-two-pari-versions.md) (2026-12-08; replaced by D43)
 - [D43 — Python 3.13 or later, and one PARI (2.19)](D43-python-313-and-one-pari.md) (2026-12-09)
+- [D44 — PARI 2.19's new functions: `isregularprime`, and no bit setters](D44-new-pari-219-functions.md) (2026-12-09)

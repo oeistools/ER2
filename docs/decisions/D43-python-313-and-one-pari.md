@@ -16,3 +16,10 @@ PARI means fewer cases in the table, the tests and the documentation before
 the language is frozen. Python 3.12 has security support until 2028-10;
 ER2 0.11 stays installable there. Rejected: keeping 3.12 until 1.0, and
 keeping it while it has security support.
+
+Known cost: PARI 2.19 starts about 20 ms slower than 2.17, because it builds
+the product of primes for trial division up to `factorlimit` (2^20) before
+cypari2 lets ER2 lower it. Reported as
+[sagemath/cypari2#246](https://github.com/sagemath/cypari2/issues/246)
+(2026-12-09); the measurements are in
+[PERFORMANCE_ROADMAP.md](../PERFORMANCE_ROADMAP.md), Open, item 3.

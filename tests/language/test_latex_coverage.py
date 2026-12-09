@@ -257,6 +257,10 @@ FUNCTION_SAMPLES = {
         lambda ns: ns["ispseudoprime"](n(91)),
         r"\text{False}",
     ),
+    "isregularprime": (
+        lambda ns: ns["isregularprime"](n(37)),
+        r"\text{False}",
+    ),
     "issquare": (lambda ns: ns["issquare"](n(10)), r"\text{False}"),
     "issquarefree": (
         lambda ns: ns["issquarefree"](n(30)),

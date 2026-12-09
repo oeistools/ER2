@@ -27,7 +27,17 @@ What is stable already, and what is not:
 
 ## [Unreleased]
 
+### Added
+
+- `isregularprime(p)` in the prelude (D44): PARI 2.19's `primeisregular`,
+  returning `True` or `False` like `isprime`. Irregular primes are OEIS
+  A000928.
+
 ### Removed
+
+- `pari.bitset`, `pari.bitclear` and `pari.bitflip` (D44): in GP they change
+  `x` in place, which an ER2 integer cannot do, so they returned `None`. Use
+  `x | (1 << n)`, `x & ~(1 << n)` and `x ^ (1 << n)`.
 
 - Python 3.12, and with it PARI 2.17 (D43): ER2 needs Python 3.13 or later
   and `cypari2>=2.2.9`, which bundles PARI 2.19. ER2 0.11 stays installable

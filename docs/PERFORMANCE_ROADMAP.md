@@ -116,6 +116,14 @@ figures are ratios of runs made side by side, not `benchmarks/run.py` rows).
    be lowered before the product is built; setting it afterwards (`default(factorlimit, ...)`)
    costs nothing but comes too late. The fix is upstream: build the product lazily, on the
    first `factor` that needs it (PARI), or let `Pari()` take `factorlimit` (cypari2).
+   **Reported upstream** (2026-12-09):
+   [sagemath/cypari2#246](https://github.com/sagemath/cypari2/issues/246) asks for a
+   `factorlimit` argument to `Pari()`, or to report it to PARI if it belongs there. Measured
+   again that day (`Pari()` only, median of fresh processes): with `maxprime` 1000, 65 536 and
+   262 144, PARI 2.17.2 takes 3.7, 3.8 and 11.1 ms and PARI 2.19.1 26.0, 25.4 and 25.1 ms; at
+   2^20 both take about 48 ms. Below 2^20 a smaller `maxprime` no longer helps; above it the
+   prime table still costs. When cypari2 takes `factorlimit`, ER2 can pass it with `maxprime`
+   and win back about 20 ms of every start (`er2/backends/pari_backend/_start.py`).
 
 ## Measured and left as they are
 

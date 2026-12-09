@@ -395,6 +395,7 @@ Functions of PARI's own, under ER2's names (PEP 8, D8); every other PARI functio
 | `isprime` | `isprime` | true(1) if x is a (proven) prime number, false(0) if not |
 | `isprimepower` | `isprimepower` | if x = p^k is a prime power (p prime, k > 0), return k, else return 0 |
 | `ispseudoprime` | `ispseudoprime` | true(1) if x is a strong pseudoprime, false(0) if not |
+| `isregularprime` | `primeisregular` | true(1) if p is regular, false(0) otherwise |
 | `issquare` | `issquare` | true(1) if x is a square, false(0) if not |
 | `issquarefree` | `issquarefree` | true(1) if x is squarefree, false(0) if not |
 | `kronecker` | `kronecker` | kronecker symbol (x/y) |

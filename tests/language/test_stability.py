@@ -73,6 +73,7 @@ PRELUDE_NAMES = frozenset(
         "isprime",
         "isprimepower",
         "ispseudoprime",
+        "isregularprime",
         "issquare",
         "issquarefree",
         "jordan_totient",

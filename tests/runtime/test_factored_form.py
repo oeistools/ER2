@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """``factor`` of a rational function: PARI against SymPy (D34 step 2a)."""
 
 import random

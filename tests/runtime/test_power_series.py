@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """ER2's ``PowerSeries`` against SymPy's series (D34 step 2b)."""
 
 import pickle

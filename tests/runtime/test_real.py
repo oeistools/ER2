@@ -1,3 +1,4 @@
+# (c) ER2 2026
 """ER2's ``Real`` against SymPy's ``Float`` (D34 step 3)."""
 
 import math

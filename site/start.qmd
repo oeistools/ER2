@@ -11,7 +11,7 @@ pip install er2
 That is everything for number theory, exact arithmetic, polynomials and rational functions,
 power series, matrices over Z, Q and Q(x), exact `sqrt` and `I`, and `sin`, `cos`, `exp`… of
 linear arguments. PARI comes inside the [cypari2](https://github.com/sagemath/cypari2) wheel, so
-there is no system PARI/GP to install. ER2 needs Python 3.12 or later, on Linux or macOS
+there is no system PARI/GP to install. ER2 needs Python 3.13 or later, on Linux or macOS
 (on Windows, use WSL).
 
 `solve`, `integrate`, `limit` and `simplify` of rational functions work too. For the rest of

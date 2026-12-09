@@ -18,7 +18,7 @@ an ER2 implementation.
 Every normative rule has an identifier, `§2.3 R1`. Appendix B maps each one to the test that
 would fail if the rule changed; a rule with no test is a defect in this specification.
 
-Throughout, **Python** means CPython 3.12 or later, and *the translation* of an ER2 source is the
+Throughout, **Python** means CPython 3.13 or later, and *the translation* of an ER2 source is the
 Python source an implementation produces from it.
 
 ---

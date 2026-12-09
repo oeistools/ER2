@@ -143,9 +143,6 @@ def _summary(row):
     return row["summary"]
 
 
-# The note of the functions PARI 2.19 added: with an older PARI they are
-# in the table but not in cypari2 (Python 3.12 keeps PARI 2.17).
-_NEWER_PARI = "PARI 2.19 or later"
 _TABLE = _read_table()
 # Every GP function and constant: GP reserves these names (``variable``).
 _GP_NAMES = frozenset(row["pari_name"] for row in _TABLE)
@@ -230,15 +227,6 @@ class PariNamespace:
                 setattr(self, name, function)
                 return function
             raise AttributeError(f"PARI has no ER2 function {name!r}")
-        if _summary(row) is not None and row["note"].startswith(_NEWER_PARI):
-            start()
-            if not hasattr(PARI, row["pari_name"]):
-                # Python 3.12 keeps cypari2 2.2.4, with PARI 2.17
-                version = ".".join(str(int(v)) for v in PARI.version())
-                raise AttributeError(
-                    f"pari.{name} needs {row['note']}; this ER2 runs "
-                    f"PARI {version}"
-                )
         if row["status"] == "wrapper":
             from er2.backends import pari_closures
 

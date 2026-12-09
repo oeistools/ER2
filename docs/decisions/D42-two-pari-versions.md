@@ -1,5 +1,8 @@
 # D42 — Two PARI versions: 2.19 and 2.17
 
+**Replaced by [D43](D43-python-313-and-one-pari.md) (2026-12-09):** ER2 0.12
+leaves Python 3.12 and PARI 2.17.
+
 **✅ Resolved 2026-12-08 (the maintainer).** cypari2 2.2.6 and later bundle
 PARI 2.19 and need Python 3.13; on Python 3.12 cypari2 stays at 2.2.4, with
 PARI 2.17. `uv.lock` had pinned 2.2.4 everywhere, so CI had never run the

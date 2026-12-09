@@ -32,10 +32,9 @@ It is named after the Hungarian mathematician **Paul Erdős**. In Spanish, "Erd�
 
 ## Quick start
 
-ER2 is on PyPI as [`er2`](https://pypi.org/project/er2/). It needs Python ≥ 3.12. PARI comes
-inside the cypari2 wheel, so there is nothing else to install: PARI 2.19 on Python 3.13 and
-later, PARI 2.17 on Python 3.12, where cypari2 stays at 2.2.4. Both are tested in CI; the 34
-functions PARI 2.19 added (`pari.elljacobi`, `pari.primeisregular`…) need it, and say so on 3.12.
+ER2 is on PyPI as [`er2`](https://pypi.org/project/er2/). It needs Python ≥ 3.13. PARI 2.19
+comes inside the cypari2 wheel, so there is nothing else to install. (0.11 was the last version
+for Python 3.12, with PARI 2.17 there.)
 
 | Platform | Status |
 |----------|--------|
@@ -401,7 +400,7 @@ them as their authors ask ([PARI/GP FAQ](https://pari.math.u-bordeaux.fr/faq.htm
 [SymPy: citing](https://docs.sympy.org/latest/citing.html), [mpmath](https://mpmath.org/)). The BibTeX entries are in
 [docs/references.bib](https://github.com/oeistools/ER2/blob/main/docs/references.bib).
 
-- The PARI Group, *PARI/GP version 2.17.2*, Univ. Bordeaux, 2025,
+- The PARI Group, *PARI/GP version 2.19.1*, Univ. Bordeaux, 2026,
   <http://pari.math.u-bordeaux.fr/>.
 - Meurer A, Smith CP, Paprocki M, Čertík O, Kirpichev SB, Rocklin M, Kumar A, Ivanov S,
   Moore JK, Singh S, Rathnayake T, Vig S, Granger BE, Muller RP, Bonazzi F, Gupta H, Vats S,

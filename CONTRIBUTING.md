@@ -13,7 +13,7 @@ pages.
 
 ## Set up
 
-You need Python ≥ 3.12 and [uv](https://docs.astral.sh/uv/). PARI comes inside the cypari2 wheel,
+You need Python ≥ 3.13 and [uv](https://docs.astral.sh/uv/). PARI comes inside the cypari2 wheel,
 so there is nothing else to install.
 
 ```bash

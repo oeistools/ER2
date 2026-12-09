@@ -49,7 +49,7 @@ environment. A fork or another workflow cannot publish, and there is no secret t
 
 Run it by hand from **Actions → Release → Run workflow** on `main`, or with
 `gh workflow run release.yml --ref main`. It does everything the tag would do (the suite,
-the build, `twine check`, the wheel on 3.12, 3.13 and 3.14, the sdist on 3.14) except the tag check, and then
+the build, `twine check`, the wheel on 3.13 and 3.14, the sdist on 3.14) except the tag check, and then
 stops: the publish job runs only for a pushed `v*` tag, so nothing can reach PyPI.
 
 ## The checklist
@@ -58,7 +58,6 @@ stops: the publish job runs only for a pushed `v*` tag, so nothing can reach PyP
 
    ```bash
    make check          # ruff, mypy and the full suite, exactly what CI runs
-   make check-312      # the full suite on Python 3.12, which keeps PARI 2.17 (D42)
    ```
 
 2. **The version is right.** `pyproject.toml` is the single source; `er2.__version__` reads it
@@ -87,7 +86,7 @@ stops: the publish job runs only for a pushed `v*` tag, so nothing can reach PyP
    missing data file, which no test in the repository can see:
 
    ```bash
-   uv venv /tmp/er2-check --python 3.12
+   uv venv /tmp/er2-check --python 3.13
    uv pip install --python /tmp/er2-check/bin/python dist/er2-*.whl
    printf 'sym x\nprint(2^10, 1/3, factor(x^4 - 1))\nprint(isprime(2^521 - 1))\n' > /tmp/first.er2
    /tmp/er2-check/bin/er2 /tmp/first.er2
@@ -108,7 +107,7 @@ stops: the publish job runs only for a pushed `v*` tag, so nothing can reach PyP
 
    The *Release* run first checks the tag against `pyproject.toml` and checks that the commit is
    on `main`. It then runs ruff and the full suite, builds, runs `twine check`, and runs the
-   built wheel in clean 3.12, 3.13 and 3.14 environments and the sdist in 3.14 (steps 1 and 5–7 again, on a clean machine). Only
+   built wheel in clean 3.13 and 3.14 environments and the sdist in 3.14 (steps 1 and 5–7 again, on a clean machine). Only
    then does it stop and wait at the `pypi` environment. **Approving that deployment is the
    publication.** If anything fails before that point, nothing has been uploaded: delete the tag
    (`git push --delete origin v0.7.0`, then `git tag -d v0.7.0`), fix the problem, and tag again.
@@ -138,7 +137,7 @@ stops: the publish job runs only for a pushed `v*` tag, so nothing can reach PyP
 10. **Confirm the install path users will take.**
 
     ```bash
-    uv venv /tmp/er2-pypi --python 3.12
+    uv venv /tmp/er2-pypi --python 3.13
     uv pip install --python /tmp/er2-pypi/bin/python er2
     /tmp/er2-pypi/bin/er2 /tmp/first.er2
     ```

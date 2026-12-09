@@ -87,46 +87,13 @@ def test_prelude_does_not_shadow_builtins(rows):
     assert [name for name in prelude if hasattr(builtins, name)] == []
 
 
-NEWER_PARI = "PARI 2.19 or later"
-
-
-def _pari_219():
-    """Whether cypari2 bundles PARI 2.19 or later (not on Python 3.12)."""
-    return tuple(int(v) for v in cypari2.Pari().version()[:2]) >= (2, 19)
-
-
 def test_exposed_functions_exist_in_cypari2(exposed):
-    """Every prelude/namespace row resolves to a cypari2 method.
-
-    The rows PARI 2.19 added say so in their note; with PARI 2.17
-    (Python 3.12 keeps cypari2 2.2.4) they are exactly the ones missing.
-    """
+    """Every prelude/namespace row resolves to a cypari2 method (D43)."""
     pari = cypari2.Pari()
     missing = [
         r["pari_name"] for r in exposed if not hasattr(pari, r["pari_name"])
     ]
-    newer = [
-        r["pari_name"] for r in exposed if r["note"].startswith(NEWER_PARI)
-    ]
-    assert missing == ([] if _pari_219() else newer)
-
-
-def test_a_newer_pari_function_names_what_it_needs(monkeypatch):
-    """With an older PARI, ``pari.<name>`` says it needs PARI 2.19."""
-    from er2.backends.pari_backend import _table
-
-    class OldPari:
-        def version(self):
-            return (2, 17, 2)
-
-    monkeypatch.setattr(_table, "start", lambda: None)
-    monkeypatch.setattr(_table, "PARI", OldPari())
-    namespace = _table.PariNamespace(_table._ALL_ROWS)
-    with pytest.raises(
-        AttributeError, match=r"pari\.thetanull needs PARI 2\.19"
-    ):
-        namespace.thetanull
-    assert not hasattr(namespace, "elljacobi")
+    assert missing == []
 
 
 @pytest.mark.parametrize(

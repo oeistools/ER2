@@ -943,9 +943,9 @@ implemented.
 
 ## 8. Dependencies
 
-- Python ≥ 3.12 (current environment: 3.14).
+- Python ≥ 3.13 (current environment: 3.14; 3.12 left in 0.12, D43).
 - `sympy` (1.14 installed), optional `gmpy2`.
-- `cypari2` — **the only source of PARI**. Its wheel bundles libpari (2.17.2), so no system
+- `cypari2` — **the only source of PARI**. Its wheel bundles libpari (2.19.1; cypari2 2.2.9 or later, D43), so no system
   PARI/GP or `gp` binary is required, by the code or by the tests.
 - `ipykernel` — optional extra `er2[jupyter]`, added when the kernel/extension is implemented.
 - `oeis-tools` (brings `requests`) — optional extra `er2[oeis]` for `er2.oeis` (§10). It is the

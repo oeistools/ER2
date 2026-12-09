@@ -27,7 +27,11 @@ What is stable already, and what is not:
 
 ## [Unreleased]
 
-Nothing yet.
+### Removed
+
+- Python 3.12, and with it PARI 2.17 (D43): ER2 needs Python 3.13 or later
+  and `cypari2>=2.2.9`, which bundles PARI 2.19. ER2 0.11 stays installable
+  on Python 3.12. `pari.<name>` no longer checks for an older PARI.
 
 ## [0.11.0] — 2026-12-08
 

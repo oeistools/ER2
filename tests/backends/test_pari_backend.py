@@ -191,12 +191,7 @@ def test_every_exposed_row_resolves_to_a_callable():
     rows = pari_backend._ROWS
     assert {r["status"] for r in rows} == {"prelude", "namespace"}
     for row in rows:
-        try:
-            function = getattr(pari, row["er2_name"])
-        except AttributeError:
-            # PARI 2.17 on Python 3.12 lacks what 2.19 added (D42)
-            assert row["note"].startswith("PARI 2.19 or later")
-            continue
+        function = getattr(pari, row["er2_name"])
         assert callable(function)
         assert function.__name__ == row["er2_name"]
         assert row["pari_name"] in function.__doc__

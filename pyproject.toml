@@ -6,7 +6,7 @@ description = "ER2 — mathematical Python: symbolic syntax, exact arithmetic an
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 authors = [{ name = "Enrique Pérez Herrero", email = "energycode.org@gmail.com" }]
 maintainers = [{ name = "Enrique Pérez Herrero", email = "energycode.org@gmail.com" }]
 keywords = [
@@ -26,7 +26,6 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "Intended Audience :: Education",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Mathematics",
@@ -38,9 +37,11 @@ classifiers = [
     "Operating System :: MacOS",
 ]
 dependencies = [
-    # 2.2.3 is the first cypari2 with PARI 2.17; older ones give other
-    # signs and lack functions (CI job "Minimum dependency versions").
-    "cypari2>=2.2.3",
+    # 2.2.9 is the first cypari2 with PARI 2.19 (ER2's PARI table) that
+    # works: 2.2.6 has no Linux wheels, and 2.2.7 and 2.2.8 raise
+    # SystemError in new_gen on PARI.denominator (D43; CI job "Minimum
+    # dependency versions").
+    "cypari2>=2.2.9",
 ]
 
 [project.optional-dependencies]

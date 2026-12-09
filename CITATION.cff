@@ -39,8 +39,8 @@ references:
     title: "PARI/GP"
     authors:
       - name: "The PARI Group"
-    version: "2.17.2"
-    year: 2025
+    version: "2.19.1"
+    year: 2026
     institution:
       name: "Univ. Bordeaux"
     url: "http://pari.math.u-bordeaux.fr/"

@@ -37,12 +37,7 @@ jobs:
         # wheels for.  The other jobs do not depend on the operating system
         # and stay on Linux.
         os: [ubuntu-latest, macos-latest, macos-15-intel]
-        python-version: ["3.12", "3.13", "3.14"]
-        # Apple Silicon runners are scarce and jobs queue until GitHub
-        # cancels them: there, the oldest and newest Python only.
-        exclude:
-          - os: macos-latest
-            python-version: "3.13"
+        python-version: ["3.13", "3.14"]
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
@@ -61,7 +56,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
         with:
-          python-version: "3.12"
+          python-version: "3.13"
           cache-suffix: ${{ github.job }}
       - run: uv sync --locked
       - name: Install the oldest sympy and cypari2 that pyproject.toml allows
@@ -144,8 +139,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
         with:
-          # The table is PARI 2.19's (cypari2 2.2.6 or later needs Python
-          # 3.13; on 3.12 cypari2 2.2.4 brings PARI 2.17 and another table).
+          # The table is PARI 2.19's (cypari2 2.2.9 or later, D43).
           python-version: "3.14"
           # One cache per job: otherwise they race to save the same key.
           cache-suffix: ${{ github.job }}
@@ -162,7 +156,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.12", "3.13", "3.14"]
+        python-version: ["3.13", "3.14"]
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7

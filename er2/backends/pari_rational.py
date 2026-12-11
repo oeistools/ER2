@@ -15,6 +15,7 @@ from __future__ import annotations
 from fractions import Fraction
 
 from er2.backends import pari_backend
+from er2.backends.pari_backend import _output
 from er2.runtime import rational
 
 TYPE_CHECKING = False
@@ -287,7 +288,14 @@ def collect(f: Any, x: Any) -> Any:
     for k in range(int(PARI.poldegree(g, var)) + 1):
         c = PARI.polcoef(g, k, var)
         if c != 0:
-            coefficient = sympy.expand(pari_backend.from_pari(c))
+            # a coefficient in the other variables goes straight to
+            # SymPy: through from_pari it would become a RationalFunction
+            # first, 2-3x slower (benchmarks, 2026-12-11)
+            coefficient = sympy.expand(
+                _output.sympy_form(c)
+                if c.type() == "t_POL"
+                else pari_backend.from_pari(c)
+            )
             terms.append(sympy.Mul(coefficient, sympy.Symbol(str(var)) ** k))
     return sympy.Add(*terms)
 

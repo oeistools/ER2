@@ -35,6 +35,9 @@ What is stable already, and what is not:
 
 ### Changed
 
+- `collect` of a rational function by one variable is 2-3x faster again: the
+  coefficients in the other variables go straight to SymPy instead of through
+  a `RationalFunction` (a regression since 0.10.0's D34 step 4).
 - `hermite_form` of an ER2 `Matrix` over Z runs in FLINT when it is
   installed (×2–3), giving the same matrix as PARI's `mathnf`.
 

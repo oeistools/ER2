@@ -12,61 +12,66 @@
 <line x1="70" x2="740" y1="29.9" y2="29.9" stroke="#e5e5e5"/><text x="64" y="33.9" text-anchor="end">×50</text>
 <line x1="70" x2="740" y1="160.3" y2="160.3" stroke="black" stroke-dasharray="5 3"/><text x="740" y="156.3" text-anchor="end">as fast as the reference</text>
 <text x="70.0" y="276" text-anchor="middle" font-size="10">2026-11-25 b44083f</text>
-<text x="144.4" y="276" text-anchor="middle" font-size="10">2026-11-25 dff4757</text>
-<text x="218.9" y="276" text-anchor="middle" font-size="10">2026-11-26 4c333a4</text>
-<text x="293.3" y="276" text-anchor="middle" font-size="10">2026-11-26 a1fd279</text>
-<text x="367.8" y="276" text-anchor="middle" font-size="10">2026-11-26 c362f30</text>
-<text x="442.2" y="276" text-anchor="middle" font-size="10">2026-11-26 304cb29</text>
-<text x="516.7" y="276" text-anchor="middle" font-size="10">2026-11-26 e7c4ba9</text>
-<text x="591.1" y="276" text-anchor="middle" font-size="10">2026-11-28 699f0d3</text>
-<text x="665.6" y="276" text-anchor="middle" font-size="10">2026-11-30 3a0714b</text>
-<text x="740.0" y="276" text-anchor="middle" font-size="10">2026-12-11 7bf828c</text>
-<polyline points="70.0,30.6 144.4,32.2 218.9,27.7 293.3,58.5 367.8,53.7 442.2,72.0 516.7,73.3 591.1,71.6 665.6,65.7 740.0,86.7" fill="none" stroke="#1f77b4" stroke-width="2"/>
+<text x="137.0" y="276" text-anchor="middle" font-size="10">2026-11-25 dff4757</text>
+<text x="204.0" y="276" text-anchor="middle" font-size="10">2026-11-26 4c333a4</text>
+<text x="271.0" y="276" text-anchor="middle" font-size="10">2026-11-26 a1fd279</text>
+<text x="338.0" y="276" text-anchor="middle" font-size="10">2026-11-26 c362f30</text>
+<text x="405.0" y="276" text-anchor="middle" font-size="10">2026-11-26 304cb29</text>
+<text x="472.0" y="276" text-anchor="middle" font-size="10">2026-11-26 e7c4ba9</text>
+<text x="539.0" y="276" text-anchor="middle" font-size="10">2026-11-28 699f0d3</text>
+<text x="606.0" y="276" text-anchor="middle" font-size="10">2026-11-30 3a0714b</text>
+<text x="673.0" y="276" text-anchor="middle" font-size="10">2026-12-11 7bf828c</text>
+<text x="740.0" y="276" text-anchor="middle" font-size="10">2026-12-11 f12fb3b</text>
+<polyline points="70.0,30.6 137.0,32.2 204.0,27.7 271.0,58.5 338.0,53.7 405.0,72.0 472.0,73.3 539.0,71.6 606.0,65.7 673.0,86.7 740.0,87.2" fill="none" stroke="#1f77b4" stroke-width="2"/>
 <circle cx="70.0" cy="30.6" r="3" fill="#1f77b4"/>
-<circle cx="144.4" cy="32.2" r="3" fill="#1f77b4"/>
-<circle cx="218.9" cy="27.7" r="3" fill="#1f77b4"/>
-<circle cx="293.3" cy="58.5" r="3" fill="#1f77b4"/>
-<circle cx="367.8" cy="53.7" r="3" fill="#1f77b4"/>
-<circle cx="442.2" cy="72.0" r="3" fill="#1f77b4"/>
-<circle cx="516.7" cy="73.3" r="3" fill="#1f77b4"/>
-<circle cx="591.1" cy="71.6" r="3" fill="#1f77b4"/>
-<circle cx="665.6" cy="65.7" r="3" fill="#1f77b4"/>
-<circle cx="740.0" cy="86.7" r="3" fill="#1f77b4"/>
+<circle cx="137.0" cy="32.2" r="3" fill="#1f77b4"/>
+<circle cx="204.0" cy="27.7" r="3" fill="#1f77b4"/>
+<circle cx="271.0" cy="58.5" r="3" fill="#1f77b4"/>
+<circle cx="338.0" cy="53.7" r="3" fill="#1f77b4"/>
+<circle cx="405.0" cy="72.0" r="3" fill="#1f77b4"/>
+<circle cx="472.0" cy="73.3" r="3" fill="#1f77b4"/>
+<circle cx="539.0" cy="71.6" r="3" fill="#1f77b4"/>
+<circle cx="606.0" cy="65.7" r="3" fill="#1f77b4"/>
+<circle cx="673.0" cy="86.7" r="3" fill="#1f77b4"/>
+<circle cx="740.0" cy="87.2" r="3" fill="#1f77b4"/>
 <rect x="70" y="301" width="12" height="12" fill="#1f77b4"/><text x="88" y="311">factor mod 7, degree 12 · vs cypari2</text>
-<polyline points="70.0,193.2 144.4,196.4 218.9,201.3 293.3,222.5 367.8,218.5 442.2,237.3 516.7,232.9 591.1,235.6 665.6,229.0 740.0,240.2" fill="none" stroke="#d62728" stroke-width="2"/>
+<polyline points="70.0,193.2 137.0,196.4 204.0,201.3 271.0,222.5 338.0,218.5 405.0,237.3 472.0,232.9 539.0,235.6 606.0,229.0 673.0,240.2 740.0,240.5" fill="none" stroke="#d62728" stroke-width="2"/>
 <circle cx="70.0" cy="193.2" r="3" fill="#d62728"/>
-<circle cx="144.4" cy="196.4" r="3" fill="#d62728"/>
-<circle cx="218.9" cy="201.3" r="3" fill="#d62728"/>
-<circle cx="293.3" cy="222.5" r="3" fill="#d62728"/>
-<circle cx="367.8" cy="218.5" r="3" fill="#d62728"/>
-<circle cx="442.2" cy="237.3" r="3" fill="#d62728"/>
-<circle cx="516.7" cy="232.9" r="3" fill="#d62728"/>
-<circle cx="591.1" cy="235.6" r="3" fill="#d62728"/>
-<circle cx="665.6" cy="229.0" r="3" fill="#d62728"/>
-<circle cx="740.0" cy="240.2" r="3" fill="#d62728"/>
+<circle cx="137.0" cy="196.4" r="3" fill="#d62728"/>
+<circle cx="204.0" cy="201.3" r="3" fill="#d62728"/>
+<circle cx="271.0" cy="222.5" r="3" fill="#d62728"/>
+<circle cx="338.0" cy="218.5" r="3" fill="#d62728"/>
+<circle cx="405.0" cy="237.3" r="3" fill="#d62728"/>
+<circle cx="472.0" cy="232.9" r="3" fill="#d62728"/>
+<circle cx="539.0" cy="235.6" r="3" fill="#d62728"/>
+<circle cx="606.0" cy="229.0" r="3" fill="#d62728"/>
+<circle cx="673.0" cy="240.2" r="3" fill="#d62728"/>
+<circle cx="740.0" cy="240.5" r="3" fill="#d62728"/>
 <rect x="70" y="319" width="12" height="12" fill="#d62728"/><text x="88" y="329">factor mod 7, degree 12 · vs SymPy</text>
-<polyline points="70.0,107.0 144.4,105.4 218.9,104.0 293.3,120.3 367.8,128.8 442.2,135.4 516.7,134.1 591.1,130.7 665.6,130.7 740.0,135.2" fill="none" stroke="#2ca02c" stroke-width="2"/>
+<polyline points="70.0,107.0 137.0,105.4 204.0,104.0 271.0,120.3 338.0,128.8 405.0,135.4 472.0,134.1 539.0,130.7 606.0,130.7 673.0,135.2 740.0,135.9" fill="none" stroke="#2ca02c" stroke-width="2"/>
 <circle cx="70.0" cy="107.0" r="3" fill="#2ca02c"/>
-<circle cx="144.4" cy="105.4" r="3" fill="#2ca02c"/>
-<circle cx="218.9" cy="104.0" r="3" fill="#2ca02c"/>
-<circle cx="293.3" cy="120.3" r="3" fill="#2ca02c"/>
-<circle cx="367.8" cy="128.8" r="3" fill="#2ca02c"/>
-<circle cx="442.2" cy="135.4" r="3" fill="#2ca02c"/>
-<circle cx="516.7" cy="134.1" r="3" fill="#2ca02c"/>
-<circle cx="591.1" cy="130.7" r="3" fill="#2ca02c"/>
-<circle cx="665.6" cy="130.7" r="3" fill="#2ca02c"/>
-<circle cx="740.0" cy="135.2" r="3" fill="#2ca02c"/>
+<circle cx="137.0" cy="105.4" r="3" fill="#2ca02c"/>
+<circle cx="204.0" cy="104.0" r="3" fill="#2ca02c"/>
+<circle cx="271.0" cy="120.3" r="3" fill="#2ca02c"/>
+<circle cx="338.0" cy="128.8" r="3" fill="#2ca02c"/>
+<circle cx="405.0" cy="135.4" r="3" fill="#2ca02c"/>
+<circle cx="472.0" cy="134.1" r="3" fill="#2ca02c"/>
+<circle cx="539.0" cy="130.7" r="3" fill="#2ca02c"/>
+<circle cx="606.0" cy="130.7" r="3" fill="#2ca02c"/>
+<circle cx="673.0" cy="135.2" r="3" fill="#2ca02c"/>
+<circle cx="740.0" cy="135.9" r="3" fill="#2ca02c"/>
 <rect x="70" y="337" width="12" height="12" fill="#2ca02c"/><text x="88" y="347">factor mod 7, degree 48 · vs cypari2</text>
-<polyline points="70.0,221.3 144.4,223.2 218.9,217.5 293.3,236.2 367.8,244.7 442.2,252.3 516.7,249.7 591.1,246.9 665.6,245.8 740.0,234.0" fill="none" stroke="#9467bd" stroke-width="2"/>
+<polyline points="70.0,221.3 137.0,223.2 204.0,217.5 271.0,236.2 338.0,244.7 405.0,252.3 472.0,249.7 539.0,246.9 606.0,245.8 673.0,234.0 740.0,232.9" fill="none" stroke="#9467bd" stroke-width="2"/>
 <circle cx="70.0" cy="221.3" r="3" fill="#9467bd"/>
-<circle cx="144.4" cy="223.2" r="3" fill="#9467bd"/>
-<circle cx="218.9" cy="217.5" r="3" fill="#9467bd"/>
-<circle cx="293.3" cy="236.2" r="3" fill="#9467bd"/>
-<circle cx="367.8" cy="244.7" r="3" fill="#9467bd"/>
-<circle cx="442.2" cy="252.3" r="3" fill="#9467bd"/>
-<circle cx="516.7" cy="249.7" r="3" fill="#9467bd"/>
-<circle cx="591.1" cy="246.9" r="3" fill="#9467bd"/>
-<circle cx="665.6" cy="245.8" r="3" fill="#9467bd"/>
-<circle cx="740.0" cy="234.0" r="3" fill="#9467bd"/>
+<circle cx="137.0" cy="223.2" r="3" fill="#9467bd"/>
+<circle cx="204.0" cy="217.5" r="3" fill="#9467bd"/>
+<circle cx="271.0" cy="236.2" r="3" fill="#9467bd"/>
+<circle cx="338.0" cy="244.7" r="3" fill="#9467bd"/>
+<circle cx="405.0" cy="252.3" r="3" fill="#9467bd"/>
+<circle cx="472.0" cy="249.7" r="3" fill="#9467bd"/>
+<circle cx="539.0" cy="246.9" r="3" fill="#9467bd"/>
+<circle cx="606.0" cy="245.8" r="3" fill="#9467bd"/>
+<circle cx="673.0" cy="234.0" r="3" fill="#9467bd"/>
+<circle cx="740.0" cy="232.9" r="3" fill="#9467bd"/>
 <rect x="70" y="355" width="12" height="12" fill="#9467bd"/><text x="88" y="365">factor mod 7, degree 48 · vs SymPy</text>
 </svg>

@@ -17,21 +17,24 @@
 <line x1="70" x2="740" y1="25.4" y2="25.4" stroke="#e5e5e5"/><text x="64" y="29.4" text-anchor="end">×1</text>
 <line x1="70" x2="740" y1="25.4" y2="25.4" stroke="black" stroke-dasharray="5 3"/><text x="740" y="21.4" text-anchor="end">as fast as the reference</text>
 <text x="70.0" y="276" text-anchor="middle" font-size="10">2026-11-25 b44083f</text>
-<text x="144.4" y="276" text-anchor="middle" font-size="10">2026-11-25 dff4757</text>
-<text x="218.9" y="276" text-anchor="middle" font-size="10">2026-11-26 4c333a4</text>
-<text x="293.3" y="276" text-anchor="middle" font-size="10">2026-11-26 a1fd279</text>
-<text x="367.8" y="276" text-anchor="middle" font-size="10">2026-11-26 c362f30</text>
-<text x="442.2" y="276" text-anchor="middle" font-size="10">2026-11-26 304cb29</text>
-<text x="516.7" y="276" text-anchor="middle" font-size="10">2026-11-26 e7c4ba9</text>
-<text x="591.1" y="276" text-anchor="middle" font-size="10">2026-11-28 699f0d3</text>
-<text x="665.6" y="276" text-anchor="middle" font-size="10">2026-11-30 3a0714b</text>
-<text x="740.0" y="276" text-anchor="middle" font-size="10">2026-12-11 7bf828c</text>
-<polyline points="665.6,198.8 740.0,194.5" fill="none" stroke="#1f77b4" stroke-width="2"/>
-<circle cx="665.6" cy="198.8" r="3" fill="#1f77b4"/>
-<circle cx="740.0" cy="194.5" r="3" fill="#1f77b4"/>
+<text x="137.0" y="276" text-anchor="middle" font-size="10">2026-11-25 dff4757</text>
+<text x="204.0" y="276" text-anchor="middle" font-size="10">2026-11-26 4c333a4</text>
+<text x="271.0" y="276" text-anchor="middle" font-size="10">2026-11-26 a1fd279</text>
+<text x="338.0" y="276" text-anchor="middle" font-size="10">2026-11-26 c362f30</text>
+<text x="405.0" y="276" text-anchor="middle" font-size="10">2026-11-26 304cb29</text>
+<text x="472.0" y="276" text-anchor="middle" font-size="10">2026-11-26 e7c4ba9</text>
+<text x="539.0" y="276" text-anchor="middle" font-size="10">2026-11-28 699f0d3</text>
+<text x="606.0" y="276" text-anchor="middle" font-size="10">2026-11-30 3a0714b</text>
+<text x="673.0" y="276" text-anchor="middle" font-size="10">2026-12-11 7bf828c</text>
+<text x="740.0" y="276" text-anchor="middle" font-size="10">2026-12-11 f12fb3b</text>
+<polyline points="606.0,198.8 673.0,194.5 740.0,196.3" fill="none" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="606.0" cy="198.8" r="3" fill="#1f77b4"/>
+<circle cx="673.0" cy="194.5" r="3" fill="#1f77b4"/>
+<circle cx="740.0" cy="196.3" r="3" fill="#1f77b4"/>
 <rect x="70" y="301" width="12" height="12" fill="#1f77b4"/><text x="88" y="311">torsion points of y^2 = x^3 + a x + b over Q · vs SymPy `torsion_points`</text>
-<polyline points="665.6,254.6 740.0,253.4" fill="none" stroke="#d62728" stroke-width="2"/>
-<circle cx="665.6" cy="254.6" r="3" fill="#d62728"/>
-<circle cx="740.0" cy="253.4" r="3" fill="#d62728"/>
+<polyline points="606.0,254.6 673.0,253.4 740.0,247.4" fill="none" stroke="#d62728" stroke-width="2"/>
+<circle cx="606.0" cy="254.6" r="3" fill="#d62728"/>
+<circle cx="673.0" cy="253.4" r="3" fill="#d62728"/>
+<circle cx="740.0" cy="247.4" r="3" fill="#d62728"/>
 <rect x="70" y="319" width="12" height="12" fill="#d62728"/><text x="88" y="329">number of points over F_1009 · vs SymPy `order` (enumeration)</text>
 </svg>

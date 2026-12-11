@@ -107,6 +107,8 @@ def test_linear_algebra_routes_match_pari(seed):
             m[0, j] = 2 * m[rows - 1, j]
     assert F["kernel"](m) == _echelon_basis(pari_backend.kernel(m))
     assert F["smith_form"](m) == pari_backend.smith_form(m)
+    assert F["hermite_form"](m) == pari_backend.hermite_form(m)
+    assert F["hermite_form"](0 * m) == pari_backend.hermite_form(0 * m)
     q = m / rng.randint(1, 4) + Matrix(rows, cols, lambda i, j: Rational(1, 3))
     assert F["kernel"](q) == _echelon_basis(pari_backend.kernel(q))
     n = rng.randint(1, 7)

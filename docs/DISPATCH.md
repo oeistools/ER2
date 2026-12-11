@@ -12,7 +12,7 @@ shows it, and `er2 --check-backends` runs the others too and reports
 any disagreement. `pari.<name>` is PARI's function of that name,
 called through the PARI table (`er2/data/pari_functions.csv`).
 
-71 operations; 28 have more than one implementation.
+71 operations; 29 have more than one implementation.
 
 ## The table
 
@@ -62,7 +62,8 @@ called through the PARI table (`er2/data/pari_functions.csv`).
 |  | `anything`: Accept any arguments | SymPy | `er2.backends.sympy_backend.generating_function` |
 | `groebner` | `anything`: Accept any arguments | SymPy | `er2.backends.sympy_backend.groebner` |
 | `hadamard_product` | `truncated_series`: Whether every argument is a univariate series around 0 | PARI | `er2.backends.pari_backend._series.hadamard_product` |
-| `hermite_form` | `integer_matrix`: Whether the first argument is a matrix over Z | PARI | `er2.backends.pari_backend._matrices.hermite_form` |
+| `hermite_form` | `flint_smith`: Whether ``args[0]`` is a non-empty ER2 ``Matrix`` over Z, with FLINT | FLINT | `er2.backends.flint_backend.hermite_form` |
+|  | `integer_matrix`: Whether the first argument is a matrix over Z | PARI | `er2.backends.pari_backend._matrices.hermite_form` |
 | `integrate` | `anything`: Accept any arguments | SymPy | `sympy.integrals.integrals.integrate` |
 | `interpolate` | `anything`: Accept any arguments | SymPy | `sympy.polys.polyfuncs.interpolate` |
 | `inverse` | `square_rational_matrix`: Whether the first argument is a square matrix over Q | PARI | `er2.backends.pari_backend._matrices.inverse` |

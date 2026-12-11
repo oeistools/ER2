@@ -33,6 +33,11 @@ What is stable already, and what is not:
   returning `True` or `False` like `isprime`. Irregular primes are OEIS
   A000928.
 
+### Changed
+
+- `hermite_form` of an ER2 `Matrix` over Z runs in FLINT when it is
+  installed (×2–3), giving the same matrix as PARI's `mathnf`.
+
 ### Removed
 
 - `pari.bitset`, `pari.bitclear` and `pari.bitflip` (D44): in GP they change

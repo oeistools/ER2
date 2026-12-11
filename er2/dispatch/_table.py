@@ -224,7 +224,11 @@ TABLE: dict[str, list[tuple[Callable[..., object], object]]] = {
     "series_laplace": [
         (truncated_series, pari_backend.series_laplace),
     ],
-    "hermite_form": [(integer_matrix, pari_backend.hermite_form)],
+    # FLINT for ER2 matrices over Z (×2–3, the same matrix as PARI's)
+    "hermite_form": [
+        (flint_smith, _flint("hermite_form")),
+        (integer_matrix, pari_backend.hermite_form),
+    ],
     "smith_form": [
         (flint_smith, _flint("smith_form")),
         (integer_matrix, pari_backend.smith_form),

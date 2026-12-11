@@ -322,6 +322,44 @@ def smith_form(matrix: Any) -> Any:
     return _er2_matrix(matrix.rows, matrix.cols, form.entries())
 
 
+def hermite_form(matrix: Any) -> Any:
+    """Return the Hermite normal form of an ER2 ``Matrix`` over Z (×2–3).
+
+    The same matrix as PARI's ``mathnf``, whose form is by columns:
+    upper triangular, its columns a basis of the lattice of the columns.
+    FLINT's ``hnf`` works by rows, so it runs on the transpose of the
+    matrix with its rows in reverse order; the nonzero rows of its
+    result, transposed and turned half a turn, are PARI's columns
+    (checked against ``mathnf`` in tests/dispatch/test_flint.py).  The
+    zero matrix, whose form has no columns, keeps PARI's answer.
+    """
+    import flint
+
+    from er2.runtime import matrix as er2_matrix
+
+    rows, cols, flat = matrix._r, matrix._c, matrix._flat
+    # the rows in reverse order, then FLINT's transpose (in C)
+    reverse = [
+        v
+        for i in range(rows - 1, -1, -1)
+        for v in flat[i * cols : (i + 1) * cols]
+    ]
+    form = flint.fmpz_mat(rows, cols, reverse).transpose().hnf()
+    kept = [r for r in form.tolist() if any(r)]
+    if not kept:
+        from er2.backends import pari_backend
+
+        return pari_backend.hermite_form(matrix)
+    # entry (i, j) of the result, from the kept rows turned half a turn
+    m = len(kept)
+    entries = [
+        int(kept[m - 1 - j][rows - 1 - i])
+        for i in range(rows)
+        for j in range(m)
+    ]
+    return er2_matrix.make(rows, m, entries)
+
+
 def _same_variable(polynomials, x):
     """Return the integer coefficients of each polynomial in ``x``, or None."""
     found = [_integer_polynomial(p) for p in polynomials]

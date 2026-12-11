@@ -279,7 +279,7 @@ Return the reduced row echelon form of a matrix.
 
 ### `hermite_form(matrix)`
 
-Engines: PARI.
+Engines: PARI, FLINT.
 
 Return the Hermite normal form of an integer matrix (PARI `mathnf`).
 

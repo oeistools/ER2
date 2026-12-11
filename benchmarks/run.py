@@ -228,6 +228,9 @@ def linear_algebra_rows(quick):
     The cypari2 reference is handed a PARI matrix, so it measures the
     backend alone; ER2's time includes converting a SymPy ``Matrix``
     both ways, which is the price of one language for both engines.
+    The rows marked «ER2 Matrix» take ER2's own ``Matrix``, what an ER2
+    program builds with ``Matrix(...)``: dispatch may send it to FLINT,
+    which reads it without the PARI conversion.
     """
     from sympy.matrices.normalforms import (
         hermite_normal_form,
@@ -295,12 +298,18 @@ def linear_algebra_rows(quick):
         for name, er2_call, pari_call, sympy_call, mine, theirs in cases:
             label = f"{name}, {n}x{n} over Z"
             er2_time = measure(_cycling(er2_call, mine), quick)
+            pari_time = measure(_cycling(pari_call, theirs), quick)
+            rows.append((label, er2_time, "cypari2", pari_time))
+            native = [
+                ns["Matrix"]([[int(v) for v in row] for row in m.tolist()])
+                for m in mine
+            ]
             rows.append(
                 (
-                    label,
-                    er2_time,
+                    f"{label}, ER2 Matrix",
+                    measure(_cycling(er2_call, native), quick),
                     "cypari2",
-                    measure(_cycling(pari_call, theirs), quick),
+                    pari_time,
                 )
             )
             rows.append(

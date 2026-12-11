@@ -127,6 +127,14 @@ figures are ratios of runs made side by side, not `benchmarks/run.py` rows).
 
 ## Measured and left as they are
 
+- **`resultant` of multivariate polynomials, PARI 2.19** (2026-12-11, the user). The benchmark
+  "resultant in x" went from 0.036 to 0.325 ms between `3a0714b` and `7bf828c`; `git bisect`
+  points at `3a1df42`, the move to PARI 2.19 (D42). It is PARI's own `polresultant`: on the
+  same bivariate inputs PARI 2.17.2 takes 0.015 ms and PARI 2.19.1 0.25 ms, with equal results.
+  Ducos' subresultants (`flag=2`) bring 2.19 back to 0.018 ms, but they are 12-41 times slower
+  on univariate polynomials with large coefficients (degree 120, 64-bit coefficients: 157 ms
+  against 13) and 25 % slower on bivariate ones of higher degree, so the default stays. ER2 is
+  still 62 times faster than SymPy here (20 ms).
 - **Matrix conversion, SymPy to PARI** (2026-11-26). A 10x10 integer matrix takes 61 us: 17 us
   reading SymPy's entries, 15 us writing the GP text, 29 us for GP to read it. The fastest route
   cypari2 offers from Python (each entry converted with `integer_to_gen`, then `PARI.matrix`)

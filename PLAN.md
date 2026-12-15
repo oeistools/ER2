@@ -106,7 +106,7 @@ been installed by anyone would be a guess.
    the workflow already declares is what allows it. The repository is public, so Pages is free;
    the earlier note here about needing a paid plan applied only to private repositories and was
    misleading. **Verified live on 2026-09-22**: the `update pages` run succeeded, the repository
-   reports `build_type: workflow`, and all six pages of <https://oeistools.github.io/ER2/> return
+   reports `build_type: workflow`, and all six pages of <https://mathopentools.github.io/ER2/> return
    200, with the index's executed cells labelled `er2` and free of tracebacks. The
    `Documentation` URL in `pyproject.toml` and the site link in `README.md` now resolve.
 3. **Freeze**, and say so in `docs/STABILITY.md` (it is written as in force at 1.0) and in the
@@ -348,7 +348,7 @@ and the README has a platform table (CHANGELOG, Unreleased).
     `ci.yml` runs `--quick` and writes the report to the job summary; it never fails a build.
 15. ✅ **Editor support**: a TextMate grammar for `.er2` (VS Code), from the same rules as
     `examples/er2.xml`. Probably a sibling repository, as ER2-ENGINE is for Quarto.
-    **Done 2026-11-27 (the user's choice):** [ER2-VSCODE](https://github.com/oeistools/ER2-VSCODE),
+    **Done 2026-11-27 (the user's choice):** [ER2-VSCODE](https://github.com/MathOpenTools/ER2-VSCODE),
     a sibling repository. Python's grammar plus the ER2 rules (`sym`, `^` as power, `^^`, `5r`),
     injected so they apply inside brackets too and never in strings or comments; grammar tests
     with vscode-tmgrammar-test; CI builds the `.vsix`. Not on the Marketplace yet.

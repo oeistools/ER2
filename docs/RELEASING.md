@@ -29,13 +29,13 @@ Nothing here can be done from the repository. It needs your accounts:
    release the project does not exist yet, so add it as a *pending* publisher, which also
    reserves the name for this repository:
 
-   | Field             | Value         |
-   |-------------------|---------------|
-   | PyPI project name | `er2`         |
-   | Owner             | `oeistools`   |
-   | Repository name   | `ER2`         |
-   | Workflow name     | `release.yml` |
-   | Environment name  | `pypi`        |
+| Field             | Value           |
+   |-------------------|-----------------|
+   | PyPI project name | `er2`           |
+   | Owner             | `MathOpenTools` |
+   | Repository name   | `ER2`           |
+   | Workflow name     | `release.yml`   |
+   | Environment name  | `pypi`          |
 
 2. **On GitHub**, create the environment under **Settings → Environments → New environment**,
    named `pypi`. Give it yourself as a **required reviewer**, and restrict its deployment

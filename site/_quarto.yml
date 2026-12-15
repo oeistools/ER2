@@ -16,8 +16,8 @@ project:
 website:
   title: "ER2"
   description: "Mathematical Python: symbolic syntax, exact arithmetic and PARI/GP."
-  site-url: "https://oeistools.github.io/ER2/"
-  repo-url: "https://github.com/oeistools/ER2"
+  site-url: "https://mathopentools.github.io/ER2/"
+  repo-url: "https://github.com/MathOpenTools/ER2"
   repo-actions: [issue]
   navbar:
     left:
@@ -47,7 +47,7 @@ website:
         text: Performance
     right:
       - icon: github
-        href: "https://github.com/oeistools/ER2"
+        href: "https://github.com/MathOpenTools/ER2"
         aria-label: ER2 on GitHub
   page-footer:
     left: "ER2 — MIT licensed."

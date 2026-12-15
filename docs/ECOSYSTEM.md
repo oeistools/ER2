@@ -2,17 +2,17 @@
 
 The projects around ER2, what each one needs from the others, and which
 versions go together. All of them are on GitHub under
-[oeistools](https://github.com/oeistools), MIT-licensed.
+[MathOpenTools](https://github.com/MathOpenTools), MIT-licensed.
 
 ## The projects
 
 | Project | What it is | Installed with |
 | --- | --- | --- |
-| [ER2](https://github.com/oeistools/ER2) | The language and its runtime: the preparser, the prelude, dispatch, the engines | `pip install er2` |
-| [ER2-ENGINE](https://github.com/oeistools/ER2-ENGINE) | Quarto engine: `` ```{er2} `` cells run by ER2 (D31) | `quarto add oeistools/ER2-ENGINE` |
-| [ER2-VSCODE](https://github.com/oeistools/ER2-VSCODE) | VS Code and Positron extension: highlighting of `.er2` files | the editor's extensions view once published; until then the `.vsix` that `make build` writes |
-| [oeis-tools](https://github.com/oeistools/oeis-tools) | The OEIS client behind `er2.oeis` | `pip install "er2[oeis]"` |
-| [PARI-GP-ENGINE](https://github.com/oeistools/PARI-GP-ENGINE) | Quarto engine for PARI/GP code itself, without ER2 | `quarto add oeistools/PARI-GP-ENGINE` |
+| [ER2](https://github.com/MathOpenTools/ER2) | The language and its runtime: the preparser, the prelude, dispatch, the engines | `pip install er2` |
+| [ER2-ENGINE](https://github.com/MathOpenTools/ER2-ENGINE) | Quarto engine: `` ```{er2} `` cells run by ER2 (D31) | `quarto add MathOpenTools/ER2-ENGINE` |
+| [ER2-VSCODE](https://github.com/MathOpenTools/ER2-VSCODE) | VS Code and Positron extension: highlighting of `.er2` files | the editor's extensions view once published; until then the `.vsix` that `make build` writes |
+| [oeis-tools](https://github.com/MathOpenTools/oeis-tools) | The OEIS client behind `er2.oeis` | `pip install "er2[oeis]"` |
+| [PARI-GP-ENGINE](https://github.com/MathOpenTools/PARI-GP-ENGINE) | Quarto engine for PARI/GP code itself, without ER2 | `quarto add MathOpenTools/PARI-GP-ENGINE` |
 
 ## What depends on what
 

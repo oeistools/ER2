@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please do not open a public issue. Report it privately on GitHub:
-[Security → Report a vulnerability](https://github.com/oeistools/ER2/security/advisories/new).
+[Security → Report a vulnerability](https://github.com/MathOpenTools/ER2/security/advisories/new).
 Only the maintainers see the report. Say what an attacker can do, and
 give the smallest program or input that shows it, with the ER2, Python
 and cypari2 versions (`er2 --version`).

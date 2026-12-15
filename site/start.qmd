@@ -58,7 +58,7 @@ flowchart LR
 ER2 computes with PARI, and with FLINT and SymPy when they are installed. A program never says
 which: for each call ER2 takes the faster engine that can answer, and they all give the same
 answer. So the same program prints the same with `pip install er2` alone or with any extra, and
-there is nothing to configure. The [basic examples](https://github.com/oeistools/ER2/tree/main/examples/basics)
+there is nothing to configure. The [basic examples](https://github.com/MathOpenTools/ER2/tree/main/examples/basics)
 are checked that way, in four installations.
 
 To see the choice, run a program with `er2 --trace-backend`; to have the other engines check
@@ -132,9 +132,9 @@ declaring anything. Values built from symbols are kept in canonical form: `(x + 
 `factor` gives the factored form. ER2 0.9 adds elliptic curves (`EllipticCurve`), `interpolate`,
 `summation`, `nroots`, arithmetic functions PARI lacks (`piltz_tau`, `carmichael`, …,
 `@multiplicative` for your own) and your own GP files (`~/.config/er2/gp/`); the
-[README](https://github.com/oeistools/ER2#symbolic-core-and-more-09) shows them. ER2 0.10 runs
+[README](https://github.com/MathOpenTools/ER2#symbolic-core-and-more-09) shows them. ER2 0.10 runs
 all of that on PARI alone, `integrate` with `log` and `atan`, `solve` of linear systems and
-`limit` at `oo` included ([README](https://github.com/oeistools/ER2#without-sympy-and-faster-010)).
+`limit` at `oo` included ([README](https://github.com/MathOpenTools/ER2#without-sympy-and-faster-010)).
 
 Those, plus `5r` (deprecated: it changes nothing since integers are `int`) and the way `f"{a^2=}"` echoes ER2 rather than the generated Python, are the
 **whole** of the difference from Python. The [specification](language.qmd) says so normatively and
@@ -150,7 +150,7 @@ Two routes, both supported:
 
 Quarto cells stay `` ```{python} ``, because that is what Quarto executes and what editor tooling
 understands. This very site is built that way: its [home page](index.qmd) runs ER2 as it renders. To write `` ```{er2} `` cells instead, use the
-[ER2-ENGINE](https://github.com/oeistools/ER2-ENGINE) Quarto extension (`engine: er2`).
+[ER2-ENGINE](https://github.com/MathOpenTools/ER2-ENGINE) Quarto extension (`engine: er2`).
 
 ## Using the Python ecosystem
 

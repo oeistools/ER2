@@ -979,7 +979,7 @@ oeis.write_bfile(phi, "A000010", 10000)   # b000010.txt in OEIS format
 ```
 
 - **Reuse (user decision).** It builds on the author's
-  [oeis-tools](https://github.com/oeistools/oeis-tools) through the optional extra `er2[oeis]`.
+  [oeis-tools](https://github.com/MathOpenTools/oeis-tools) through the optional extra `er2[oeis]`.
   `oeis-tools` fetches a sequence (`OEISSequence.details`, `bibtex()`), downloads and parses
   b-files, and writes b-files. ER2 adds:
   - search, which oeis-tools does not have: OEIS JSON search, 10 records per page;

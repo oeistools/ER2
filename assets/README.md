@@ -85,17 +85,17 @@ glyphs to outlines for a mark like this; no font file is redistributed here.
 A project that uses or extends ER2 can show this badge in its README,
 linked to ER2's documentation:
 
-[![ER2 — mathematical Python](https://raw.githubusercontent.com/oeistools/ER2/main/assets/er2-badge.svg)](https://oeistools.github.io/ER2/)
+[![ER2 — mathematical Python](https://raw.githubusercontent.com/MathOpenTools/ER2/main/assets/er2-badge.svg)](https://mathopentools.github.io/ER2/)
 
 ```markdown
-[![ER2 — mathematical Python](https://raw.githubusercontent.com/oeistools/ER2/main/assets/er2-badge.svg)](https://oeistools.github.io/ER2/)
+[![ER2 — mathematical Python](https://raw.githubusercontent.com/MathOpenTools/ER2/main/assets/er2-badge.svg)](https://mathopentools.github.io/ER2/)
 ```
 
 A VS Code extension cannot use it: `vsce` refuses SVG images in its
 README. It takes the PNG, drawn at twice the size and shown 20 px high:
 
 ```html
-<a href="https://oeistools.github.io/ER2/"><img src="https://raw.githubusercontent.com/oeistools/ER2/main/assets/er2-badge.png" alt="ER2 — mathematical Python" height="20"></a>
+<a href="https://mathopentools.github.io/ER2/"><img src="https://raw.githubusercontent.com/MathOpenTools/ER2/main/assets/er2-badge.png" alt="ER2 — mathematical Python" height="20"></a>
 ```
 
 It identifies the project; it is not a status badge. A static, flat SVG

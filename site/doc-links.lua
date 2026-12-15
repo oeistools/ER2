@@ -13,7 +13,7 @@
 --- Quarto as an unresolved link, so a new document cannot slip in
 --- silently.
 
-local BLOB = "https://github.com/oeistools/ER2/blob/main/"
+local BLOB = "https://github.com/MathOpenTools/ER2/blob/main/"
 
 -- Documents that have a page of their own on the site.
 local pages = {

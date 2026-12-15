@@ -8,9 +8,9 @@ supported, and a document picks one in its front matter.
 | Front matter | `jupyter: er2` | `engine: er2` |
 | Cells | ` ```{python} ` (D9) | ` ```{er2} ` (D31) |
 | Runs through | Jupyter, with ER2's kernel | the `er2` command, no Jupyter |
-| Install | `er2 kernel install` | `quarto add oeistools/ER2-ENGINE` |
+| Install | `er2 kernel install` | `quarto add MathOpenTools/ER2-ENGINE` |
 | Mix with other languages | yes | one engine per document |
-| Lives in | this repository | [ER2-ENGINE](https://github.com/oeistools/ER2-ENGINE) |
+| Lives in | this repository | [ER2-ENGINE](https://github.com/MathOpenTools/ER2-ENGINE) |
 
 Both show cells as ER2 and highlight them with ER2's syntax definition.
 
@@ -31,12 +31,12 @@ show the cells as ER2 anyway: see `examples/_quarto.yml`.
 
 ## ER2-ENGINE
 
-[ER2-ENGINE](https://github.com/oeistools/ER2-ENGINE) is a Quarto engine
+[ER2-ENGINE](https://github.com/MathOpenTools/ER2-ENGINE) is a Quarto engine
 extension that runs ` ```{er2} ` cells with the `er2` command, one session
 per document, and needs Quarto 1.9 or newer:
 
 ```bash
-quarto add oeistools/ER2-ENGINE
+quarto add MathOpenTools/ER2-ENGINE
 ```
 
 ```` markdown
@@ -52,7 +52,7 @@ factor(x^2 - 1), phi(2^61 - 1), 1/3
 
 It uses the Python behind the `er2` command on `PATH`, so documents run
 in whatever environment ER2 is installed in. Its own documentation, at
-<https://oeistools.github.io/ER2-ENGINE/>, covers the cell options,
+<https://mathopentools.github.io/ER2-ENGINE/>, covers the cell options,
 figures and inline code.
 
 ## Compatibility

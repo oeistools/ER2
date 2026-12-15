@@ -17,7 +17,7 @@ You need Python ≥ 3.13 and [uv](https://docs.astral.sh/uv/). PARI comes inside
 so there is nothing else to install.
 
 ```bash
-git clone https://github.com/oeistools/ER2.git && cd ER2
+git clone https://github.com/MathOpenTools/ER2.git && cd ER2
 make install          # uv sync + the ER2 Jupyter kernel inside .venv
 make test-fast        # the tests without Jupyter and Quarto (~15 s)
 ```

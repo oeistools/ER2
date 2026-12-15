@@ -645,7 +645,7 @@ in a Quarto inline expression, and is otherwise an ordinary string.
 
 **R2.** The kernel's declared language MUST be `python`, and cells MUST be written
 `` ```{python} `` (D9) — except in a document that uses the
-[ER2-ENGINE](https://github.com/oeistools/ER2-ENGINE) Quarto extension (`engine: er2` in its front
+[ER2-ENGINE](https://github.com/MathOpenTools/ER2-ENGINE) Quarto extension (`engine: er2` in its front
 matter), which executes `` ```{er2} `` cells itself (D31).
 
 R2 is not a preference. Quarto decides whether a block is executable from its language *before

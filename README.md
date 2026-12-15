@@ -1,15 +1,15 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/oeistools/ER2/main/assets/er2-logo-dark.svg">
-    <img alt="ER2 — Mathematical Python" src="https://raw.githubusercontent.com/oeistools/ER2/main/assets/er2-logo.svg" width="400">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MathOpenTools/ER2/main/assets/er2-logo-dark.svg">
+    <img alt="ER2 — Mathematical Python" src="https://raw.githubusercontent.com/MathOpenTools/ER2/main/assets/er2-logo.svg" width="400">
   </picture>
 </h1>
 
 [![PyPI](https://img.shields.io/pypi/v/er2?label=PyPI)](https://pypi.org/project/er2/)
-[![CI](https://github.com/oeistools/ER2/actions/workflows/ci.yml/badge.svg)](https://github.com/oeistools/ER2/actions/workflows/ci.yml)
+[![CI](https://github.com/MathOpenTools/ER2/actions/workflows/ci.yml/badge.svg)](https://github.com/MathOpenTools/ER2/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/pypi/pyversions/er2)](https://pypi.org/project/er2/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/oeistools/ER2/blob/main/LICENSE)
-[![ER2 — mathematical Python](https://raw.githubusercontent.com/oeistools/ER2/main/assets/er2-badge.svg)](https://oeistools.github.io/ER2/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/MathOpenTools/ER2/blob/main/LICENSE)
+[![ER2 — mathematical Python](https://raw.githubusercontent.com/MathOpenTools/ER2/main/assets/er2-badge.svg)](https://mathopentools.github.io/ER2/)
 
 **ER2** is Python with mathematics built in: symbolic syntax, exact arithmetic by default, and
 computational number theory powered by [PARI/GP](https://pari.math.u-bordeaux.fr/).
@@ -57,7 +57,7 @@ of linear arguments all work without SymPy, and so do `solve`, `integrate`, `lim
 bases, `pi`, `log`, general integrals and limits…) needs
 the `er2[sympy]` extra, and says so if it is missing. A program never chooses an engine: ER2
 takes the faster one that can answer each call, and they all give the same answer, so the
-[basic examples](https://github.com/oeistools/ER2/tree/main/examples/basics) print the same
+[basic examples](https://github.com/MathOpenTools/ER2/tree/main/examples/basics) print the same
 whatever is installed.
 
 Save this as `hello.er2` and run `er2 hello.er2`:
@@ -116,27 +116,27 @@ test suite.
 
 | Example | What it shows |
 |---------|---------------|
-| [hello.er2](https://github.com/oeistools/ER2/blob/main/examples/hello.er2) | The smallest tour: power, exact division, algebra, a primality test |
-| [syntax.er2](https://github.com/oeistools/ER2/blob/main/examples/syntax.er2) | Every ER2 syntax difference from Python: `^`, `^^`, exact literals, `sym`, `5r` |
-| [factorization.er2](https://github.com/oeistools/ER2/blob/main/examples/factorization.er2) | One `factor` for integers, rationals and polynomials; partial factorizations |
-| [mvp.er2](https://github.com/oeistools/ER2/blob/main/examples/mvp.er2) | The MVP program: CAS and number theory together |
-| [demo.qmd](https://github.com/oeistools/ER2/blob/main/examples/demo.qmd) | A Quarto tour with rendered math, including the OEIS (`make render`) |
-| [mvp.ipynb](https://github.com/oeistools/ER2/blob/main/examples/mvp.ipynb) | The MVP as a Jupyter notebook |
+| [hello.er2](https://github.com/MathOpenTools/ER2/blob/main/examples/hello.er2) | The smallest tour: power, exact division, algebra, a primality test |
+| [syntax.er2](https://github.com/MathOpenTools/ER2/blob/main/examples/syntax.er2) | Every ER2 syntax difference from Python: `^`, `^^`, exact literals, `sym`, `5r` |
+| [factorization.er2](https://github.com/MathOpenTools/ER2/blob/main/examples/factorization.er2) | One `factor` for integers, rationals and polynomials; partial factorizations |
+| [mvp.er2](https://github.com/MathOpenTools/ER2/blob/main/examples/mvp.er2) | The MVP program: CAS and number theory together |
+| [demo.qmd](https://github.com/MathOpenTools/ER2/blob/main/examples/demo.qmd) | A Quarto tour with rendered math, including the OEIS (`make render`) |
+| [mvp.ipynb](https://github.com/MathOpenTools/ER2/blob/main/examples/mvp.ipynb) | The MVP as a Jupyter notebook |
 
 ## Documentation
 
-The documentation site is at **<https://oeistools.github.io/ER2/>**, built by Quarto and executed by ER2 itself.
+The documentation site is at **<https://mathopentools.github.io/ER2/>**, built by Quarto and executed by ER2 itself.
 
 | If you want to… | Read |
 |-----------------|------|
-| **Use ER2** | This README, the [examples](#examples), and [docs/PARI_FUNCTIONS.md](https://github.com/oeistools/ER2/blob/main/docs/PARI_FUNCTIONS.md) (every PARI function and its ER2 name) |
-| **Decide whether ER2 fits** | [docs/COMPARISON.md](https://github.com/oeistools/ER2/blob/main/docs/COMPARISON.md): what ER2 gives over Python, SymPy, SageMath and PARI/GP, the measured costs, and where it stops |
-| **Know exactly what the language is** | [docs/LANGUAGE.md](https://github.com/oeistools/ER2/blob/main/docs/LANGUAGE.md): the normative specification — the differences from Python, precedence, the number model, and what is stable before 1.0 |
-| **Understand the design** | [ARCHITECTURE.md](https://github.com/oeistools/ER2/blob/main/ARCHITECTURE.md): the compatibility contract and the components; [the design decisions](https://github.com/oeistools/ER2/blob/main/docs/decisions/README.md), D1–D44, one file each |
-| **Follow the project** | [PLAN.md](https://github.com/oeistools/ER2/blob/main/PLAN.md) (what is ahead) and [HISTORY.md](https://github.com/oeistools/ER2/blob/main/docs/HISTORY.md) (the finished milestones), [CHANGELOG.md](https://github.com/oeistools/ER2/blob/main/CHANGELOG.md) (releases and versioning policy), [docs/BENCHMARKS.md](https://github.com/oeistools/ER2/blob/main/docs/BENCHMARKS.md) |
-| **Contribute** | [docs/OVERVIEW.md](https://github.com/oeistools/ER2/blob/main/docs/OVERVIEW.md) (the pipeline and the modules in two pages), then [CONTRIBUTING.md](https://github.com/oeistools/ER2/blob/main/CONTRIBUTING.md): setup, tests, rules for each part of the code, good first contributions |
+| **Use ER2** | This README, the [examples](#examples), and [docs/PARI_FUNCTIONS.md](https://github.com/MathOpenTools/ER2/blob/main/docs/PARI_FUNCTIONS.md) (every PARI function and its ER2 name) |
+| **Decide whether ER2 fits** | [docs/COMPARISON.md](https://github.com/MathOpenTools/ER2/blob/main/docs/COMPARISON.md): what ER2 gives over Python, SymPy, SageMath and PARI/GP, the measured costs, and where it stops |
+| **Know exactly what the language is** | [docs/LANGUAGE.md](https://github.com/MathOpenTools/ER2/blob/main/docs/LANGUAGE.md): the normative specification — the differences from Python, precedence, the number model, and what is stable before 1.0 |
+| **Understand the design** | [ARCHITECTURE.md](https://github.com/MathOpenTools/ER2/blob/main/ARCHITECTURE.md): the compatibility contract and the components; [the design decisions](https://github.com/MathOpenTools/ER2/blob/main/docs/decisions/README.md), D1–D44, one file each |
+| **Follow the project** | [PLAN.md](https://github.com/MathOpenTools/ER2/blob/main/PLAN.md) (what is ahead) and [HISTORY.md](https://github.com/MathOpenTools/ER2/blob/main/docs/HISTORY.md) (the finished milestones), [CHANGELOG.md](https://github.com/MathOpenTools/ER2/blob/main/CHANGELOG.md) (releases and versioning policy), [docs/BENCHMARKS.md](https://github.com/MathOpenTools/ER2/blob/main/docs/BENCHMARKS.md) |
+| **Contribute** | [docs/OVERVIEW.md](https://github.com/MathOpenTools/ER2/blob/main/docs/OVERVIEW.md) (the pipeline and the modules in two pages), then [CONTRIBUTING.md](https://github.com/MathOpenTools/ER2/blob/main/CONTRIBUTING.md): setup, tests, rules for each part of the code, good first contributions |
 
-Contributions written with AI assistants follow the same rules as any other ([CONTRIBUTING.md](https://github.com/oeistools/ER2/blob/main/CONTRIBUTING.md)).
+Contributions written with AI assistants follow the same rules as any other ([CONTRIBUTING.md](https://github.com/MathOpenTools/ER2/blob/main/CONTRIBUTING.md)).
 
 ## Algebra (0.5)
 
@@ -171,14 +171,14 @@ K.factor(3)                          # 3 splits into two primes
 
 `resultant` follows the standard sign convention, which is PARI's, so
 `resultant(f, g)` and `resultant(g, f)` differ in sign when both degrees are odd
-([D16](https://github.com/oeistools/ER2/blob/main/docs/decisions/D16-sign-of-resultant.md)). A class number is only as good as the GRH unless you ask for
+([D16](https://github.com/MathOpenTools/ER2/blob/main/docs/decisions/D16-sign-of-resultant.md)). A class number is only as good as the GRH unless you ask for
 `certify=True`.
 
 ## Symbolic core and more (0.9)
 
 Values built from symbols live in PARI, in canonical form: identities hold as soon as they are
 written, and algebra and calculus run tens to thousands of times faster than SymPy, with SymPy's
-answers ([docs/LANGUAGE.md](https://github.com/oeistools/ER2/blob/main/docs/LANGUAGE.md) §6.2).
+answers ([docs/LANGUAGE.md](https://github.com/MathOpenTools/ER2/blob/main/docs/LANGUAGE.md) §6.2).
 
 ```python
 sym x, n
@@ -215,7 +215,7 @@ psi2(10)                         # 130
 
 `pip install er2` is PARI alone, and the symbolic core needs nothing else: every line below
 prints the same with or without SymPy installed (D34–D40). When both engines can answer a call,
-ER2 takes the faster ([docs/ROUTES.md](https://github.com/oeistools/ER2/blob/main/docs/ROUTES.md)).
+ER2 takes the faster ([docs/ROUTES.md](https://github.com/MathOpenTools/ER2/blob/main/docs/ROUTES.md)).
 
 ```python
 sym x, y
@@ -234,7 +234,7 @@ phi(range(1, 11))                       # [1, 1, 2, 2, 4, 2, 6, 4, 6, 4], one PA
 `pip install "er2[sympy]"` adds the rest of symbolic computation (`pi`, `log`, general integrals,
 Gröbner bases…), and `pip install "er2[flint]"` makes polynomial `factor` and `gcd` and integer
 `det`, `rank` and `charpoly` 2 to 9 times faster.
-[docs/UPGRADING.md](https://github.com/oeistools/ER2/blob/main/docs/UPGRADING.md) lists what
+[docs/UPGRADING.md](https://github.com/MathOpenTools/ER2/blob/main/docs/UPGRADING.md) lists what
 changes from 0.9.
 
 ## Python compatibility
@@ -260,8 +260,8 @@ ER2 runs in notebooks and in Quarto documents:
 
 - **ER2 kernel**: run `er2 kernel install`, then pick "ER2" in Jupyter. In Quarto, set `jupyter: er2` in the front matter. If Quarto or your editor reports `Jupyter kernel 'er2' not found`, it is only looking inside the project's virtual environment: run `er2 kernel install --sys-prefix` as well. In VS Code, the Quarto **Preview** button uses the system Python unless `QUARTO_PYTHON` is set. Add `"terminal.integrated.env.linux": {"QUARTO_PYTHON": "${workspaceFolder}/.venv/bin/python"}` to `.vscode/settings.json`.
 - **Any Python kernel**: add `%load_ext er2` in the first cell.
-- **`` ```{er2} `` cells in Quarto**: with the [ER2-ENGINE](https://github.com/oeistools/ER2-ENGINE)
-  extension (`quarto add oeistools/ER2-ENGINE`, then `engine: er2` in the front matter), cells
+- **`` ```{er2} `` cells in Quarto**: with the [ER2-ENGINE](https://github.com/MathOpenTools/ER2-ENGINE)
+  extension (`quarto add MathOpenTools/ER2-ENGINE`, then `engine: er2` in the front matter), cells
   are written `` ```{er2} `` and highlighted as ER2. Without it, Quarto does not execute them,
   so cells stay `` ```{python} `` (docs/LANGUAGE.md §10 R2).
 - **LaTeX everywhere**: expressions render as math. `show(f)` displays one, and
@@ -281,17 +281,17 @@ jupyter: er2
 ## Ecosystem
 
 ER2 is the language; three sibling repositories of the
-[oeistools](https://github.com/oeistools?q=er2) organization (topic `er2`) work with it:
+[MathOpenTools](https://github.com/MathOpenTools?q=er2) organization (topic `er2`) work with it:
 
 | Repository | What it is | Install |
 |---|---|---|
-| [ER2](https://github.com/oeistools/ER2) | The language: preparser, runtime, PARI and SymPy backends, the `er2` kernel | `pip install er2` |
-| [ER2-ENGINE](https://github.com/oeistools/ER2-ENGINE) | Quarto engine: `` ```{er2} `` cells with `engine: er2` (LANGUAGE.md §10 R2, D31; [the two ways to use Quarto](https://github.com/oeistools/ER2/blob/main/docs/QUARTO.md)) | `quarto add oeistools/ER2-ENGINE` |
-| [ER2-VSCODE](https://github.com/oeistools/ER2-VSCODE) | VS Code language support: highlighting of `.er2` files | the `.vsix` of its repository |
-| [PARI-GP-ENGINE](https://github.com/oeistools/PARI-GP-ENGINE) | The same Quarto engine for PARI/GP code, ER2-ENGINE's sibling | `quarto add oeistools/PARI-GP-ENGINE` |
+| [ER2](https://github.com/MathOpenTools/ER2) | The language: preparser, runtime, PARI and SymPy backends, the `er2` kernel | `pip install er2` |
+| [ER2-ENGINE](https://github.com/MathOpenTools/ER2-ENGINE) | Quarto engine: `` ```{er2} `` cells with `engine: er2` (LANGUAGE.md §10 R2, D31; [the two ways to use Quarto](https://github.com/MathOpenTools/ER2/blob/main/docs/QUARTO.md)) | `quarto add MathOpenTools/ER2-ENGINE` |
+| [ER2-VSCODE](https://github.com/MathOpenTools/ER2-VSCODE) | VS Code language support: highlighting of `.er2` files | the `.vsix` of its repository |
+| [PARI-GP-ENGINE](https://github.com/MathOpenTools/PARI-GP-ENGINE) | The same Quarto engine for PARI/GP code, ER2-ENGINE's sibling | `quarto add MathOpenTools/PARI-GP-ENGINE` |
 
 Each is versioned and released on its own (PyPI, Quarto, VS Code), and follows ER2's
-[docs/LANGUAGE.md](https://github.com/oeistools/ER2/blob/main/docs/LANGUAGE.md) as the
+[docs/LANGUAGE.md](https://github.com/MathOpenTools/ER2/blob/main/docs/LANGUAGE.md) as the
 definition of the language.
 
 ## How it works
@@ -314,7 +314,7 @@ flowchart LR
 The preparser turns `.er2` source into plain Python, which CPython runs; ER2's runtime holds the
 types, the printing and the dispatch, which sends each call to the fastest engine that gives the
 same answer. PARI is always there; FLINT and SymPy are optional extras, and a program never names
-an engine ([docs/ROUTES.md](https://github.com/oeistools/ER2/blob/main/docs/ROUTES.md) times the
+an engine ([docs/ROUTES.md](https://github.com/MathOpenTools/ER2/blob/main/docs/ROUTES.md) times the
 choices).
 
 1. **Preparser.** A token-level, source-to-source translation from `.er2` to Python.
@@ -326,11 +326,11 @@ choices).
 **Version 0.11.0, early development** (on PyPI since 2026-12-08). Milestones M1–M7 are done (M3 was the MVP). Algebra
 (matrices, finite fields, `F_p`, resultants, Gröbner bases, `NumberField`), series (power,
 Dirichlet, Euler products) and the language specification are all in.
-[docs/LANGUAGE.md](https://github.com/oeistools/ER2/blob/main/docs/LANGUAGE.md) now defines the language normatively, and
-[CHANGELOG.md](https://github.com/oeistools/ER2/blob/main/CHANGELOG.md) says what is stable, what is still experimental, and what has
+[docs/LANGUAGE.md](https://github.com/MathOpenTools/ER2/blob/main/docs/LANGUAGE.md) now defines the language normatively, and
+[CHANGELOG.md](https://github.com/MathOpenTools/ER2/blob/main/CHANGELOG.md) says what is stable, what is still experimental, and what has
 changed. ER2 is [on PyPI](https://pypi.org/project/er2/), the
-[documentation site](https://oeistools.github.io/ER2/) is live, and
-[docs/STABILITY.md](https://github.com/oeistools/ER2/blob/main/docs/STABILITY.md) sets the
+[documentation site](https://mathopentools.github.io/ER2/) is live, and
+[docs/STABILITY.md](https://github.com/MathOpenTools/ER2/blob/main/docs/STABILITY.md) sets the
 stability policy. What remains is 1.0 itself, which freezes the syntax and the public API.
 
 | Version | Focus | Status |
@@ -384,12 +384,12 @@ uses `pytest`, `ruff` and `sympy`. The code follows [PEP 8](https://peps.python.
 ER2 is maintained by **Enrique Pérez Herrero** ([energycode.org@gmail.com](mailto:energycode.org@gmail.com)).
 
 Contributions are welcome, from a bug report with a three-line example to a new feature.
-[CONTRIBUTING.md](https://github.com/oeistools/ER2/blob/main/CONTRIBUTING.md) explains how to set up, what a pull request needs, and where to
+[CONTRIBUTING.md](https://github.com/MathOpenTools/ER2/blob/main/CONTRIBUTING.md) explains how to set up, what a pull request needs, and where to
 start if you are new to the project.
 
 ## Citation
 
-If you use ER2 in your work, please cite it. The metadata is in [CITATION.cff](https://github.com/oeistools/ER2/blob/main/CITATION.cff), and
+If you use ER2 in your work, please cite it. The metadata is in [CITATION.cff](https://github.com/MathOpenTools/ER2/blob/main/CITATION.cff), and
 GitHub shows it through **"Cite this repository"**. Please also cite
 PARI/GP and SymPy, which ER2 builds on ([References](#references)).
 
@@ -398,7 +398,7 @@ PARI/GP and SymPy, which ER2 builds on ([References](#references)).
 ER2 builds on PARI/GP and SymPy, and its `Real` ports mpmath's rounding and printing; cite
 them as their authors ask ([PARI/GP FAQ](https://pari.math.u-bordeaux.fr/faq.html),
 [SymPy: citing](https://docs.sympy.org/latest/citing.html), [mpmath](https://mpmath.org/)). The BibTeX entries are in
-[docs/references.bib](https://github.com/oeistools/ER2/blob/main/docs/references.bib).
+[docs/references.bib](https://github.com/MathOpenTools/ER2/blob/main/docs/references.bib).
 
 - The PARI Group, *PARI/GP version 2.19.1*, Univ. Bordeaux, 2026,
   <http://pari.math.u-bordeaux.fr/>.
@@ -413,4 +413,4 @@ them as their authors ask ([PARI/GP FAQ](https://pari.math.u-bordeaux.fr/faq.htm
 ## License
 
 (c) Enrique Pérez Herrero.
-[MIT](https://github.com/oeistools/ER2/blob/main/LICENSE)
+[MIT](https://github.com/MathOpenTools/ER2/blob/main/LICENSE)

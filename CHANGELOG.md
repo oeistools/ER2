@@ -35,6 +35,9 @@ What is stable already, and what is not:
 
 ### Changed
 
+- The GitHub organization is now MathOpenTools (was oeistools): links, install
+  commands and the documentation site (`mathopentools.github.io`) use the new
+  name. Old GitHub links redirect; old documentation links do not.
 - `collect` of a rational function by one variable is 2-3x faster again: the
   coefficients in the other variables go straight to SymPy instead of through
   a `RationalFunction` (a regression since 0.10.0's D34 step 4).
@@ -421,7 +424,7 @@ and `sqrt` as exact quadratic numbers). With SymPy installed, each call takes th
 - The README shows what 0.9 added (the symbolic core, elliptic curves, `interpolate`,
   `summation`, `nroots`, `factor(…, extension=…)`, the arithmetic functions, `@multiplicative`)
   and the user's GP directory; the start page of the site points to it.
-- [ER2-ENGINE](https://github.com/oeistools/ER2-ENGINE), the Quarto engine extension that runs
+- [ER2-ENGINE](https://github.com/MathOpenTools/ER2-ENGINE), the Quarto engine extension that runs
   `` ```{er2} `` cells, is cited in the README, on the site and in LANGUAGE.md §10 R2 as the one
   exception to `` ```{python} `` cells (D31).
 - `docs/PERFORMANCE_ROADMAP.md` records what 0.9 gained and the open item it showed: printing a
@@ -603,7 +606,7 @@ Speed and usability, measured against Python, SymPy and PARI/GP ([docs/PERFORMAN
 
 - **Type hints** (`er2/py.typed`): what Python code imports from ER2 (`er2.preparse`, `latex`, `show`, `Rational`, `er2.prelude.namespace`, `er2.session.run_file`, ...) is annotated, so mypy and editors read it; the results of the mathematical functions are `Any`, because they depend on the arguments. CI type-checks `tests/typing/usage.py` against the built wheel with `mypy --strict`. No startup cost: `typing` is never imported at run time.
 - The REPL keeps its history between sessions (`~/.local/state/er2/history`), completes names with Tab, and shows a function's help with `name?`.
-- Syntax highlighting for `.er2` files in VS Code, in the sibling repository [ER2-VSCODE](https://github.com/oeistools/ER2-VSCODE).
+- Syntax highlighting for `.er2` files in VS Code, in the sibling repository [ER2-VSCODE](https://github.com/MathOpenTools/ER2-VSCODE).
 - Property-based tests (`tests/test_properties.py`, with Hypothesis as a development dependency only): factorization, `phi`, `mu`, exact division and powers, `Mod`, polynomial factorization and determinants checked on generated input.
 - CI builds the wheel and runs it in a clean environment on Python 3.12, 3.13 and 3.14 on every push; the release workflow does the same on all three versions (it tested 3.12 only).
 - The site's *PARI reference* can be searched: by PARI or ER2 name or by a word of the description, optionally only what ER2 exposes; `reference.html?find=eulerphi` links to a search.
@@ -830,7 +833,7 @@ specification), which had accumulated unreleased since 0.4.2.
 
 ### Added
 - The `oeis` module in the prelude: `oeis.sequence`, `search`, `identify`, `check` and
-  `write_bfile`, built on [oeis-tools](https://github.com/oeistools/oeis-tools) (optional extra
+  `write_bfile`, built on [oeis-tools](https://github.com/MathOpenTools/oeis-tools) (optional extra
   `er2[oeis]`).
 - ER2 types (`Mod`, `Qfb`, `Factorization`, `OEISSequence`) format their own LaTeX, so it does not
   load SymPy.

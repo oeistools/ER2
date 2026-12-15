@@ -37,7 +37,7 @@ OEIS_URL = "https://oeis.org"
 # OEIS returns search results in pages of 10.
 PAGE_SIZE = 10
 TIMEOUT = 30
-HEADERS = {"User-Agent": "er2 (https://github.com/oeistools/ER2)"}
+HEADERS = {"User-Agent": "er2 (https://github.com/MathOpenTools/ER2)"}
 
 
 class OEISError(Exception):

@@ -22,7 +22,7 @@ section of ARCHITECTURE.md.
 
 **Remaining:**
 
-- [X] GitHub repository: [oeistools/ER2](https://github.com/oeistools/ER2)
+- [X] GitHub repository: [MathOpenTools/ER2](https://github.com/MathOpenTools/ER2)
 - [X] CI with GitHub Actions ([.github/workflows/ci.yml](../.github/workflows/ci.yml)): ruff,
   pytest on Python 3.12–3.14, and a check that the PARI table is in sync. Quarto tests will be
   skipped when Quarto is not installed.
@@ -256,7 +256,7 @@ Actions tab after the next push.
 ## 0.4.2 — OEIS (brought forward from M6)
 
 **Status: ✅ done (2026-09-19).** Decisions taken with the user: reuse
-[oeis-tools](https://github.com/oeistools/oeis-tools) through the optional extra `er2[oeis]`, and
+[oeis-tools](https://github.com/MathOpenTools/oeis-tools) through the optional extra `er2[oeis]`, and
 put `oeis` in the prelude.
 
 - `oeis.sequence`, `search`, `identify` (by terms or by a function), `check` against the b-file,

@@ -1,7 +1,7 @@
 # ER2's documentation
 
 What each document is for, grouped by how far it binds. The
-[documentation site](https://oeistools.github.io/ER2/) publishes the guides
+[documentation site](https://mathopentools.github.io/ER2/) publishes the guides
 and the reference; everything is also readable here.
 
 ## Rules

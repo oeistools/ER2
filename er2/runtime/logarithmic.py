@@ -112,10 +112,10 @@ def make(
     merged_logs: dict[tuple, Fraction] = {}
     for c, g in logs:
         merged_logs[g] = merged_logs.get(g, Fraction(0)) + c
-    merged_atans: dict[tuple, Fraction] = {}
+    merged_atans: dict[tuple[Fraction, Fraction, Fraction], Fraction] = {}
     for k, p, q, d in atans:
         merged_atans[(p, q, d)] = merged_atans.get((p, q, d), Fraction(0)) + k
-    merged_pairs: dict[tuple, list[Fraction]] = {}
+    merged_pairs: dict[tuple[Fraction, Fraction, int], list[Fraction]] = {}
     for c0, c1, s0, s1, r in pairs:
         if s1 < 0:  # the same pair, written from the other root
             c1, s1 = -c1, -s1

@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """The ER2 ``Matrix`` (D34 step 5) against SymPy's, on random input.
 
 Same text (``str``, ``repr``, LaTeX), same values and same errors as

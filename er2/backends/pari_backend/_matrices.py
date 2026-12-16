@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Linear algebra over Q (D12)."""
 
 from ._input import to_pari, variable

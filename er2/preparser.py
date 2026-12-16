@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Translate ER2 source code into plain Python (ARCHITECTURE.md §3.1).
 
 The translation works on tokens, never on raw text, so string literals

@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 r"""Binary quadratic forms: ``Qfb(a, b, c)`` is ``a*x^2 + b*x*y + c*y^2``.
 
 ``Qfb`` mirrors PARI's ``t_QFB``: ``*`` is Gauss composition and ``^``

@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """The language specification (docs/LANGUAGE.md), rule by rule.
 
 Every test here cites the rule it pins.  The rules already covered

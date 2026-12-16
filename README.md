@@ -412,5 +412,5 @@ them as their authors ask ([PARI/GP FAQ](https://pari.math.u-bordeaux.fr/faq.htm
 
 ## License
 
-(c) Enrique Pérez Herrero.
+MathOpenTools. (c) 2026 Enrique Pérez Herrero.
 [MIT](https://github.com/MathOpenTools/ER2/blob/main/LICENSE)

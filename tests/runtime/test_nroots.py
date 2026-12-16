@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """``nroots`` of an ER2 polynomial: PARI's roots, real ones as ``Real``.
 
 The same roots, text and values as SymPy's ``nroots`` on the same

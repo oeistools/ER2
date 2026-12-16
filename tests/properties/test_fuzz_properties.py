@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Random tests of ER2's values: identities that must hold, on every engine.
 
 Each property is checked on random input (hypothesis) with FLINT and

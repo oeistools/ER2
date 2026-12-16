@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Number theory: factorization and arithmetic functions."""
 
 from er2.runtime.factorization import Factorization

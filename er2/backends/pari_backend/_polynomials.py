@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Polynomials over Q: factorization, roots and series expansion."""
 
 from er2 import _sympy_internals

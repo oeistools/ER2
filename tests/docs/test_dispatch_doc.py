@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """``docs/DISPATCH.md`` is generated from the dispatch table (D33a).
 
 The file lists every implementation of every operation; it must not

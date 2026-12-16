@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """``%load_ext er2`` and ``%unload_ext er2`` undo each other (review A-01)."""
 
 import sys

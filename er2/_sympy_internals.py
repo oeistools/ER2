@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """The private SymPy interfaces ER2 relies on, in one place.
 
 ER2 reads two things SymPy does not publish, because they make it

@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 name: CI
 
 on:
@@ -24,6 +26,7 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff format --check
       - run: uv run ruff check
+      - run: uvx reuse lint
       - run: uv run --with mypy mypy
 
   test:

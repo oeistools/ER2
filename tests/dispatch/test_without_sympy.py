@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """ER2 without SymPy installed (D34).
 
 Each case runs in a fresh interpreter where ``import sympy`` fails, as

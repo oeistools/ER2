@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """``integrate`` of ER2 rational functions on PARI (D36a).
 
 On random rational functions over Q whose denominator factors have

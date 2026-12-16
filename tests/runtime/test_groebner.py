@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Gröbner bases and polynomial reduction (M5, task 6).
 
 PARI has no Gröbner bases, so these always go to SymPy.  ``groebner``

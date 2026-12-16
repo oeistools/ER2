@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """ER2's ``Real`` against SymPy's ``Float`` (D34 step 3)."""
 
 import math

@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Integrity checks for the PARI -> ER2 name table (ARCHITECTURE.md §3.5)."""
 
 import builtins

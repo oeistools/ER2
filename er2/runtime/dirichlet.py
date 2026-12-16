@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 r"""Dirichlet series: ``sum_{n>=1} a_n n^{-s}``, truncated (M6, D19).
 
 PARI passes a Dirichlet series as a bare vector of coefficients.  ER2

@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """ER2's ``PowerSeries`` against SymPy's series (D34 step 2b)."""
 
 import pickle

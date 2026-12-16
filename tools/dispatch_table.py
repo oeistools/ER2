@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Write ``docs/DISPATCH.md``: which implementations compute each name.
 
 Reads ``er2.dispatch.TABLE`` and the two routes for ER2 values

@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """``I`` and ``sqrt`` as ER2 quadratic numbers (D36b, D36c), against SymPy.
 
 ``a + b*sqrt(d)`` with ``a``, ``b`` rational: the same text, LaTeX and

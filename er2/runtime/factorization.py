@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 r"""Factorizations of numbers: ``2^3 * 3^2`` (ARCHITECTURE.md §3.4).
 
 ``factor(n)`` on an integer or a rational returns a ``Factorization``.  It

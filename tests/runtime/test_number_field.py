@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Number fields (M5, task 7, D14).
 
 Expected values come from cypari2's PARI.  Nothing here computes a class

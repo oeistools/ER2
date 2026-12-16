@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 r"""Truncated power series over Q, computed by PARI (D34 step 2b).
 
 A ``PowerSeries`` is a series in one variable around 0 with rational

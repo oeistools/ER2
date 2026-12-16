@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Text and LaTeX of PARI rational functions in SymPy's form (D32).
 
 Printing a ``RationalFunction`` through its SymPy form imports SymPy,

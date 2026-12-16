@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """ER2 — mathematical Python.
 
 Importing ``er2`` from Python has no side effects; ER2 printing and

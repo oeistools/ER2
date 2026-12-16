@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Generate the ER2 logo and icon into ``assets/``.
 
 The mark is ``ER`` beside a tile reading ``^2``: the line you would

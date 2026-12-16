@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """``apart`` of ER2 rational functions on PARI (D35d), against SymPy's.
 
 On random rational functions over Q (repeated and irreducible factors,

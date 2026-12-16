@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 r"""The On-Line Encyclopedia of Integer Sequences (ARCHITECTURE.md §10).
 
 ``oeis`` is in the prelude::

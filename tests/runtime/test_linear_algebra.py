@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Linear algebra (M5, D12).  Expected values computed with cypari2's PARI.
 
 Matrices over Q go to PARI and the others to SymPy; both routes must give

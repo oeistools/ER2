@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Synchronize the PARI -> ER2 function table with the bundled libpari.
 
 Reads PARI's own function table (``functions_basic``) from the libpari

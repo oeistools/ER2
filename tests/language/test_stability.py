@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """The public API surface (docs/STABILITY.md).
 
 The policy's subject is a list of names, so the list lives here and is

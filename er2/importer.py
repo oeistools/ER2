@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Import ``.er2`` modules with the normal ``import`` statement (§3.2).
 
 ``install()`` adds a ``FileFinder`` path hook that knows Python's own

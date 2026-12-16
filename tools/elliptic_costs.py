@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Measurements for the D29 proposal (docs/ELLIPTIC_PROPOSAL.md).
 
 SymPy has a small ``EllipticCurve`` (``sympy.ntheory.elliptic_curve``):

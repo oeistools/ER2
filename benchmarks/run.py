@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Benchmarks: ER2 against raw cypari2, SymPy and plain Python (M4).
 
 Run ``uv run python benchmarks/run.py`` to print a Markdown report, or

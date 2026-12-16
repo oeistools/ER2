@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Random ``.er2`` programs print the same whatever is installed.
 
 A seeded generator writes programs of random expressions (numbers,

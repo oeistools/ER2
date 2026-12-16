@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """The optional FLINT engine, through python-flint (D37b).
 
 Installed with ``pip install "er2[flint]"``.  FLINT computes some of what

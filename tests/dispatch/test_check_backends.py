@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """``er2 --check-backends`` (D33b, D33c): a second opinion per call.
 
 The check runs every other implementation that accepts a call, and

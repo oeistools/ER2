@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """``generating_function`` built in PARI (D35c), against SymPy's.
 
 The same text, LaTeX and value as the SymPy construction, on random

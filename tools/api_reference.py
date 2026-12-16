@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Write ``docs/API.md``: ER2's public functions and types, from the code.
 
 For every public function of the prelude: its signature, the engines

@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 r"""A small model of SymPy expressions, to print them without SymPy (D32).
 
 An ``ElementaryFunction`` prints as the SymPy expression its linearized

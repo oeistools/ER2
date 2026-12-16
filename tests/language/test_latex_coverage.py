@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 r"""Every ER2 type and every prelude result has real LaTeX (§3.6).
 
 ``latex()`` falls back to ``\texttt{repr}`` for unknown objects.  These

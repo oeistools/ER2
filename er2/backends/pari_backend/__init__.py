@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """The PARI backend: number theory through cypari2 (ARCHITECTURE.md §3.7).
 
 There is a single ``cypari2.Pari()`` instance.  Arguments are converted

@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """What it costs to keep symbolic values in each representation.
 
 Measures, for a few rational-function operations, SymPy alone, PARI

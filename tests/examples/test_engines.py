@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """The basic examples give the same output whatever is installed.
 
 ER2 chooses the engine for each call by itself (LANGUAGE.md §7 R2, R7):

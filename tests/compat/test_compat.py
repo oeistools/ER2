@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Python compatibility contract (ARCHITECTURE.md §1.1).
 
 Each snippet is plain Python whose behavior must be identical when it is

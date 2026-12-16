@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Power series (M6, docs/decisions/, D18).
 
 A power series is a SymPy expression with an ``O()`` term (D18), so

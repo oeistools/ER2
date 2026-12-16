@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Exact numbers: ``Rational``, ``exact_div`` and ``Integer`` (D6, D22).
 
 Integers in ER2 are plain ``int``; the compiler turns ``/`` and ``**``

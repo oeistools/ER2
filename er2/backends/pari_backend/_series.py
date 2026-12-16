@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Power series operations SymPy does not have (M6)."""
 
 from ._input import _GP_SERIES, to_pari

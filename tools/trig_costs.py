@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Measurements for the D27 proposal (docs/TRIG_PROPOSAL.md).
 
 Trigonometric expressions through Euler's formula: with ``z = e^(ix)``,

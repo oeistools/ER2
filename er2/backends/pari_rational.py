@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """PARI for ER2 rational functions (D26, step 2).
 
 The dispatcher sends here the calls whose arguments are ER2

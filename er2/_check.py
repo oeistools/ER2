@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """``er2 --check-backends``: compute each call another way and compare.
 
 A diagnostic, like ``er2 --trace-backend`` and built on the same hook

@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """PARI functions that take a GP expression, called with Python functions.
 
 In GP, ``sum(n = 1, 10, 1/n^2)`` takes an expression in a loop variable.

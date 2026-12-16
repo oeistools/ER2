@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Measurements for the D28 proposal (docs/EXP_PROPOSAL.md).
 
 Exponentials and hyperbolic functions through ``w = e^x``:

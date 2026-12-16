@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """``factor(f, extension=alpha)`` over Q(alpha) with PARI's ``nffactor``.
 
 The same answer as ``sympy.factor(f, extension=alpha)``, written the

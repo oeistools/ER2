@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 r"""Quadratic numbers ``a + b*sqrt(d)`` over Q: ``I`` and ``sqrt`` (D36).
 
 ``I`` is ``sqrt(-1)``, and ``sqrt(q)`` of a rational ``q`` that is not a

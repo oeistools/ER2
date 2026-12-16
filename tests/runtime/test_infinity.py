@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """ER2's ``oo`` (D38): SymPy's answers, and limits without SymPy."""
 
 import copy

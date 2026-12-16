@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Where else PARI beats SymPy: candidates for ER2's dispatcher (2026-11-29).
 
 Times one job per area that ER2 still leaves to SymPy (or does not

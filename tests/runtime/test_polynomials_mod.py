@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Polynomials over a prime field (M5, task 4).
 
 ``factor(f, modulus=p)`` and ``gcd`` go to PARI, and must give exactly

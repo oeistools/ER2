@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Resultants and discriminants (M5, task 5).
 
 ``resultant`` and ``discriminant`` go to PARI for polynomials over Q and

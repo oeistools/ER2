@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Equal values hash equal, before and after SymPy loads.
 
 ER2 values compare equal to their SymPy forms, so they must hash as

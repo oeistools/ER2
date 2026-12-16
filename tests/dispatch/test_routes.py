@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """LANGUAGE.md §7 R7: the route audit runs (D34 step 6).
 
 ``benchmarks/routes.py`` times the route dispatch picks against SymPy's

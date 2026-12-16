@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 # Publish a release to PyPI through a trusted publisher (docs/RELEASING.md).
 #
 # Pushing a tag vX.Y.Z starts it.  Nothing reaches PyPI until:

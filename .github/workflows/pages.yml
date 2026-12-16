@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 # Build the documentation site and publish it to GitHub Pages.
 #
 # The site executes real ER2 as it renders (site/index.qmd runs on the

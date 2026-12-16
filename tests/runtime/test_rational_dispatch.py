@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """D26 step 2: operations on rational functions run on PARI.
 
 "Same answer from both backends": each routed function is compared, on

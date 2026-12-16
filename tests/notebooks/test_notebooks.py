@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """ER2 in Jupyter and Quarto (ARCHITECTURE.md §1.2).
 
 Route A is the ``er2`` kernel; route B is ``%load_ext er2`` in a standard

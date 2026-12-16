@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 r"""Residue classes: ``Mod(3, 7)`` and ``Mod(x, x^2 + 1)``.
 
 ``Mod`` follows PARI's ``Mod`` (ARCHITECTURE.md §3.6, §3.7):

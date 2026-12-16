@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """The ER2 Jupyter kernel (ARCHITECTURE.md §1.2, D9).
 
 An IPython kernel with ER2 enabled.  Besides cells, it also preparses

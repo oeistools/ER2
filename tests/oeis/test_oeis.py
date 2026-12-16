@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """``er2.oeis`` against recorded OEIS responses (no network).
 
 The fixtures in ``data/`` were recorded from oeis.org on 2026-09-19 (long

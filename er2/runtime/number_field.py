@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 r"""Number fields: ``NumberField(x^2 + 5)`` (docs/decisions/, D14).
 
 A number field is ``Q[x]/(f)`` for an irreducible ``f``.  Its elements

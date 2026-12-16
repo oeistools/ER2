@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """``limit`` of ER2 rational functions and elementary values (D35b).
 
 PARI's limit (from the Laurent expansion at the point) gives SymPy's

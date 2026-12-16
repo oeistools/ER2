@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """PARI for ER2 elementary values: trigonometric and exponential (D27, D28).
 
 The dispatcher sends here the calls whose arguments are

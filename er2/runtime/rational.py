@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 r"""Rational functions over Q, computed by PARI (D25, D26).
 
 A ``RationalFunction`` is a value built only from symbols, exact numbers,

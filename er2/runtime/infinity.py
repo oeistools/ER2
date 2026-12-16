@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 r"""ER2's infinity, ``oo`` and ``-oo`` (D38).
 
 A point for ``limit(f, x, oo)`` and the value of an infinite limit, with

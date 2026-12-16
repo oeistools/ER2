@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
+# REUSE 3.3: licence of the files that cannot carry a header (documents,
+# data, images, notebooks) and of the ER2 examples with their expected
+# outputs, kept free of headers because users read and copy them.
+version = 1
+
+[[annotations]]
+path = [
+    "**.md",
+    "**.qmd",
+    "**.json",
+    "**.svg",
+    "**.png",
+    "**.bib",
+    "**.csv",
+    "**.txt",
+    "**.ipynb",
+    "**.er2",
+    "**.out",
+    "**.xml",
+    "CITATION.cff",
+    "uv.lock",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+    "2026 Enrique Pérez Herrero",
+    "2026 MathOpenTools",
+]
+SPDX-License-Identifier = "MIT"
+
+# b-files downloaded from the OEIS for the tests: the OEIS licence.
+[[annotations]]
+path = "tests/oeis/data/b*.txt"
+precedence = "override"
+SPDX-FileCopyrightText = "The OEIS Foundation Inc. <https://oeis.org>"
+SPDX-License-Identifier = "CC-BY-SA-4.0"

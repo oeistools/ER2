@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """The Mermaid diagram in ARCHITECTURE.md §2 stays well formed.
 
 GitHub renders Mermaid; this repository has no JavaScript toolchain, so

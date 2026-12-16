@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """The SymPy backend: computer algebra (ARCHITECTURE.md §3.7).
 
 Arguments are converted with ``to_sympy`` before calling SymPy, and

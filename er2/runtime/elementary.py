@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 r"""Trigonometric and exponential expressions computed by PARI (D27, D28).
 
 With ``z = e^(ix)`` and ``w = e^x``::

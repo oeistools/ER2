@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """``series`` of elementary SymPy expressions at 0, on PARI (D35a).
 
 On random expressions built from rational polynomials and the functions

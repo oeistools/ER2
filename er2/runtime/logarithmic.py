@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 r"""Antiderivatives of rational functions with ``log`` and ``atan`` (D39).
 
 ``integrate(1/(x^3 - 1), x)`` is computed by PARI (D36a), but its value

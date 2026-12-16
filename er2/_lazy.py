@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Load SymPy only when it is needed.
 
 Importing SymPy takes about 0.3 s, most of an ER2 program's startup.  A

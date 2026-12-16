@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Arithmetic functions defined by the user, on PARI's factorization (D30).
 
 ``@multiplicative`` turns a function of a prime power ``f(p, e)`` into

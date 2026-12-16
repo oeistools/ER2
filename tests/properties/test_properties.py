@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Mathematical invariants on generated input (PLAN backlog 13).
 
 Hypothesis draws the inputs; each test states a property any correct

@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Conversion of PARI results to ER2 and SymPy (from_pari)."""
 
 from er2.runtime.finite_field import FiniteFieldElement

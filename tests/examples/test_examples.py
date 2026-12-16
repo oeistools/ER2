@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Golden tests: ER2 programs and their expected output.
 
 Every ``examples/*.er2`` and ``tests/examples/*.er2`` program has a

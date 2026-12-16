@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """``solve`` of a linear system of equations, on PARI: SymPy's answer.
 
 ``solve([x + y - 3, x - y - 1], [x, y])`` is ``{x: 2, y: 1}`` without

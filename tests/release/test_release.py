@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """The release workflow (PLAN.md, M8; docs/RELEASING.md).
 
 The workflow only runs when a tag is pushed, so a mistake in it is

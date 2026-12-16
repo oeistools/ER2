@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """The initial namespace of every ER2 program (ARCHITECTURE.md §3.3).
 
 The helpers named in ``er2.preparser`` (``__er2_int__``, ``__er2_sym__``)

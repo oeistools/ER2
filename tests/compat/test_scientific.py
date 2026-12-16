@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """ER2 numbers cross into the scientific stack (ARCHITECTURE.md §1.1).
 
 The README promises that the whole ecosystem works through a normal

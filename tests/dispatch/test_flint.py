@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """The optional FLINT engine gives PARI's answers (D37b).
 
 With python-flint installed, ``det`` of an ER2 matrix over Z and

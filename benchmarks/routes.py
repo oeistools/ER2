@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Audit the routes: does dispatch pick the faster engine (D34 step 6).
 
 For every operation that has a PARI (or ER2) route and a SymPy route,

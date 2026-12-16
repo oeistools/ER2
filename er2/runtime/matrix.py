@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 r"""Matrices over Z, Q and rational functions, without SymPy (D34 step 5).
 
 ``Matrix([[2, 1], [1, 3]])`` is an ER2 ``Matrix`` when every entry is an

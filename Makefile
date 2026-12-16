@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 # ER2 development tasks.  Run `make` or `make help` to list them.
 #
 # Quarto runs its Jupyter bridge on QUARTO_PYTHON, which needs nbformat,
@@ -40,9 +42,10 @@ test:  ## Run all tests (notebooks and Quarto included)
 test-fast:  ## Run the tests without Jupyter and Quarto
 	uv run pytest -q --ignore=tests/notebooks
 
-lint:  ## Check PEP 8 (ruff format --check and ruff check)
+lint:  ## Check PEP 8 (ruff format --check and ruff check) and REUSE 3.3
 	uv run ruff format --check
 	uv run ruff check
+	uvx reuse lint -q
 
 coverage:  ## Test coverage per file, listing the lines no test runs
 	uv run --with pytest-cov pytest -q --cov=er2 \

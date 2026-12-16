@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Does SymPy's ``nroots`` give correctly rounded values? (ARCHITECTURE §3.4).
 
 For random polynomials, compares each real and imaginary part that

@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Benchmark history: one graph per section, run after run.
 
 Every ``make bench-record`` saves a run in ``benchmarks/history/`` (all

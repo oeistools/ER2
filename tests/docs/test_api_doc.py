@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """``docs/API.md`` is generated from the docstrings and the dispatch table.
 
 The reference must not drift from the code: when this fails, run

@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Arithmetic functions over a ``range``, in one GP call (D37a).
 
 ``f(range(a, b, s))`` is ``[f(n) for n in range(a, b, s)]``: the same

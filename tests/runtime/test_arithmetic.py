@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Arithmetic functions PARI lacks, and the user's own (D30).
 
 ``piltz_tau``, the generalized ``dedekind_psi``, ``liouville``,

@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Switches for features that are not the default yet.
 
 ``rational_core`` (D26, docs/decisions/): when true, ``sym x`` and the

@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """How far native PARI/GP goes in symbolic algebra, against SymPy.
 
 Prints what PARI answers for one example per SymPy operation ER2 uses,

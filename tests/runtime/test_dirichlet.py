@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Dirichlet series and Euler products (M6, D19).
 
 Expected coefficients are the classical arithmetic functions, so the

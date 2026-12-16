@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """Plain-text and LaTeX output (ARCHITECTURE.md §3.6, D11).
 
 * ``ER2StrPrinter`` prints SymPy expressions in ER2 notation (``x^2``).

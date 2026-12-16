@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 r"""Real numbers from PARI, without SymPy (D34 step 3, D34c).
 
 A ``Real`` is a binary floating-point number with a precision in bits:

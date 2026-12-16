@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """PARI functions that take Python callables (the ``wrapper`` rows).
 
 Expected values were computed with cypari2 (PARI 2.17.2).

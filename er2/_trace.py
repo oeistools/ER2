@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """``er2 --trace-backend``: which backend ran each dispatched call.
 
 A debugging aid only.  Routing stays unobservable to programs

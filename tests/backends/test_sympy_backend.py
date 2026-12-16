@@ -1,4 +1,6 @@
-# (c) ER2 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 """The SymPy backend and its conversion boundary (§3.4, §3.7).
 
 Expected values were computed with SymPy 1.14.

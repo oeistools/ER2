@@ -35,6 +35,10 @@ What is stable already, and what is not:
 
 ### Changed
 
+- The two modules that had grown past about 300 lines are split again,
+  with no change to the imports: the FLINT predicates go from
+  `dispatch/_predicates_matrix.py` to `_predicates_flint.py`, and the
+  matrix conversions from `pari_backend/_input.py` to `_input_matrix.py`.
 - REUSE 3.3: SPDX headers (MIT; MathOpenTools as organization, Enrique
   Pérez Herrero as copyright holder) in every file that takes comments,
   `REUSE.toml` for the rest (the OEIS b-files of the tests under

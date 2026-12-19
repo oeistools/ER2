@@ -23,11 +23,8 @@ from ._predicates import (
     sympy_backend,
     truncated_series,
 )
-from ._predicates_matrix import (
+from ._predicates_flint import (
     _flint_backend,
-    _pari_rational,
-    er2_matrix,
-    finite_field_element,
     flint_arithmetic,
     flint_charpoly,
     flint_integer_any_matrix,
@@ -38,6 +35,11 @@ from ._predicates_matrix import (
     flint_prime_test,
     flint_rational_matrix,
     flint_smith,
+)
+from ._predicates_matrix import (
+    _pari_rational,
+    er2_matrix,
+    finite_field_element,
     integer_matrix,
     linear_system,
     matrix,

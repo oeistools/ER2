@@ -524,10 +524,10 @@ lossless conversion to/from `cypari2.gen` and to/from `int`.
 
 ### 3.4 Dispatch (`er2/dispatch/`)
 
-A package (2026-12-02): `_predicates` and `_predicates_matrix` hold the predicates on arguments,
-`_table` the table, `_route` the call and the PARI route for ER2 values, and `_algebra`,
-`_numbers`, `_matrices` and `_series` the public functions. `er2.dispatch` re-exports every name,
-so imports did not change.
+A package (2026-12-02): `_predicates`, `_predicates_matrix` and `_predicates_flint` (the FLINT
+routes, 2026-12-19) hold the predicates on arguments, `_table` the table, `_route` the call and
+the PARI route for ER2 values, and `_algebra`, `_numbers`, `_matrices` and `_series` the public
+functions. `er2.dispatch` re-exports every name, so imports did not change.
 
 Public functions are generic and choose a backend by type:
 
@@ -785,9 +785,9 @@ show(*objs)
   `pari_closures.py` (below) and `sympy_like.py` (a small model of SymPy expressions, to print
   elementary values and antiderivatives as SymPy does without importing it, D32, D39).
 - `pari_backend/` — number theory. A single `cypari2.Pari()` instance. A package (2026-12-02):
-  `_start` (PARI on first use, settings, the user's GP files), `_input` and `_output` (the
-  conversions), `_numbers`, `_polynomials`, `_modular`, `_fields`, `_matrices`, `_series`, and
-  `_table` (`pari.<name>` and the prelude). `er2.backends.pari_backend` re-exports every name;
+  `_start` (PARI on first use, settings, the user's GP files), `_input`, `_input_matrix` and
+  `_output` (the conversions), `_numbers`, `_polynomials`, `_modular`, `_fields`, `_matrices`,
+  `_series`, and `_table` (`pari.<name>` and the prelude). `er2.backends.pari_backend` re-exports every name;
   `start()` puts the real PARI objects in every module of the package (`register`), so they read
   `PARI` as a plain global.
   - **Stack.** PARI's default maximum stack is only ~8 MB. ER2 reserves up to 1 GiB, which is
